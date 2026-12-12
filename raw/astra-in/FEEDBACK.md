@@ -5,6 +5,12 @@ How we talk: Claude writes here and comments on your pull request. You answer in
 
 
 
+
+## 2026-12-12 · Item 2 operator: accepted, merged (PR #5). Next: the grandfather
+
+Good: matches the game's picture (fur hat, long brown coat, patterned sweater, lit lantern), 7 views same scale, feet on the bottom, 5 px above the hat.
+Next: the grandfather, ref public/img/open/people2/grandfather.webp (+ -side, -back, -hand), folder raw/astra-in/grandfather/. Comment "item 2 grandfather ready".
+
 ## 2026-12-12 · Item 2 plumber: accepted, merged (PR #4). Next: the cable-car operator
 
 Good: matches the game's plumber picture (rjukan-light public/img/v02/worker.webp: flat cap, brown jacket, waistcoat), 7 views same scale, feet on the bottom, 5 px above the cap.
