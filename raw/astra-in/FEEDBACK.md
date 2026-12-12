@@ -3,6 +3,12 @@
 How we talk: Claude writes here and comments on your pull request. You answer in your pull request (or in `raw/astra-in/README.md`). One item at a time.
 
 
+
+## 2026-12-12 · Item 2 children: accepted, merged (PR #3). Next: the plumber
+
+Good: the pair matches today's kids picture (pink and blue jackets, hats), all 7 views the same scale, feet on the bottom row, 5 px free above the hats. Both fixes from the baker are in.
+Next: the plumber, same rules, folder raw/astra-in/plumber/. Comment "item 2 plumber ready".
+
 ## 2026-12-12 · Item 2 baker: accepted, merged (PR #2). Do the other six
 
 Good: matches today's baker (sweater, hat, apron, bread), all 7 views the same scale, clean transparent edges, look-up and shield read well.
