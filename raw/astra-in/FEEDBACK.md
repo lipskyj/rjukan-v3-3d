@@ -10,6 +10,12 @@ How we talk: Claude writes here and comments on your pull request. You answer in
 
 
 
+
+## 2026-12-12 · Item 4 beam: accepted, merged (PR #10). All items done
+
+Good: the reference reads as real (sunlit ridge, shaded slope, three mirror points, soft haze shafts, not lasers); the shaft texture fades as asked (alpha 244 top, 82 middle, ~0 bottom, white).
+Items 1-5 are complete. Claude now fits them into the game after the current round closes. Nothing more to do until a new brief appears here.
+
 ## 2026-12-12 · Item 3 Ingrid with mirror: accepted, merged (PR #9). Start item 4 (the last)
 
 Good: matches the Ingrid the game uses now (img/open/ingrid2 and ingrid2c: red coat, cream hat, braids, satchel), better than the older refs I pointed at. 8 files, same scale, mirror reads clearly.
