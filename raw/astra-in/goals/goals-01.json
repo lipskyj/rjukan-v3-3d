@@ -1,0 +1,255 @@
+[
+  {
+    "id": "GOAL_DARK_SQUARE",
+    "place": "Square",
+    "title_he": "כשהפנס כבה",
+    "tools": [],
+    "steps": [
+      "Switch off the street lamp at dawn."
+    ],
+    "sees": "The pool of lamplight disappears from the snow. The square stays blue.",
+    "idea": "Snow needs light to shine.",
+    "who": "grandfather",
+    "line_he": "כיבית את הפנס. תראי מה נשאר בצל.",
+    "needs": null,
+    "gives": "A view of the unlit square to compare with the finish.",
+    "rules": [],
+    "new": []
+  },
+  {
+    "id": "GOAL_WINTER",
+    "place": "Ridge",
+    "title_he": "צל של חורף",
+    "tools": [],
+    "steps": [
+      "Turn the season wheel to summer.",
+      "Turn it back to winter and leave it there."
+    ],
+    "sees": "The mountain shadow slides back over the square while the ridge stays bright.",
+    "idea": "The low winter sun cannot reach over the mountain.",
+    "who": "grandfather",
+    "line_he": "תראי, כאן למעלה עוד יש שמש!",
+    "needs": "GOAL_DARK_SQUARE",
+    "gives": "Winter sunlight on the ridge for the hand mirror.",
+    "rules": [],
+    "new": []
+  },
+  {
+    "id": "GOAL_WINDOW",
+    "place": "Baker’s window",
+    "title_he": "שמש בחלון",
+    "tools": [
+      "mirror"
+    ],
+    "steps": [
+      "Stand in sunlight on the ridge before eleven.",
+      "Tilt the hand mirror until its spot lands on the baker’s window."
+    ],
+    "sees": "The spot sweeps across the wall and flashes in the kitchen window.",
+    "idea": "A mirror can send sunlight into shade.",
+    "who": "baker",
+    "line_he": "הצלחת! ראיתי את ההבזק במטבח.",
+    "needs": "GOAL_WINTER",
+    "gives": "A successful small-scale test of the square plan.",
+    "rules": [],
+    "new": []
+  },
+  {
+    "id": "GOAL_BRIDGES",
+    "place": "Three bridges",
+    "title_he": "פסים על הגשרים",
+    "tools": [
+      "torch"
+    ],
+    "steps": [
+      "At each bridge, shine the torch through a gap in the railing onto the deck.",
+      "Move sideways until the next rail cuts across the spot."
+    ],
+    "sees": "A dark stripe crosses the bright planks at each bridge. Beyond the last railing the station comes into view.",
+    "idea": "Light travels straight until something blocks it.",
+    "who": "kids",
+    "line_he": "תראי, גם בגשר השלישי יש פסים!",
+    "needs": "GOAL_WINDOW",
+    "gives": "A clear sightline past the railings to the power station.",
+    "rules": [
+      "SQR_BRIDGE_DETAIL",
+      "SQR_BRIDGE_SHADE"
+    ],
+    "new": [
+      "rail shadows on the torch spot",
+      "track a blocked and clear beam at each of three bridges"
+    ]
+  },
+  {
+    "id": "GOAL_CLEAN_GLASS",
+    "place": "Power station",
+    "title_he": "מנקים את הזכוכית",
+    "tools": [
+      "cloth",
+      "torch"
+    ],
+    "steps": [
+      "Shine the torch across the gauge.",
+      "Wipe the dusty cover with the cloth."
+    ],
+    "sees": "A milky streak clears and the needle stands out behind the glass.",
+    "idea": "Dust scatters light and makes it harder to see through glass.",
+    "who": "engineer",
+    "line_he": "ניקית מצוין. עכשיו תסתכלי על הסימן הקטן.",
+    "needs": "GOAL_BRIDGES",
+    "gives": "A clear view of the dial.",
+    "rules": [
+      "SQR_POWER_DETAIL",
+      "SQR_GAUGE_CHECK"
+    ],
+    "new": [
+      "wipeable gauge cover",
+      "dust haze under torchlight"
+    ]
+  },
+  {
+    "id": "GOAL_READ_SCALE",
+    "place": "Power station",
+    "title_he": "מקרוב עם העדשה",
+    "tools": [
+      "lens"
+    ],
+    "steps": [
+      "Hold the lens close to the clean dial.",
+      "Look through it at the smallest divisions."
+    ],
+    "sees": "The narrow ticks beside the needle look larger through the lens.",
+    "idea": "A lens can make tiny marks look bigger.",
+    "who": "engineer",
+    "line_he": "מצאת את הקווים הקטנים! חפשי כאלה גם במראות.",
+    "needs": "GOAL_CLEAN_GLASS",
+    "gives": "Practice reading one division at a time before aiming the mirrors.",
+    "rules": [],
+    "new": []
+  },
+  {
+    "id": "GOAL_ROUTE",
+    "place": "Cable car bottom station",
+    "title_he": "מוצאים את העלייה",
+    "tools": [
+      "torch"
+    ],
+    "steps": [
+      "Sweep the torch across the route plate.",
+      "Hold the spot over the upper stop."
+    ],
+    "sees": "The upper end of the route shines above the shadow line on the plate.",
+    "idea": "I can see a sign when light bounces from it to my eyes.",
+    "who": "operator",
+    "line_he": "מצאת את התחנה העליונה. עלי לקרון!",
+    "needs": "GOAL_READ_SCALE",
+    "gives": "The upper stop selected for the ride.",
+    "rules": [
+      "SQR_CABLE_DETAIL",
+      "SQR_ROUTE_CHECK"
+    ],
+    "new": [
+      "upper stop target on route plate",
+      "select stop with steady light"
+    ]
+  },
+  {
+    "id": "GOAL_ASCEND",
+    "place": "Cable car bottom station",
+    "title_he": "עולים אל השמש",
+    "tools": [],
+    "steps": [
+      "Board the cable car and ride up to the mirror ledge."
+    ],
+    "sees": "The cabin climbs into sunlight while the square below remains in shadow.",
+    "idea": "I can get out of a mountain’s shadow by going higher.",
+    "who": "operator",
+    "line_he": "תסתכלי למטה, הכיכר עוד בצל.",
+    "needs": "GOAL_ROUTE",
+    "gives": "Access to the sunlit mirror ledge.",
+    "rules": [],
+    "new": []
+  },
+  {
+    "id": "GOAL_FROST",
+    "place": "Mirror ledge",
+    "title_he": "מסירים את הכפור",
+    "tools": [
+      "scraper"
+    ],
+    "steps": [
+      "Slide the scraper over the frost on the mirror."
+    ],
+    "sees": "A sharp reflection replaces the blurred white patch on the cleared surface.",
+    "idea": "A smooth mirror sends light in one clear direction.",
+    "who": "engineer",
+    "line_he": "תראי איך המראה נוצצת עכשיו!",
+    "needs": "GOAL_ASCEND",
+    "gives": "A clear reflecting surface.",
+    "rules": [
+      "SQR_LEDGE_DETAIL"
+    ],
+    "new": [
+      "show a clear reflection across the scraped area"
+    ]
+  },
+  {
+    "id": "GOAL_RELEASE",
+    "place": "Mirror ledge",
+    "title_he": "משחררים את הבורג",
+    "tools": [
+      "wrench"
+    ],
+    "steps": [
+      "Fit the wrench over the adjustment nut.",
+      "Loosen it until the mount moves freely."
+    ],
+    "sees": "The nut turns and the adjustment arm comes free. The spot stays put until the mirror turns.",
+    "idea": "The light keeps going the same way while the mirror stays still.",
+    "who": "plumber",
+    "line_he": "שחררת את הבורג. עכשיו סובבי בעדינות.",
+    "needs": "GOAL_FROST",
+    "gives": "A movable mirror.",
+    "rules": [],
+    "new": [
+      "visible release of adjustment arm"
+    ]
+  },
+  {
+    "id": "GOAL_AIM",
+    "place": "Mirror ledge",
+    "title_he": "מכוונים לכיכר",
+    "tools": [],
+    "steps": [
+      "Turn the mirror one degree.",
+      "Turn it back and compare the two landing spots."
+    ],
+    "sees": "A tiny turn moves the distant patch many metres across the snow.",
+    "idea": "A small turn makes a big difference far away.",
+    "who": "engineer",
+    "line_he": "הזזת את הכתם המון! עכשיו כווני לכיכר.",
+    "needs": "GOAL_RELEASE",
+    "gives": "A one-degree reference for the final turn.",
+    "rules": [
+      "SQR_LEDGE_DETAIL"
+    ],
+    "new": []
+  },
+  {
+    "id": "GOAL_WINTER_SQUARE",
+    "place": "Square",
+    "title_he": "שמש בכיכר בחורף",
+    "tools": [],
+    "steps": [
+      "From the ledge, turn the mirror until the sunlight lands in the centre of the square."
+    ],
+    "sees": "The view returns to the same snow where the lamp went out. A golden patch lights the square and people gather in it.",
+    "idea": "Reflected sunlight can reach a place the sun cannot light directly.",
+    "who": "grandfather",
+    "line_he": "הבאת לנו שמש לכיכר באמצע החורף!",
+    "needs": "GOAL_AIM",
+    "gives": "Winter sunlight in the town square.",
+    "rules": [],
+    "new": []
+  }
+]
