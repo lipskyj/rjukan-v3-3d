@@ -51,3 +51,15 @@ Use a bottom-centre anchor for all seven transparent PNGs in `rjukan-light/publi
 - `operator/operator-three-quarter.png` — 224×512 px, cable-car operator turned partly toward screen right.
 - `operator/operator-shield.png` — 224×512 px, cable-car operator shielding his eyes from reflected light.
 - `operator/operator-look-up.png` — 224×512 px, cable-car operator looking up toward the mirrors.
+
+## Item 2 · Grandfather
+
+Use a bottom-centre anchor for all seven transparent PNGs in `rjukan-light/public/img/open/grandfather/`. The front, back and right profile come from the existing grandfather images in `public/img/open/people2/`.
+
+- `grandfather/grandfather-front.png` — 224×512 px, grandfather facing Ingrid.
+- `grandfather/grandfather-back.png` — 224×512 px, grandfather facing away.
+- `grandfather/grandfather-left.png` — 224×512 px, grandfather in profile facing screen left.
+- `grandfather/grandfather-right.png` — 224×512 px, grandfather in profile facing screen right.
+- `grandfather/grandfather-three-quarter.png` — 224×512 px, grandfather turned partly toward screen right.
+- `grandfather/grandfather-shield.png` — 224×512 px, grandfather shielding his eyes from reflected light.
+- `grandfather/grandfather-look-up.png` — 224×512 px, grandfather looking up toward the mirrors.
