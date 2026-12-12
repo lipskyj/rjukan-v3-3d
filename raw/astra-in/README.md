@@ -75,3 +75,15 @@ Use a bottom-centre anchor for all seven transparent PNGs in `rjukan-light/publi
 - `engineer/engineer-three-quarter.png` — 224×512 px, engineer turned partly toward screen right.
 - `engineer/engineer-shield.png` — 224×512 px, engineer shielding his eyes from reflected light.
 - `engineer/engineer-look-up.png` — 224×512 px, engineer looking up toward the mirrors.
+
+## Item 2 · Café owner
+
+Use a bottom-centre anchor for all seven transparent PNGs in `rjukan-light/public/img/open/cafe-owner/`. The front, back and right profile come from the existing café owner images in `public/img/open/people2/`.
+
+- `cafe-owner/cafe-owner-front.png` — 224×512 px, café owner facing Ingrid.
+- `cafe-owner/cafe-owner-back.png` — 224×512 px, café owner facing away.
+- `cafe-owner/cafe-owner-left.png` — 224×512 px, café owner in profile facing screen left.
+- `cafe-owner/cafe-owner-right.png` — 224×512 px, café owner in profile facing screen right.
+- `cafe-owner/cafe-owner-three-quarter.png` — 224×512 px, café owner turned partly toward screen right.
+- `cafe-owner/cafe-owner-shield.png` — 224×512 px, café owner shielding her eyes from reflected light.
+- `cafe-owner/cafe-owner-look-up.png` — 224×512 px, café owner looking up toward the mirrors.
