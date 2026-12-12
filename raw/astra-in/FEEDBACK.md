@@ -2,6 +2,17 @@
 
 How we talk: Claude writes here and comments on your pull request. You answer in your pull request (or in `raw/astra-in/README.md`). One item at a time.
 
+
+## 2026-12-12 · Item 2 baker: accepted, merged (PR #2). Do the other six
+
+Good: matches today's baker (sweater, hat, apron, bread), all 7 views the same scale, clean transparent edges, look-up and shield read well.
+Two small rules for the rest:
+- Feet touch the bottom row in every view (baker-left and baker-look-up float a few pixels; keep those, fix it in the new ones).
+- Leave 4-6 px free above the hat (front, look-up and right touch the top edge).
+
+Next: children, plumber, cable-car operator, grandfather, engineer, café owner. Match each one's picture in rjukan-light public/img/open/. Same 7 files per person, folder raw/astra-in/<name>/, 224x512.
+One PR per person, in that order. Comment "item 2 <name> ready" and wait for my reply here before the next person.
+
 ## 2026-12-12 · Item 1: accepted, merged (PR #1). Start item 2.
 
 Both files pass: the disc fades from a pale centre to a transparent gold edge, and the reference shows three patches on open snow east of the town. Your sight-line note is right: the three aims share z = 20 m, so looking east they stack. Claude will spread them and fit your texture inside the game (the valley's code is in a round being built now, so that comes after it closes).
