@@ -1,0 +1,20 @@
+/* square + world as one game (2026-12-10, flow/sw.js): the open world is a second view right over the square's canvas and under the bar, the task line and the map */
+#swFrame{position:fixed;inset:0;width:100vw;height:100vh;border:0;z-index:0;background:transparent;opacity:1;transition:opacity .4s ease}
+#swFrame.pre{opacity:0;pointer-events:none}
+@media (prefers-reduced-motion: reduce){#swFrame,#swFrame.pre{transition:none}}
+/* out in the world: the square's own pins and marks fade away and let the clicks through; the bar, the task line and the map stay */
+.stage{transition:opacity .3s ease}
+body.sw-out .stage{opacity:0;pointer-events:none}
+body.sw-out .stage *{pointer-events:none!important}
+body.sw-out .compass{display:none}
+.hot.swWait{display:none!important}
+/* the map: the open version's radar, in the same corner and size as in the world (rjukan-light open.css .o-radar) */
+.swRadar{position:fixed;right:16px;bottom:18px;width:176px;height:176px;border-radius:50%;border:3px solid rgba(238,244,250,.85);overflow:hidden;background:#17365e;box-shadow:0 8px 24px rgba(0,0,0,.45);touch-action:none;cursor:pointer;z-index:6;box-sizing:border-box}
+.swRadar[hidden]{display:none}
+.swRadar canvas{width:100%;height:100%;display:block}
+.swTip{position:fixed;transform:translate(-50%,-100%);z-index:7;white-space:nowrap;background:rgba(23,54,94,.94);color:#fff;border:1.5px solid rgba(238,244,250,.55);border-radius:999px;padding:0 8px;font:700 14px/1.45 Ploni,Arial,sans-serif;box-shadow:0 3px 8px rgba(0,0,0,.35);pointer-events:none}
+.swTip[hidden]{display:none}
+body.cardopen .swRadar,body.cardopen .swTip{display:none}
+/* the compass steps aside for the map */
+body.swMap .compass{right:206px}
+@media (max-height:620px){.swRadar{width:140px;height:140px} body.swMap .compass{right:170px}}

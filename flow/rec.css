@@ -1,0 +1,10 @@
+/* the reflection card at a part's end (play data, ?rec only, 2026-12-01) */
+.pop.rcP{display:flex;flex-direction:column;gap:10px;border-top:6px solid var(--cyan)}
+.rcV{display:flex;gap:12px}
+.rcV .rcB{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:58px;font-size:20px;background:#fff;color:var(--navy);border:2px solid var(--edge)}
+.rcV .rcB .i{width:28px;height:28px}
+.rcV .rcB[data-v="up"][aria-pressed="true"]{background:var(--green);border-color:var(--green);color:var(--navy)}
+.rcV .rcB[data-v="down"][aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+.pop .rcO{font-size:16px;color:#4a5b70;margin-top:-6px}
+textarea.idea.rcX{min-height:70px}
+.rcP .okl{font-weight:800;color:var(--ok)}

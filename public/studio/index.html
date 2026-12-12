@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>סטודיו v3 · האירו את ריוקן</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* The v3 studio (2026-12-01). AMIT colours: navy #17365e, green #b0bc22, cyan #00aeef. Computers first (1366×768). */
+:root{--navy:#17365e;--navy2:#22487a;--green:#b0bc22;--cyan:#00aeef;--paper:#f4f6f9;--card:#fff;--ink:#14243a;--mute:#5d6b7e;--line:#dbe2ea;--warn:#c2410c;--changed:#fff7d6}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 Assistant,system-ui,sans-serif}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--navy)}
+.top{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff;display:flex;align-items:center;gap:14px;padding:10px 20px;box-shadow:0 2px 10px rgba(0,0,0,.2)}
+.top h1{margin:0;font-size:20px;font-weight:800;white-space:nowrap}
+.top h1 small{font-weight:400;opacity:.75;font-size:14px;margin-inline-start:6px}
+.top .sp{flex:1}
+.status{font-size:14px;opacity:.85;white-space:nowrap}
+.btn{border:0;border-radius:10px;padding:9px 16px;background:var(--green);color:var(--navy);font-weight:800;text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:transform .12s,filter .12s;white-space:nowrap}
+.btn:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.btn.ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 2px currentColor}
+.btn.cyan{background:var(--cyan);color:#fff}
+.btn.sm{padding:5px 11px;font-size:14px;border-radius:8px}
+.btn:disabled{opacity:.45;cursor:default;transform:none}
+main{max-width:1180px;margin:0 auto;padding:22px 20px 80px}
+.home{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.hcard{background:var(--card);border-radius:16px;padding:20px 22px;box-shadow:0 1px 3px rgba(20,36,58,.08);border-top:5px solid var(--cyan)}
+.hcard.mine{border-top-color:var(--green)}
+.hcard.wide{grid-column:1/-1;border-top-color:var(--navy)}
+.hcard h2{margin:2px 0 6px;font-size:22px}
+.tag{display:inline-block;font-size:13px;font-weight:800;color:var(--navy);background:#e6f6fd;border-radius:999px;padding:1px 10px}
+.mine .tag{background:#f1f4d6}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.muted{color:var(--mute);font-size:14px}
+.vrow{display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);padding:12px 0}
+.vrow:first-of-type{border-top:0}
+.vrow .vn{font-weight:800;color:#fff;background:var(--navy);border-radius:8px;padding:2px 9px;font-size:14px}
+.vrow .vt{flex:1}
+.vrow .vt b{display:block}
+.vrow .acts{margin:0}
+.how{grid-column:1/-1;background:#e6f6fd;border-radius:12px;padding:12px 18px;font-size:15px}
+/* editor */
+.bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{border:0;background:#e3e9f0;border-radius:10px;padding:7px 14px;font-weight:800;color:var(--navy);position:relative}
+.tab small{display:block;font-weight:400;font-size:12px;color:var(--mute);max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tab[aria-selected=true]{background:var(--navy);color:#fff}
+.tab[aria-selected=true] small{color:#cfe3f6}
+.tab .dot{position:absolute;top:-5px;inset-inline-start:-5px;background:var(--green);color:var(--navy);border-radius:999px;font-size:11px;padding:0 6px;font-weight:800}
+.search{flex:1;min-width:220px;border:2px solid var(--line);border-radius:10px;padding:8px 12px;background:#fff}
+.search:focus{outline:none;border-color:var(--cyan)}
+label.chk{display:flex;align-items:center;gap:6px;font-size:15px;white-space:nowrap}
+.sec{background:var(--card);border-radius:14px;margin-bottom:14px;box-shadow:0 1px 3px rgba(20,36,58,.08);overflow:hidden}
+.sec>header{display:flex;align-items:center;gap:10px;padding:10px 16px;background:#eef2f7;border-bottom:1px solid var(--line)}
+.sec>header h3{margin:0;font-size:17px;flex:1}
+.sec>header code{font-size:12px;color:var(--mute);direction:ltr;unicode-bidi:isolate}
+.fld{display:grid;grid-template-columns:150px 1fr auto;gap:10px;align-items:start;padding:9px 16px;border-top:1px solid #eef1f5}
+.fld:first-of-type{border-top:0}
+.fld .k{font-size:12px;color:var(--mute);direction:ltr;text-align:right;unicode-bidi:isolate;padding-top:8px;word-break:break-all}
+.fld textarea{width:100%;resize:none;border:2px solid transparent;border-radius:9px;padding:6px 10px;background:#f7f9fb;line-height:1.45;min-height:38px;overflow:hidden}
+.fld textarea:hover{border-color:var(--line)}
+.fld textarea:focus{outline:none;border-color:var(--cyan);background:#fff}
+.fld.ch textarea{background:var(--changed);border-color:#ecd98a}
+.fld .was{grid-column:2;font-size:13px;color:var(--mute);margin-top:-4px}
+.fld .was s{color:#8a96a6}
+.fld .warn{grid-column:2;font-size:13px;color:var(--warn);font-weight:600;margin-top:-4px}
+.fld .undo{visibility:hidden}
+.fld.ch .undo{visibility:visible}
+mark{background:#c9f0ff;border-radius:3px}
+.empty{text-align:center;color:var(--mute);padding:40px}
+.cbadge{background:var(--cyan);color:#fff;border-radius:999px;font-size:12px;padding:0 7px;font-weight:800}
+/* sheet (dialogs) */
+.scrim{position:fixed;inset:0;background:rgba(10,22,40,.45);z-index:50;display:flex;justify-content:flex-start}
+.sheet{background:#fff;width:min(460px,100%);height:100%;overflow:auto;padding:20px 22px;box-shadow:-6px 0 24px rgba(0,0,0,.2);animation:in .22s ease-out}
+@keyframes in{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+.sheet h2{margin:0 0 4px;font-size:21px}
+.sheet .lab{display:block;font-weight:800;margin:14px 0 4px}
+.sheet input[type=text],.sheet textarea{width:100%;border:2px solid var(--line);border-radius:10px;padding:8px 11px}
+.sheet textarea{min-height:90px;resize:vertical}
+.cm{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px}
+.cm .who{font-weight:800}
+.cm .when{color:var(--mute);font-size:13px;margin-inline-start:6px}
+.cm .st{float:left;font-size:12px;border-radius:999px;padding:0 8px;background:#eef2f7}
+.cm .st.done{background:#e3f4d0}
+.cm .rep{border-top:1px dashed var(--line);margin-top:8px;padding-top:6px;font-size:15px}
+.cm .on{font-size:13px;color:var(--navy);font-weight:600}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 20px;border-radius:12px;z-index:90;box-shadow:0 4px 16px rgba(0,0,0,.25);font-weight:600}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+@media (max-width:900px){.home{grid-template-columns:1fr}.fld{grid-template-columns:1fr auto}.fld .k{grid-column:1/-1;padding:0}.fld .was,.fld .warn{grid-column:1}}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>סטודיו v3 <small>האירו את רָיּוּקָן</small></h1>
+  <button class="btn sm ghost" id="goHome" hidden>⌂ בית</button>
+  <span class="sp"></span>
+  <span class="status" id="status"></span>
+  <button class="btn sm cyan" id="goComments">💬 הערות <span class="cbadge" id="cCount" hidden></span></button>
+</div>
+<main id="main"><p class="empty">טוען…</p></main>
+<script>
+(() => {
+'use strict';
+const API = '/api/board-v3', KEY = 'rjukan-v3-studio', TKEY = 'rjukan-v3-studio-team', NKEY = 'rjukan-v3-studio-name';
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch {} } };
+const when = iso => { try { return new Date(iso).toLocaleString('he-IL', { day: 'numeric', month: 'numeric', year: '2-digit', hour: '2-digit', minute: '2-digit' }); } catch { return ''; } };
+const toast = (t, ms = 2600) => { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), ms); };
+const status = t => { $('#status').textContent = t; };
+
+// the team code: the link /rjukan/v3/studio/#t=<code> (the same code as the old studio)
+let team = ''; { const m = location.hash.match(/t=([\w-]+)/); if (m) { store.set(TKEY, m[1]); history.replaceState(null, '', location.pathname + location.search); } team = store.get(TKEY) || ''; }
+const H = () => (team ? { 'x-team': team } : {});
+
+let DATA = null, ORIG = {}, SEC = {}, board = null, view = 'home', group = 'p1', query = '', onlyChanged = false, versions = [], comments = [];
+const fresh = () => ({ game: 'rjukan-v3', from: DATA.base, texts: {}, draftName: '', basedOn: 0, savedAt: '' });
+const changedN = b => Object.keys(b.texts || {}).filter(p => p in ORIG && b.texts[p] !== ORIG[p]).length;
+const textOf = p => (p in board.texts ? board.texts[p] : ORIG[p]);
+
+// ---------- saving: always in this browser; with the team code also on the team's board (one shared draft, like the old studio)
+let saveT = 0;
+function save(now) {
+  board.savedAt = new Date().toISOString(); store.set(KEY, JSON.stringify(board));
+  if (!team) { status('נשמר בדפדפן הזה'); return; }
+  clearTimeout(saveT); status('שומר…');
+  saveT = setTimeout(async () => {
+    try { const r = await fetch(API, { method: 'PUT', headers: { 'content-type': 'application/json', ...H() }, body: JSON.stringify({ board }) });
+      status(r.ok ? 'נשמר ללוח הצוות ✓' : r.status === 401 ? 'קוד הצוות לא נכון. נשמר רק בדפדפן' : 'לא נשמר בשרת. נשמר בדפדפן'); }
+    catch { status('אין חיבור. נשמר בדפדפן'); }
+  }, now ? 0 : 1200);
+}
+function clean(b) { // keep only texts that exist in v3 and differ from it
+  const t = {}; for (const [p, v] of Object.entries(b.texts || {})) if (p in ORIG && typeof v === 'string' && v !== ORIG[p]) t[p] = v;
+  return { ...fresh(), ...b, game: 'rjukan-v3', texts: t };
+}
+
+async function boot() {
+  try { DATA = await (await fetch('content.json', { cache: 'no-store' })).json(); } catch { $('#main').innerHTML = '<p class="empty">התוכן של המשחק לא נטען. רעננו את הדף.</p>'; return; }
+  for (const s of DATA.sections) { SEC[s.id] = s; for (const f of s.fields) ORIG[f.p] = f.t; }
+  let local = null; try { local = JSON.parse(store.get(KEY) || 'null'); } catch {}
+  board = local && local.game === 'rjukan-v3' ? clean(local) : fresh();
+  if (team) {
+    try { const r = await fetch(API, { headers: H(), cache: 'no-store' });
+      if (r.status === 401) status('קוד הצוות לא נכון');
+      else if (r.ok) { const s = await r.json(); if (s?.board && (!board.savedAt || (s.board.savedAt || s.savedAt) > board.savedAt)) { board = clean(s.board); store.set(KEY, JSON.stringify(board)); } status('מחובר ללוח הצוות'); }
+      else status('מחובר ללוח הצוות');
+    } catch { status('אין חיבור לשרת'); }
+  } else status('בלי קוד צוות: נשמר רק בדפדפן הזה');
+  loadVersions(); loadComments();
+  const q = new URLSearchParams(location.search);
+  if (q.get('edit')) { const n = +q.get('edit'); history.replaceState(null, '', location.pathname); return editFrom(n); }
+  render();
+}
+async function loadVersions() {
+  try { const r = await fetch(API + '?op=versions', { cache: 'no-store' }); versions = r.ok ? await r.json() : []; } catch { versions = []; }
+  if (view === 'home') render();
+}
+async function loadComments() {
+  if (!team) return;
+  try { const r = await fetch(API + '?op=comments', { headers: H(), cache: 'no-store' }); if (r.ok) comments = await r.json(); } catch {}
+  const open = comments.filter(c => c.status !== 'done').length; $('#cCount').hidden = !open; $('#cCount').textContent = open;
+  if (view === 'edit') $$('[data-cfor]').forEach(b => { const n = comments.filter(c => c.on === b.dataset.cfor).length; b.textContent = n ? `💬 ${n}` : '💬'; });
+}
+
+// ---------- views
+function render() { $('#goHome').hidden = view === 'home'; view === 'home' ? renderHome() : renderEdit(); }
+
+function renderHome() {
+  const n = changedN(board), name = board.draftName;
+  const vs = versions.map(v => `<div class="vrow"><span class="vn">v${v.n}</span><div class="vt"><b>${esc(v.name)}</b><span class="muted">${when(v.at)} · ${v.basedOn ? `מבוססת על v${v.basedOn}` : 'מבוססת על המשחק'} · ${v.changes?.changed ?? 0} טקסטים שונו</span>${v.note ? `<div class="muted">${esc(v.note)}</div>` : ''}</div>
+    <div class="acts"><a class="btn sm" href="../?v=${v.n}" target="_blank" rel="noopener">▶ לשחק</a><button class="btn sm ghost" data-edit="${v.n}">✎ עריכה מהגרסה</button><button class="btn sm ghost" data-copy="../?v=${v.n}">העתקת קישור</button></div></div>`).join('');
+  $('#main').innerHTML = `<div class="home">
+    <section class="hcard mine"><span class="tag">הלוח שלכם</span><h2>${name ? esc(name) : board.basedOn ? `ממשיכים מגרסה v${board.basedOn}` : 'ממשיכים מהמשחק'}</h2>
+      <p class="muted">${n ? `${n} טקסטים שונו בטיוטה` : 'אין עדיין שינויים בטיוטה.'}</p>
+      <div class="acts"><button class="btn" data-go="edit">✎ ${n ? 'להמשיך לערוך' : 'להתחיל לערוך'}</button><a class="btn ghost" href="../?draft=1" target="_blank" rel="noopener">▶ לשחק בטיוטה</a>
+      ${n ? `<button class="btn ghost" data-go="saveV">⬆ לשמור כגרסת צוות</button>` : ''}</div></section>
+    <section class="hcard"><span class="tag">רשמי</span><h2>המשחק v3</h2><p class="muted">מה שנמצא בקישור של v3. משתנה רק כשיונתן מחליט שגרסת צוות נכנסת למשחק.</p>
+      <div class="acts"><a class="btn" href="../" target="_blank" rel="noopener">▶ לשחק</a><button class="btn ghost" data-go="new">＋ טיוטה חדשה מכאן</button><button class="btn ghost" data-copy="../">העתקת קישור</button></div></section>
+    <section class="hcard wide"><span class="tag">גרסאות הצוות (${versions.length})</span>${vs || '<p class="muted">עוד אין גרסאות. ערכו טקסטים ולחצו "לשמור כגרסת צוות".</p>'}</section>
+    <p class="how">איך משנים? בוחרים חלק, מתקנים את הטקסט במקום, ולוחצים "▶ לשחק מכאן" כדי לראות אותו במשחק. שומרים כגרסת צוות עם שם. <b>איך גרסה נכנסת למשחק?</b> יונתן כותב ל־Claude "הכנס את גרסה v… ל־v3", ו־Claude מחיל, בודק ומעלה.
+    ${team ? '' : '<br><b>שימו לב:</b> הדף נפתח בלי קוד צוות, אז הטיוטה נשמרת רק בדפדפן הזה ואי אפשר לשמור גרסאות. פתחו את קישור הצוות.'}
+    <br>מה אפשר לשנות כאן: כל טקסט שמופיע במשחק. סדר המסכים, משימות חדשות ותמונות: כותבים הערה (💬) ו־Claude בונה.</p></div>`;
+}
+
+function renderEdit() {
+  const q = query.trim(), secs = DATA.sections.filter(s => (q ? true : s.group === group));
+  const cnt = g => DATA.sections.filter(s => s.group === g).reduce((m, s) => m + s.fields.filter(f => f.p in board.texts).length, 0);
+  const hl = t => { const e = esc(t); if (!q) return e; const i = e.indexOf(esc(q)); return i < 0 ? e : e.slice(0, i) + '<mark>' + e.slice(i, i + esc(q).length) + '</mark>' + e.slice(i + esc(q).length); };
+  let shown = 0;
+  const body = secs.map(s => {
+    const fl = s.fields.filter(f => (!onlyChanged || f.p in board.texts) && (!q || textOf(f.p).includes(q) || ORIG[f.p].includes(q) || f.p.includes(q)));
+    if (!fl.length) return ''; shown += fl.length;
+    const cn = comments.filter(c => c.on === s.id).length;
+    return `<section class="sec" id="s-${esc(s.id)}"><header><h3>${esc(s.title || s.key)}</h3><code>${esc(s.id)}</code>
+      ${s.beat ? `<button class="btn sm" data-play="${esc(s.beat)}" title="פותח את המשחק עם הטיוטה, בשלב הזה">▶ לשחק מכאן</button>` : `<button class="btn sm" data-play="" title="הטקסטים האלה מופיעים לאורך כל המשחק">▶ לשחק</button>`}
+      <button class="btn sm ghost" data-cfor="${esc(s.id)}" title="הערה על החלק הזה">${cn ? `💬 ${cn}` : '💬'}</button></header>
+      ${fl.map(f => fieldHtml(f, q ? hl : null)).join('')}</section>`;
+  }).join('');
+  const tabs = DATA.groups.map(g => { const c = cnt(g.id); return `<button class="tab" role="tab" aria-selected="${!q && g.id === group}" data-g="${g.id}">${esc(g.title)}${g.sub ? `<small>${esc(g.sub)}</small>` : ''}${c ? `<span class="dot">${c}</span>` : ''}</button>`; }).join('');
+  $('#main').innerHTML = `<div class="bar"><div class="tabs" role="tablist">${tabs}</div></div>
+    <div class="bar"><input class="search" id="q" type="search" placeholder="חיפוש טקסט בכל המשחק…" value="${esc(query)}">
+    <label class="chk"><input type="checkbox" id="oc" ${onlyChanged ? 'checked' : ''}> רק מה ששונה</label>
+    <a class="btn ghost sm" href="../?draft=1" target="_blank" rel="noopener">▶ לשחק בטיוטה מההתחלה</a>
+    <button class="btn sm" data-go="saveV" ${changedN(board) ? '' : 'disabled'}>⬆ לשמור כגרסת צוות</button></div>
+    ${body || `<p class="empty">${q ? 'לא נמצא טקסט כזה.' : onlyChanged ? 'עוד לא שונה כלום בחלק הזה.' : 'אין טקסטים בחלק הזה.'}</p>`}`;
+  $$('#main textarea').forEach(grow);
+  const qi = $('#q'); if (document.activeElement?.id !== 'q' && q) { /* keep results */ }
+}
+function fieldHtml(f, hl) {
+  const t = textOf(f.p), ch = f.p in board.texts, o = ORIG[f.p];
+  const warn = [/ריוקן/.test(t) ? 'כתבו רָיּוּקָן עם ניקוד (כמו בשאר המשחק)' : '', t.length > Math.max(40, o.length * 1.6) ? 'ארוך בהרבה מהמקור: בדקו במשחק שזה נכנס' : '', !t.trim() ? 'טקסט ריק' : ''].filter(Boolean);
+  return `<div class="fld${ch ? ' ch' : ''}" data-p="${esc(f.p)}"><span class="k">${esc(f.p.split('.').slice(2).join(' › ') || f.p.split('.').pop())}</span>
+    <textarea rows="1" aria-label="${esc(f.p)}">${esc(t)}</textarea><button class="btn sm ghost undo" data-undo title="חזרה לטקסט שבמשחק">↺</button>
+    ${ch ? `<div class="was">במשחק: <s>${hl ? hl(o) : esc(o)}</s></div>` : hl && o.includes(query.trim()) ? `<div class="was">${hl(o)}</div>` : ''}
+    ${warn.length ? `<div class="warn">${warn.map(esc).join(' · ')}</div>` : ''}</div>`;
+}
+const grow = ta => { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 4 + 'px'; };
+
+// ---------- events
+document.addEventListener('input', e => {
+  if (e.target.id === 'q') { query = e.target.value; const pos = e.target.selectionStart; renderEdit(); const q = $('#q'); q.focus(); q.setSelectionRange(pos, pos); return; }
+  const fld = e.target.closest('.fld'); if (!fld || e.target.tagName !== 'TEXTAREA') return;
+  const p = fld.dataset.p, v = e.target.value; grow(e.target);
+  if (v === ORIG[p]) delete board.texts[p]; else board.texts[p] = v;
+  const ch = p in board.texts; fld.classList.toggle('ch', ch); save();
+});
+// after leaving a text: redraw only that field (its "במשחק:" line and warnings), a moment later so a click on its ↺ still lands
+document.addEventListener('focusout', e => { const fld = e.target.tagName === 'TEXTAREA' && e.target.closest('.fld'); if (!fld) return;
+  setTimeout(() => { if (!fld.isConnected || fld.contains(document.activeElement)) return; const p = fld.dataset.p, f = { p }, t = document.createElement('div');
+    t.innerHTML = fieldHtml(f, null); const n = t.firstElementChild; fld.replaceWith(n); grow($('textarea', n)); }, 250); });
+document.addEventListener('change', e => { if (e.target.id === 'oc') { onlyChanged = e.target.checked; renderEdit(); } });
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button,a'); if (!b) return;
+  if (b.id === 'goHome') { view = 'home'; render(); scrollTo(0, 0); return; }
+  if (b.id === 'goComments') return openComments(null);
+  if (b.dataset.g) { group = b.dataset.g; query = ''; view = 'edit'; renderEdit(); scrollTo(0, 0); return; }
+  if (b.dataset.go === 'edit') { view = 'edit'; render(); scrollTo(0, 0); return; }
+  if (b.dataset.go === 'new') { if (changedN(board) && !confirm('להתחיל טיוטה חדשה? השינויים בטיוטה הנוכחית יימחקו (גרסאות שנשמרו נשארות).')) return; board = fresh(); save(true); view = 'edit'; render(); return toast('טיוטה חדשה מהמשחק'); }
+  if (b.dataset.go === 'saveV') return openSaveVersion();
+  if (b.dataset.edit) return editFrom(+b.dataset.edit);
+  if (b.dataset.copy !== undefined && b.tagName === 'BUTTON') { const url = new URL(b.dataset.copy, location.href).href; try { await navigator.clipboard.writeText(url); toast('הקישור הועתק'); } catch { prompt('העתיקו את הקישור:', url); } return; }
+  if (b.dataset.play !== undefined) { save(true); const url = '../?draft=1' + (b.dataset.play ? '#s=' + b.dataset.play : ''); const w = window.open(url, '_blank'); if (!w) location.href = url; return; }
+  if (b.dataset.undo !== undefined) { const p = b.closest('.fld').dataset.p; delete board.texts[p]; save(); renderEdit(); return; }
+  if (b.dataset.cfor) return openComments(b.dataset.cfor);
+});
+
+async function editFrom(n) {
+  const v = versions.find(x => x.n === n);
+  if (changedN(board) && !confirm(`לפתוח את גרסה v${n} לעריכה? השינויים בטיוטה הנוכחית יוחלפו (גרסאות שנשמרו נשארות).`)) return;
+  try { const r = await fetch(`${API}?op=version&n=${n}`, { cache: 'no-store' }); if (!r.ok) throw 0; const x = await r.json(); board = clean(x.board); board.basedOn = n; board.draftName = ''; }
+  catch { return toast(`גרסה v${n} לא נמצאה`); }
+  save(true); view = 'edit'; render(); toast(`גרסה v${n}${v ? ' · ' + v.name : ''} נפתחה לעריכה`);
+}
+
+// ---------- sheets: save as version, comments
+function sheet(html) { const s = document.createElement('div'); s.className = 'scrim'; s.innerHTML = `<div class="sheet" role="dialog" aria-modal="true">${html}</div>`; document.body.append(s);
+  s.addEventListener('click', e => { if (e.target === s || e.target.closest('[data-close]')) s.remove(); }); document.addEventListener('keydown', function k(e) { if (e.key === 'Escape') { s.remove(); document.removeEventListener('keydown', k); } }); return s; }
+function openSaveVersion() {
+  if (!team) return toast('צריך את קישור הצוות כדי לשמור גרסה', 4000);
+  const n = changedN(board);
+  const s = sheet(`<h2>לשמור כגרסת צוות</h2><p class="muted">${n} טקסטים שונו. הגרסה נשמרת לכולם ומקבלת קישור משחק משלה. המשחק v3 עצמו לא משתנה.</p>
+    <label class="lab" for="vName">שם הגרסה</label><input id="vName" type="text" maxlength="60" value="${esc(board.draftName || '')}" placeholder="למשל: ניצן · תיקוני חלק 1">
+    <label class="lab" for="vNote">מה שיניתם (לא חובה)</label><textarea id="vNote" maxlength="400"></textarea>
+    <div class="acts"><button class="btn" id="vGo">⬆ לשמור</button><button class="btn ghost" data-close>ביטול</button></div>`);
+  $('#vName', s).focus();
+  $('#vGo', s).onclick = async () => {
+    const name = $('#vName', s).value.trim(); if (!name) { $('#vName', s).focus(); return toast('תנו לגרסה שם'); }
+    board.draftName = name; save(true);
+    try { const r = await fetch(API + '?op=version', { method: 'POST', headers: { 'content-type': 'application/json', ...H() }, body: JSON.stringify({ board: clean(board), name, note: $('#vNote', s).value, basedOn: board.basedOn, changes: { changed: n } }) });
+      if (!r.ok) throw r.status; const { n: vn } = await r.json(); s.remove(); toast(`נשמרה גרסה v${vn}`); board.basedOn = vn; save(true); await loadVersions(); view = 'home'; render(); }
+    catch (err) { toast(err === 401 ? 'קוד הצוות לא נכון' : 'השמירה נכשלה. נסו שוב.'); }
+  };
+}
+function openComments(on) {
+  if (!team) return toast('ההערות פתוחות רק בקישור הצוות', 4000);
+  const sec = on ? SEC[on] : null, list = comments.filter(c => (on ? c.on === on : true)).slice().reverse();
+  const name = store.get(NKEY) || '';
+  const s = sheet(`<h2>💬 ${sec ? 'הערות על ' + esc(sec.title || sec.key) : 'כל ההערות'}</h2>
+    <p class="muted">${sec ? 'הערה על החלק הזה: מה לשנות, מה חסר, מה לא עובד.' : 'הערה על כל המשחק, או קריאת כל ההערות.'} Claude קורא את ההערות כשיונתן מבקש סבב תיקונים.</p>
+    <label class="lab" for="cBy">השם שלכם</label><input id="cBy" type="text" maxlength="40" value="${esc(name)}">
+    <label class="lab" for="cText">ההערה</label><textarea id="cText" maxlength="2000"></textarea>
+    <div class="acts"><button class="btn" id="cGo">שליחה</button><button class="btn ghost" data-close>סגירה</button></div>
+    <div id="cList">${list.map(c => `<div class="cm"><span class="st ${c.status === 'done' ? 'done' : ''}">${c.status === 'done' ? 'טופל' : c.status === 'wait' ? 'ממתין' : 'פתוח'}</span>
+      <span class="who">${esc(c.by)}</span><span class="when">${when(c.at)}</span>${!on && c.on ? `<div class="on">על: ${esc(SEC[c.on]?.title || c.on)}</div>` : ''}<div>${esc(c.text)}</div>
+      ${(c.replies || []).map(r => `<div class="rep"><b>${esc(r.by)}:</b> ${esc(r.text)}</div>`).join('')}</div>`).join('') || '<p class="muted">עוד אין הערות.</p>'}</div>`);
+  $('#cText', s).focus();
+  $('#cGo', s).onclick = async () => {
+    const text = $('#cText', s).value.trim(), by = $('#cBy', s).value.trim(); if (!text) return toast('כתבו הערה'); store.set(NKEY, by);
+    try { const r = await fetch(API + '?op=comment', { method: 'POST', headers: { 'content-type': 'application/json', ...H() }, body: JSON.stringify({ on, part: Math.max(0, DATA.groups.findIndex(g => g.id === sec?.group)), by, text }) });
+      if (!r.ok) throw 0; s.remove(); toast('ההערה נשלחה ✓'); await loadComments(); }
+    catch { toast('ההערה לא נשלחה. נסו שוב.'); }
+  };
+}
+boot();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,742 @@
+/* Rjukan v2 round 2 (2026-11-16): a scene-first game. The world fills the screen under a slim HUD; things are found by clicking in the scene;
+   guesses, results and conclusions go to a light side journal; tools are pulled out of a toolbox and held in a first-person hand. */
+:root{
+  --navy:#17365e; --night:#0b1a2e; --cyan:#00aeef; --green:#b0bc22; --sun:#ffc94a; --snow:#eef4fa; --ink:#14243a; --muted:#a9bfd6;
+  --paper:#fffdf6; --soft:#f3f8fc; --edge:#c9d8e8; --ok:#2f8f4e; --warn:#c0502e; --hud:56px;
+  --f-title:'Secular One','Assistant',system-ui,sans-serif; --f-body:'Assistant','Arial Hebrew',system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+img{-webkit-user-drag:none;user-select:none}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--night);color:var(--snow);font-family:var(--f-body);font-size:18px;direction:rtl;overflow:hidden;user-select:none;-webkit-user-select:none}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+svg.i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.app{position:relative;height:100%;overflow:hidden}
+
+/* ---------- the HUD ---------- */
+.hud{position:absolute;top:0;inset-inline:0;height:var(--hud);z-index:20;display:flex;align-items:center;gap:10px;padding-inline:12px;
+  background:linear-gradient(180deg,#0d2240,#0b1a2e);border-bottom:1px solid rgba(255,255,255,.08);box-shadow:0 6px 18px rgba(0,0,0,.35)}
+.hb{display:flex;align-items:center;gap:8px;height:42px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);padding:0 12px;font-weight:700;font-size:16px;white-space:nowrap}
+.hb:hover{background:rgba(255,255,255,.12)}
+.hb.back{padding:0 10px}
+.ptitle{font:400 18px var(--f-title);color:var(--snow);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
+.ptitle small{display:block;font:700 12px var(--f-body);color:var(--sun);letter-spacing:.02em}
+.hud .sp{flex:1}
+.stars{display:flex;align-items:center;gap:6px;height:42px;padding:0 12px;border-radius:12px;background:rgba(255,201,74,.12);border:1px solid rgba(255,201,74,.45);color:var(--sun);font-weight:800;font-size:19px;font-variant-numeric:tabular-nums}
+.stars svg{width:24px;height:24px;fill:var(--sun);stroke:none}
+.hlux{display:flex;align-items:center;gap:6px;height:42px;padding:0 10px;border-radius:12px;background:#1d2a12;border:1px solid #6d7e3a}
+.hlux .lcd{font:800 18px/1 ui-monospace,Consolas,monospace;color:#d8f08a;direction:ltr;min-width:84px;text-align:center}
+.hlux small{color:#b9c98a;font-size:12px}
+/* the mission tray: "?" boxes that fill as things are found */
+.tray{display:flex;gap:6px;align-items:center}
+.tray .slot{width:44px;height:44px;border-radius:10px;border:2px dashed rgba(255,255,255,.35);background:rgba(0,0,0,.25);display:grid;place-items:center;font:400 22px var(--f-title);color:rgba(255,255,255,.55);position:relative;overflow:hidden}
+.tray .slot img{position:absolute;inset:2px;width:calc(100% - 4px);height:calc(100% - 4px);object-fit:contain}
+.tray .slot.found{border-style:solid;border-color:var(--sun);background:rgba(255,201,74,.16)}
+.tray .slot.done::after{content:"";position:absolute;right:2px;bottom:2px;width:14px;height:14px;border-radius:50%;background:var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12l5 5 9-10' stroke='white' stroke-width='3.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E") center/11px no-repeat}
+
+/* ---------- the stage: a 16:9 world under the HUD, cover-fit, top aligned ---------- */
+.stage{position:absolute;overflow:hidden}
+.stage .pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .6s}
+.stage canvas.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.stage .layer{position:absolute;inset:0;pointer-events:none}
+.stage .spr{position:absolute;pointer-events:none;transform:translate(-50%,-50%)}
+.hot{position:absolute;border-radius:16px;background:transparent;border:0;padding:0;cursor:pointer}
+.hot::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 2px rgba(255,255,255,0);transition:box-shadow .25s,background .25s}
+.hot:hover::after,.hot:focus-visible::after{box-shadow:0 0 0 3px rgba(255,255,255,.75),0 0 24px rgba(255,201,74,.55);background:rgba(255,255,255,.06)}
+.hot.pulse::before{content:"";position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;border-radius:50%;border:3px solid var(--sun);animation:ring 1.8s ease-out infinite;pointer-events:none}
+@keyframes ring{0%{transform:scale(.6);opacity:1}100%{transform:scale(2.6);opacity:0}}
+.hot .tip{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:rgba(11,26,46,.9);color:#fff;font-size:15px;font-weight:700;padding:4px 10px;border-radius:8px;white-space:nowrap;opacity:0;transition:opacity .2s;pointer-events:none}
+.hot:hover .tip{opacity:1}
+.stage.tool-meter .hot,.stage.tool-torch,.stage.tool-torch .hot,.stage.tool-binoc .hot,.stage.tool-micro .hot{cursor:crosshair}
+.tmp{position:absolute;z-index:3;top:8px;left:8px;background:rgba(192,80,46,.92);color:#fff;font-size:13px;font-weight:800;border-radius:8px;padding:3px 10px;pointer-events:none}
+.credit{position:absolute;z-index:3;bottom:6px;left:8px;font-size:12px;color:rgba(255,255,255,.75);text-shadow:0 1px 3px #000;pointer-events:none}
+
+/* ---------- toolbox + the first-person hand ---------- */
+.tbx{position:absolute;z-index:18;left:14px;bottom:24px;display:flex;align-items:center;gap:8px;flex-direction:column-reverse}
+.tbxBtn{width:76px;height:76px;border-radius:18px;border:2px solid rgba(255,255,255,.25);background:linear-gradient(180deg,#24456f,#14294a);display:grid;place-items:center;box-shadow:0 10px 24px rgba(0,0,0,.45);padding:4px;position:relative}
+.tbxBtn img{width:100%;height:100%;object-fit:contain}
+.tbxBtn small{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font-size:13px;font-weight:800;white-space:nowrap;text-shadow:0 1px 4px #000}
+.tbx .tbxRow{flex-direction:column}
+.tbxRow{display:flex;gap:8px;padding:8px;border-radius:18px;background:rgba(11,26,46,.88);border:1px solid rgba(255,255,255,.16);box-shadow:0 10px 24px rgba(0,0,0,.45)}
+.tool{width:74px;height:74px;border-radius:14px;border:2px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);display:grid;place-items:center;padding:4px;position:relative}
+.tool img{width:100%;height:100%;object-fit:contain}
+.tool.on{border-color:var(--sun);background:rgba(255,201,74,.18)}
+.tool.empty{font:400 26px var(--f-title);color:rgba(255,255,255,.35);border-style:dashed}
+.tool small{position:absolute;bottom:-2px;inset-inline:0;text-align:center;font-size:12px;font-weight:800;text-shadow:0 1px 3px #000}
+.hand{position:absolute;z-index:16;right:2vw;bottom:-2vh;width:min(36vh,330px);pointer-events:none;transform-origin:70% 100%}
+.hand img{width:100%;display:block;filter:drop-shadow(0 -6px 20px rgba(0,0,0,.45))}
+.hand .lcdOn{position:absolute;direction:ltr;font:800 22px/1 ui-monospace,Consolas,monospace;color:#1d2a12;background:#c9d9a6;border-radius:6px;padding:4px 6px;min-width:84px;text-align:center;box-shadow:inset 0 1px 3px rgba(0,0,0,.35)}
+.hand .lcdOn small{display:block;font:700 10px var(--f-body);color:#3a4a20}
+.lens{position:absolute;z-index:15;pointer-events:none;width:300px;height:190px;border-radius:95px/95px;transform:translate(-50%,-50%);
+  -webkit-mask:radial-gradient(circle at 25% 50%,#000 93px,transparent 95px),radial-gradient(circle at 75% 50%,#000 93px,transparent 95px);mask:radial-gradient(circle at 25% 50%,#000 93px,transparent 95px),radial-gradient(circle at 75% 50%,#000 93px,transparent 95px);
+  background-repeat:no-repeat;box-shadow:0 0 0 2000px rgba(0,0,0,0)}
+.lensRim{position:absolute;z-index:15;pointer-events:none;width:300px;height:190px;transform:translate(-50%,-50%)}
+
+/* ---------- Thor ---------- */
+.thor{position:absolute;z-index:17;left:118px;bottom:8px;display:flex;align-items:flex-end;gap:10px;pointer-events:none;max-width:min(640px,calc(100vw - 480px))}
+.thor .av{width:120px;flex:none;pointer-events:none}
+.thor.top{bottom:auto;top:calc(var(--hud) + 8px);align-items:flex-start}.thor.top .bub{margin-bottom:0;margin-top:24px;border-radius:6px 20px 20px 20px}.thor.top .av svg{width:96px}
+.thor .av svg{width:120px;height:auto;filter:drop-shadow(0 10px 18px rgba(0,0,0,.55))}
+.bub{pointer-events:auto;background:var(--paper);color:var(--ink);border-radius:20px 20px 20px 6px;padding:12px 16px;box-shadow:0 14px 36px rgba(0,0,0,.45);margin-bottom:58px;display:flex;flex-direction:column;gap:8px;min-width:220px}
+.bub .who{font-weight:800;color:var(--navy);font-size:14px}
+.bub p{margin:0;font-size:clamp(18px,1.6vw,21px);line-height:1.4;text-wrap:pretty}
+.bub .row{display:flex;gap:8px;flex-wrap:wrap}
+.troll .t-arm,.troll .t-head{transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+.troll .t-armR{transform-origin:150px 150px}.troll .t-armL{transform-origin:70px 150px}.troll .t-head{transform-origin:110px 150px}
+.troll.p-point .t-armL{transform:rotate(-95deg)} .troll.p-point .t-armR{transform:rotate(-10deg)}
+.troll.p-cheer .t-armR{transform:rotate(-25deg)} .troll.p-cheer .t-armL{transform:rotate(25deg)}
+.troll.p-think .t-armL{transform:rotate(-80deg)} .troll.p-think .t-armR{transform:rotate(-40deg) translate(-36px,26px)} .troll.p-think .t-head{transform:rotate(-6deg)}
+.troll.p-wave .t-armR{animation:wave 1.1s ease-in-out 3}
+@keyframes wave{0%,100%{transform:rotate(-20deg)}50%{transform:rotate(-75deg)}}
+.troll .t-pom{animation:bob 2.4s ease-in-out infinite;transform-origin:110px 22px}
+.troll .t-body,.troll .t-head{animation:breathe 3.2s ease-in-out infinite;transform-origin:110px 240px}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes breathe{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.015)}}
+
+/* ---------- buttons, small popups ---------- */
+.btn{min-height:48px;border-radius:14px;border:2px solid var(--navy);background:transparent;color:var(--navy);font-weight:800;font-size:18px;padding:6px 16px;display:inline-flex;align-items:center;gap:8px;justify-content:center}
+.btn.primary{background:var(--navy);color:#fff}
+.btn.sun{background:var(--sun);border-color:#d7a52c;color:#3b2a02}
+.btn.light{border-color:rgba(255,255,255,.6);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.pop{position:absolute;z-index:19;max-height:calc(100vh - 76px);overflow:auto;width:min(420px,calc(100vw - 32px));background:var(--paper);color:var(--ink);border-radius:18px;padding:14px 16px 16px;box-shadow:0 18px 44px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:10px}
+.pop.wide{width:min(640px,calc(100vw - 32px))}
+.pop.xwide{width:min(900px,calc(100vw - 32px))}
+.pop .x{position:absolute;top:8px;left:8px;width:40px;height:40px;border-radius:12px;border:2px solid var(--edge);background:#fff;color:var(--navy);font:800 20px/1 var(--f-body);display:grid;place-items:center}
+.pop h3{margin:0;padding-left:44px;font:400 26px/1.15 var(--f-title);color:var(--navy);display:flex;align-items:center;gap:10px}
+.pop h3 img{width:54px;height:54px;object-fit:contain;flex:none}
+.pop p{margin:0;font-size:19px;line-height:1.45;text-wrap:pretty}
+.pop .q{font-weight:800}
+.pop .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pop .hint{color:var(--warn);font-weight:700}
+.pop .okl{color:var(--ok);font-weight:800}
+.pop .tag{align-self:flex-start;background:var(--sun);color:#3b2a02;font-weight:800;border-radius:8px;padding:2px 10px;font-size:14px}
+.opts{display:grid;gap:8px}
+.opt{display:flex;align-items:center;gap:10px;min-height:52px;border-radius:14px;border:2px solid var(--edge);background:var(--soft);color:var(--ink);font-size:18px;font-weight:600;padding:8px 12px;text-align:start}
+.opt .k{width:30px;height:30px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:800;flex:none;font-size:15px}
+.opt[aria-pressed=true]{border-color:var(--navy);background:#e4eefa}
+.opt.bad{border-color:var(--warn);background:#fbeee9}
+.opt.good{border-color:var(--ok);background:#e3f1e7}
+.opt.multi .k{border-radius:6px}
+.toast{position:absolute;z-index:30;top:calc(var(--hud) + 14px);left:50%;transform:translateX(-50%);background:var(--ok);color:#fff;font-weight:800;border-radius:12px;padding:8px 16px;box-shadow:0 10px 30px rgba(0,0,0,.4);display:flex;gap:8px;align-items:center}
+.flyStar{position:absolute;z-index:40;width:40px;height:40px;pointer-events:none}
+.flyStar svg{width:100%;height:100%;fill:var(--sun);filter:drop-shadow(0 0 10px rgba(255,201,74,.9))}
+.say-tag{position:absolute;z-index:14;transform:translate(-50%,-100%);background:rgba(11,26,46,.92);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:12px;padding:6px 12px;font-weight:700;font-size:16px;pointer-events:none;white-space:nowrap}
+
+/* ---------- the travel journal: a light side panel, never the whole screen ---------- */
+.jr{position:absolute;z-index:21;top:calc(var(--hud) + 8px);left:8px;bottom:8px;width:min(380px,34vw);background:var(--paper);color:var(--ink);border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.5);display:flex;flex-direction:column;overflow:hidden;
+  background-image:repeating-linear-gradient(180deg,transparent 0 33px,rgba(23,54,94,.07) 33px 34px)}
+.jr .jh{display:flex;align-items:center;gap:10px;padding:12px 14px 8px;background:var(--paper)}
+.jr .jh b{font:400 24px var(--f-title);color:var(--navy);flex:1}
+.jr .jh .x{width:40px;height:40px;border-radius:12px;border:2px solid var(--edge);background:#fff;color:var(--navy);font:800 20px/1 var(--f-body)}
+.jr .jq{margin:0 14px 6px;font-size:14px;color:#4a5b70}
+.jr .jq b{display:block;color:var(--navy);font-size:16px}
+.jr .seals{display:flex;gap:6px;padding:0 14px 6px;min-height:8px;flex-wrap:wrap}
+.seal{width:52px;height:52px;border-radius:50%;border:3px double #b23a2a;color:#b23a2a;display:grid;place-items:center;text-align:center;font:800 10px/1.05 var(--f-body);transform:rotate(-10deg);padding:4px;background:rgba(178,58,42,.06)}
+.jr .tabs{display:flex;gap:4px;padding:0 10px;border-bottom:2px solid var(--edge);background:var(--paper)}
+.jr .tabs button{flex:1;border:0;background:transparent;padding:8px 4px;font-weight:800;font-size:15px;color:#5a6b80;border-bottom:3px solid transparent;margin-bottom:-2px}
+.jr .tabs button[aria-selected=true]{color:var(--navy);border-bottom-color:var(--navy)}
+.jr .jb{flex:1;overflow:auto;padding:10px 14px 14px;display:flex;flex-direction:column;gap:10px;user-select:text}
+.ent{border-radius:12px;background:rgba(255,255,255,.88);border:1px solid var(--edge);padding:8px 10px;display:flex;flex-direction:column;gap:4px;font-size:16px;line-height:1.4}
+.ent .t{display:flex;align-items:center;gap:8px;font-weight:800;color:var(--navy)}
+.ent .t img{width:30px;height:30px;object-fit:contain}
+.ent .y{border-inline-start:4px solid var(--sun);padding-inline-start:8px;background:rgba(255,201,74,.12);border-radius:4px}
+.ent .lx{direction:ltr;unicode-bidi:isolate;font-weight:800}
+.ent.new{animation:newEnt 1.6s ease-out}
+@keyframes newEnt{0%{background:#fff3c4}100%{background:rgba(255,255,255,.88)}}
+.empty{color:#6b7c90;font-size:15px}
+.jr .ph{margin:6px 0 0;font:400 17px var(--f-title);color:var(--navy)}
+
+/* ---------- full-screen moments: film, map, lux meter demo, sort, quiz ---------- */
+.full{position:absolute;inset:0;z-index:25;background:rgba(5,12,22,.82);display:grid;place-items:center;padding:16px}
+.full.narrow .card{width:min(820px,100%)}
+.card{width:min(1000px,100%);max-height:100%;overflow:auto;background:var(--paper);color:var(--ink);border-radius:22px;padding:20px 22px;box-shadow:0 20px 60px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:12px;position:relative}
+.card h2{margin:0;font:400 clamp(24px,2.6vw,32px)/1.2 var(--f-title);color:var(--navy);padding-left:48px}
+.card .x{z-index:3;position:absolute;top:12px;left:12px;width:42px;height:42px;border-radius:12px;border:2px solid var(--edge);background:#fff;color:var(--navy);font:800 20px/1 var(--f-body)}
+.card p{margin:0;font-size:19px;line-height:1.45}
+.film{position:absolute;inset:0;z-index:26;background:#000;display:grid;place-items:center}
+.film video{width:100%;height:100%;object-fit:contain;background:#000}
+.film .acts{position:absolute;bottom:18px;left:18px;display:flex;gap:10px}
+.film .note{position:absolute;top:12px;right:16px;font-size:14px;color:var(--muted);background:rgba(11,26,46,.8);border-radius:8px;padding:4px 10px}
+.film .ps{position:absolute;inset:0;overflow:hidden}
+.film .ps img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.film .lines{position:absolute;inset-inline:0;bottom:12%;display:grid;gap:10px;justify-items:center;text-align:center;padding:0 6%}
+.film .lines h1{margin:0;font:400 clamp(30px,4.4vw,56px)/1.15 var(--f-title);text-shadow:0 4px 24px rgba(0,0,0,.85);text-wrap:balance}
+.film .lines p{margin:0;font-size:clamp(20px,2.2vw,28px);line-height:1.4;text-shadow:0 2px 14px rgba(0,0,0,.95);text-wrap:balance;background:rgba(5,12,22,.45);border-radius:10px;padding:4px 14px}
+.film .lines .tagline{background:var(--sun);color:#3b2a02;font-weight:800;border-radius:8px;padding:4px 12px;font-size:16px}
+.bigq{position:absolute;inset:0;z-index:24;display:grid;place-items:center;background:rgba(5,12,22,.55);text-align:center;padding:24px}
+.bigq h1{margin:0;font:400 clamp(34px,5vw,64px)/1.15 var(--f-title);text-shadow:0 4px 24px rgba(0,0,0,.8);text-wrap:balance}
+.bigq .tagline{display:inline-block;background:var(--sun);color:#3b2a02;font-weight:800;border-radius:8px;padding:4px 12px;font-size:16px;margin-bottom:12px}
+textarea.idea{width:100%;min-height:120px;border-radius:14px;border:2px solid var(--edge);padding:12px;font:19px/1.4 var(--f-body);color:var(--ink);background:#fff;resize:vertical;user-select:text}
+
+/* map */
+.mapW{position:relative;width:100%;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#2a3d55}
+.mapW img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.mapW svg.path{position:absolute;inset:0;width:100%;height:100%}
+.pin{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;padding:0}
+.pin .dot{width:40px;height:40px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#fff;border:3px solid var(--navy);display:grid;place-items:center;box-shadow:0 6px 14px rgba(0,0,0,.45)}
+.pin .dot b{transform:rotate(45deg);font:400 18px var(--f-title);color:var(--navy)}
+.pin.done .dot{background:var(--green)} .pin.now .dot{background:var(--sun);animation:pinB 1.2s ease-in-out infinite}
+@keyframes pinB{0%,100%{transform:rotate(-45deg) translateY(0)}50%{transform:rotate(-45deg) translate(3px,-3px)}}
+.pin .lb{background:rgba(255,253,246,.95);color:var(--ink);font-weight:800;font-size:14px;border-radius:8px;padding:2px 8px;white-space:nowrap;box-shadow:0 3px 8px rgba(0,0,0,.3)}
+.pin.soon{opacity:.75}
+
+/* lux meter demo */
+.lm{display:grid;gap:12px}
+/* bug 3 (2026-12-06): side margin 46 -> 80 px (track and labels together): the two 76 px end pictures sit outside the track and stuck out of the card by 30 px, which made a horizontal scrollbar */
+.lm .track{position:relative;height:120px;margin-top:44px!important;border-radius:16px;background:linear-gradient(90deg,#0b1a2e,#17365e 30%,#5b7fa6 60%,#ffe9a8 92%,#fff6d6);overflow:visible;margin:0 80px}
+.lm .end{position:absolute;top:50%;transform:translate(-50%,-50%);width:76px;height:76px;object-fit:contain}
+.lm .ticks{position:absolute;inset-inline:0;bottom:-30px;height:30px;direction:ltr}
+.lm .ticks span{position:absolute;transform:translateX(-50%);font:700 13px ui-monospace,Consolas,monospace;color:#33465e}
+.lm .ticks span::before{content:"";position:absolute;left:50%;top:-10px;width:2px;height:8px;background:#33465e}
+.lm .probe{position:absolute;top:50%;width:66px;transform:translate(-50%,-50%);cursor:grab;touch-action:none;filter:drop-shadow(0 8px 14px rgba(0,0,0,.5))}
+.lm .probe img{width:100%;display:block}
+.lm .probe .r{position:absolute;left:50%;top:-34px;transform:translateX(-50%);direction:ltr;font:800 18px/1 ui-monospace,Consolas,monospace;background:#c9d9a6;color:#1d2a12;border-radius:6px;padding:4px 8px;white-space:nowrap}
+.lm .lbls{position:relative;height:56px;margin:30px 80px 0}
+.lm .lbl{position:absolute;transform:translateX(-50%);background:var(--navy);color:#fff;font-weight:800;font-size:15px;border-radius:10px;padding:4px 10px;white-space:nowrap;opacity:0}
+.lm .lbl.on{opacity:1}
+.lm .real{display:grid;gap:4px;font-size:15px;color:#33465e}
+.lm .real .bar{height:14px;border-radius:7px;background:#e3eaf2;position:relative;overflow:hidden;direction:ltr}
+.lm .real .bar i{position:absolute;inset-block:0;left:0;background:var(--sun)}
+
+/* sort (drag icons into columns) and tetris */
+.tray2{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;min-height:64px}
+.sc{display:flex;align-items:center;gap:8px;border-radius:14px;border:2px solid var(--edge);background:#fff;padding:6px 12px 6px 8px;font-weight:800;font-size:17px;min-height:56px;touch-action:none;color:var(--ink)}
+.sc img{width:42px;height:42px;object-fit:contain}
+.sc[aria-pressed=true]{border-color:var(--navy);box-shadow:0 0 0 3px rgba(23,54,94,.25)}
+.sc.wrong{border-color:var(--warn);background:#fbeee9}
+.sc.placed{pointer-events:none;border-color:var(--ok)}
+.sc.ghost{position:fixed;z-index:50;pointer-events:none;opacity:.92;box-shadow:0 12px 30px rgba(0,0,0,.35)}
+.cols{display:grid;grid-template-columns:repeat(var(--n,2),1fr);gap:10px}
+.col{border:3px dashed var(--edge);border-radius:16px;min-height:150px;padding:8px;display:flex;flex-direction:column;gap:8px;background:var(--soft)}
+.col h4{margin:0;text-align:center;font:400 20px var(--f-title);color:var(--navy)}
+.col h4.concept{color:var(--ok)}
+.col .in{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.tetris{position:relative;height:min(52vh,430px);border-radius:16px;background:linear-gradient(180deg,#0d2240,#17365e);overflow:hidden}
+.tetris .fall{position:absolute;top:0;width:120px;display:flex;flex-direction:column;align-items:center;gap:2px;transform:translateX(-50%);color:#fff;font-weight:800;font-size:15px;text-align:center;text-shadow:0 1px 4px #000}
+.tetris .fall img{width:84px;height:84px;object-fit:contain;filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
+.tetris .bins{position:absolute;inset-inline:0;bottom:0;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:6px}
+.tetris .bin{height:70px;border-radius:12px;background:rgba(255,255,255,.12);border:2px solid rgba(255,255,255,.35);color:#fff;font:400 19px var(--f-title);display:grid;place-items:center}
+.tetris .bin.hit{background:rgba(47,143,78,.6)} .tetris .bin.miss{background:rgba(192,80,46,.6)}
+.tetris .score{position:absolute;top:8px;right:12px;font-weight:800;color:var(--sun)}
+
+/* quiz */
+.qz table{border-collapse:collapse;margin:4px 0;font-size:17px}
+.qz td,.qz th{border:1px solid var(--edge);padding:4px 12px;text-align:center}
+.qz th{background:var(--soft)}
+.qz .prog{display:flex;gap:4px}
+.qz .prog i{flex:1;height:8px;border-radius:4px;background:var(--edge)}
+.qz .prog i.on{background:var(--navy)} .qz .prog i.ok{background:var(--ok)} .qz .prog i.no{background:var(--warn)}
+.qz .lvl{align-self:flex-start;font-size:13px;font-weight:800;color:#5a6b80;background:var(--soft);border-radius:6px;padding:2px 8px}
+
+.mockTag{position:absolute;z-index:12;bottom:4px;left:50%;transform:translateX(-50%);background:var(--green);color:#1b2108;font-weight:800;font-size:12px;border-radius:8px;padding:2px 10px;pointer-events:none;opacity:.85}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+.hot.quiet:hover::after,.hot.quiet:focus-visible::after{box-shadow:none;background:none}
+
+/* ---------- v3 in 3D: the valley under the flow ---------- */
+body{background:#05080e}
+#gl{position:fixed;inset:0;width:100vw;height:100vh;display:block;z-index:0;touch-action:none;outline:none}
+.app{position:relative;z-index:1;pointer-events:none;background:transparent}
+.app > *{pointer-events:auto}
+.app > .stage.s3d{pointer-events:none;background:transparent;isolation:isolate;z-index:0}
+.stage.s3d .hot{pointer-events:auto}
+.stage.s3d .hot.far{opacity:.0;pointer-events:none}
+.stage.s3d .layer{pointer-events:none}
+body.held-torch #gl,body.held-meter #gl,body.held-binoc #gl,body.held-micro #gl{cursor:crosshair}
+.fade3d{position:fixed;inset:0;background:#03050a;opacity:0;pointer-events:none;z-index:40}
+.boot{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,#1b3150,#05080e 70%);z-index:60;transition:opacity .8s}
+.boot div{display:flex;flex-direction:column;align-items:center;gap:10px;font-family:var(--f-title, 'Secular One'),sans-serif}
+.boot b{font-size:56px;color:#ffd36b;letter-spacing:.02em;text-shadow:0 6px 30px rgba(255,180,60,.35)}
+.boot span{font:600 20px Assistant,sans-serif;color:#cfe0ff;opacity:.85}
+body.ready3d .boot{opacity:0;pointer-events:none}
+.boot .bootBar{width:min(320px,70vw);height:12px;border-radius:8px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:6px;box-shadow:inset 0 0 0 1px rgba(207,224,255,.25)}
+.boot .bootBar i{display:block;height:100%;width:3%;border-radius:8px;background:repeating-linear-gradient(-45deg,#ffd36b 0 10px,#f0b840 10px 20px);background-size:28px 28px;animation:bootStripe 1s linear infinite;transition:width .5s ease}
+.boot em{font:700 18px Assistant,sans-serif;color:#ffd36b;font-style:normal;direction:ltr}
+@keyframes bootStripe{to{background-position:28px 0}}
+@media (prefers-reduced-motion:reduce){.boot .bootBar i{animation:none}}
+body.filmFirst:not(.ready3d) .boot{opacity:0;pointer-events:none}
+/* a hot spot pinned to a 3D thing: a soft ring that breathes, so a child sees what can be touched */
+.stage.s3d .hot::after{box-shadow:0 0 0 2px rgba(255,255,255,.0)}
+/* a small breathing ring at the centre of each thing you can touch; the full outline only on hover */
+.stage.s3d .hot.ring::before{content:"";position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px;border-radius:50%;border:2.5px solid rgba(255,236,180,.85);box-shadow:0 0 12px rgba(255,201,74,.55);animation:breathe 2.4s ease-in-out infinite;pointer-events:none}
+.stage.s3d .hot.ring.pulse::before{border-color:var(--sun);animation:ring 1.8s ease-out infinite}
+.stage.s3d .hot.quiet::before{display:none}
+.stage.s3d .hot.ring:hover::after,.stage.s3d .hot.ring:focus-visible::after{box-shadow:0 0 0 3px rgba(255,255,255,.8),0 0 26px rgba(255,201,74,.55);background:rgba(255,255,255,.05)}
+.stage.s3d .hot.ring:hover .tip{opacity:1}
+@keyframes breathe{0%,100%{transform:scale(.85);opacity:.75}50%{transform:scale(1.15);opacity:1}}
+@media (prefers-reduced-motion: reduce){.stage.s3d .hot.ring::before{animation:none}}
+.stage.s3d .hot.label .tip{opacity:1;background:rgba(11,26,46,.78)}
+/* the binoculars: two round lenses over the real valley */
+.binocMask{position:fixed;inset:0;z-index:29;pointer-events:none;background:#000;
+  -webkit-mask:radial-gradient(circle at 39% 50%,transparent 0 26vmin,#000 26.6vmin),radial-gradient(circle at 61% 50%,transparent 0 26vmin,#000 26.6vmin);-webkit-mask-composite:source-in;
+  mask:radial-gradient(circle at 39% 50%,transparent 0 26vmin,#000 26.6vmin),radial-gradient(circle at 61% 50%,transparent 0 26vmin,#000 26.6vmin);mask-composite:intersect}
+.b3tag{position:fixed;z-index:31;transform:translate(-50%,0);max-width:300px;background:rgba(11,26,46,.9);color:#fff;font:700 18px/1.35 Assistant,sans-serif;padding:10px 14px;border-radius:14px;border:2px solid rgba(255,211,107,.6);box-shadow:0 10px 30px rgba(0,0,0,.5);opacity:0}
+.b3x{position:fixed;z-index:32;top:76px;left:50%;transform:translateX(-50%)}
+.hint3d{position:fixed;z-index:15;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(11,26,46,.72);color:#dfe9ff;font:600 15px Assistant,sans-serif;padding:6px 14px;border-radius:999px;pointer-events:none;transition:opacity .6s}
+.task3d{position:fixed;z-index:19;top:calc(var(--hud, 56px) + 10px);left:50%;transform:translateX(-50%);max-width:min(760px,80vw);background:rgba(11,26,46,.86);color:#fff;font:700 18px/1.35 Assistant,sans-serif;padding:8px 18px;border-radius:999px;border:2px solid rgba(255,211,107,.55);box-shadow:0 8px 24px rgba(0,0,0,.4);text-align:center;pointer-events:none}
+/* labels: every touchable thing says what it is (small chip above its ring) */
+.stage.s3d .hot.ring .tip{opacity:0;}
+.stage.s3d .hot.ring.lab .tip,.stage.s3d .hot.ring:hover .tip{opacity:.95;font-size:13px;padding:2px 9px;bottom:calc(50% + 16px);background:rgba(11,26,46,.82)}
+.stage.s3d .hot.ring:hover .tip{font-size:15px}
+/* ---- 2026-11-17 (Jonatan: "all the squares around the objects are not good") ---- */
+.stage.s3d .hot::after{display:none!important}
+.stage.s3d .hot{outline:none;border-radius:50%}
+.stage.s3d .hot.ring:focus-visible::before{border-width:4px;border-color:#fff}
+/* still to explore: a brighter, bigger breathing ring */
+.stage.s3d .hot.ring.todo::before{width:30px;height:30px;margin:-15px;border:3px solid #ffd36b;box-shadow:0 0 16px rgba(255,201,74,.85),inset 0 0 8px rgba(255,201,74,.5)}
+/* with a tool in hand: where to use it (AMIT cyan target with a centre dot) */
+.stage.s3d .hot.target::before{width:40px;height:40px;margin:-20px;border:3px solid #00aeef;box-shadow:0 0 18px rgba(0,174,239,.9);background:radial-gradient(circle,#00aeef 0 4px,transparent 5px);animation:ring 1.4s ease-out infinite;display:block}
+.stage.s3d .hot.target .tip{opacity:.95}
+/* the tool that is needed now */
+.tbxBtn.need,.tool.need{box-shadow:0 0 0 4px #ffd36b,0 0 26px rgba(255,201,74,.9);animation:needPulse 1.1s ease-in-out infinite}
+.tbxBtn.need::after,.tool.need::after{content:"";position:absolute;inset-inline-start:calc(100% + 8px);top:50%;margin-top:-13px;border:13px solid transparent;border-inline-end-color:#ffd36b;filter:drop-shadow(0 0 6px rgba(255,201,74,.8));animation:needArrow .9s ease-in-out infinite}
+@keyframes needPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@keyframes needArrow{0%,100%{translate:0 0}50%{translate:8px 0}}
+/* the tool in hand rides on the cursor */
+.curTool{position:fixed;z-index:45;pointer-events:none;transform:translate(16px,14px);display:flex;align-items:center;gap:6px;background:rgba(11,26,46,.88);border:2px solid #00aeef;border-radius:999px;padding:3px 10px 3px 4px;color:#fff;font:700 14px Assistant,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+.curTool img{width:30px;height:30px;object-fit:contain}
+@media (prefers-reduced-motion: reduce){.tbxBtn.need,.tool.need,.tbxBtn.need::after,.tool.need::after,.stage.s3d .hot.target::before{animation:none}}
+/* the map: a stop's title shows only when you point at its number (Nitzan V3, less clutter); the current stop keeps its title */
+.mapW .pin .lb{opacity:0;transition:opacity .2s}
+.mapW .pin:hover .lb,.mapW .pin:focus-visible .lb,.mapW .pin.now .lb{opacity:1}
+/* the two readings of an experiment */
+.readBox{position:fixed;z-index:19;top:calc(var(--hud, 56px) + 58px);left:50%;transform:translateX(-50%);display:flex;gap:10px;pointer-events:none}
+.readBox span{display:flex;flex-direction:column;align-items:center;min-width:120px;background:rgba(11,26,46,.88);border:2px dashed rgba(255,255,255,.35);border-radius:14px;padding:4px 14px;color:#fff}
+.readBox span.ok{border:2px solid #b0bc22;box-shadow:0 0 14px rgba(176,188,34,.5)}
+.readBox small{font:700 13px Assistant,sans-serif;opacity:.85}
+.readBox b{font:800 20px ui-monospace,Consolas,monospace;direction:ltr}
+/* brighter rings in the dark rooms */
+.stage.s3d .hot.ring::before{border-width:3px;border-color:rgba(255,236,180,.95);box-shadow:0 0 14px rgba(255,201,74,.75),0 0 0 2px rgba(11,26,46,.55)}
+/* a demo for guests: no prototype strip */
+.mockTag{display:none}
+.stage.s3d .hot.ring.target::before{width:40px;height:40px;margin:-20px;border:3px solid #00aeef;box-shadow:0 0 18px rgba(0,174,239,.9);background:radial-gradient(circle,#00aeef 0 4px,transparent 5px);animation:ring 1.4s ease-out infinite}
+/* the reading to take next glows; a click that has to wait makes it pulse */
+.readBox span.next{border:2px solid #00aeef;box-shadow:0 0 16px rgba(0,174,239,.8)}
+.readBox.pulse span.next{animation:needPulse .4s ease-in-out 3}
+.stage.s3d .hot.ring.lab .tip,.stage.s3d .hot.ring:hover .tip{font-size:15px;padding:3px 10px}
+/* a reading flies from the spot it was taken at into its box (measuring round 2026-11-17) */
+.readFly{position:fixed;z-index:46;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#b0bc22;box-shadow:0 0 16px 6px rgba(176,188,34,.75);pointer-events:none}
+.readBox span.got{animation:needPulse .3s ease-in-out 2}
+/* part 4: after the light leaves the square, each mirror to fix glows (2026-11-17) */
+.fixRing{position:absolute;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;border:3px solid #ffd36b;box-shadow:0 0 18px rgba(255,211,107,.9);pointer-events:none;animation:needPulse 1.1s ease-in-out infinite}
+/* a bigger X on cards (tester 2026-11-17: the X was small) */
+.pop .x{width:52px;height:52px;font-size:24px;border-radius:14px}
+.pop h3{padding-left:58px}
+/* the tray: pictures you can tap, and a one-time tip under it (2026-11-19) */
+.tray button.slot{padding:0;cursor:pointer;font:400 22px var(--f-title)}
+.tray button.slot:focus-visible{outline:3px solid #00aeef;outline-offset:2px}
+.trayTip{position:fixed;z-index:44;transform:translateX(-50%);max-width:min(460px,90vw);background:#fffdf5;color:#17365e;font:700 16px/1.35 Assistant,sans-serif;padding:10px 14px;border-radius:14px;box-shadow:0 10px 26px rgba(0,0,0,.35);pointer-events:none;text-align:center}
+.toast.plain{background:#17365e;color:#fff;border:2px solid rgba(255,255,255,.25)} /* a neutral notice (e.g. a locked map stop), not a green tick */
+/* round 20: what is happening up on the mountain (part 4), a caption next to the mirrors */
+.mtn4 { position: absolute; z-index: 17; max-width: 360px; background: rgba(23,54,94,.93); color: #fff; border: 2px solid #00aeef; border-radius: 14px; padding: 8px 14px; font-size: 17px; line-height: 1.35; display: grid; gap: 3px; pointer-events: none; box-shadow: 0 6px 18px rgba(0,0,0,.3); }
+.mtn4 b { display: flex; gap: 6px; align-items: center; color: #b0bc22; font-size: 15px; }
+/* round 20: bench pointers (part 3): under the kids' shelf, then over the table */
+.call3 { position: absolute; z-index: 19; max-width: 300px; background: #fffaf0; color: #17365e; border: 3px solid #00aeef; border-radius: 14px; padding: 8px 14px; font-size: 18px; font-weight: 700; line-height: 1.3; pointer-events: none; box-shadow: 0 6px 18px rgba(0,0,0,.3); animation: call3 1.4s ease-in-out infinite; }
+.call3::after { content: ''; position: absolute; left: 50%; margin-left: -12px; border: 12px solid transparent; }
+.call3.up::after { bottom: 100%; border-bottom-color: #00aeef; }
+.call3.down::after { top: 100%; border-top-color: #00aeef; }
+@keyframes call3 { 50% { transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) { .call3 { animation: none; } }
+/* round 20: the intro's last frame over the live game (flow/p1.js introFilm) */
+.intro3 { position: fixed; inset: 0; z-index: 25; pointer-events: none; }
+.intro3 .box { position: absolute; box-shadow: 0 0 0 200vmax #000; }
+.intro3 .box img { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+/* ---- 2026-11-17 (Jonatan: "circles irrelevant - make a shining sparkling"): every 3D hot spot is a star glint ON the thing, not a ring.
+   Loaded after v3d.css (build3.mjs). Class names are the flow's own (core.js S.frame): .ring = a 3D hot spot, .todo = still to explore,
+   .target = use the tool in your hand here, .pulse = look here now. Plain = explored already / a way to go somewhere.
+   Gold sparkle (big, twinkling, with a second small glint) = still to explore · faint small gold star = done · cyan sparkle, bigger and faster,
+   on a soft cyan glow = use the tool here. SVG only, no frames, prefers-reduced-motion = a still star. */
+.stage.s3d .hot.ring::before,.stage.s3d .hot.ring.todo::before,.stage.s3d .hot.ring.target::before,.stage.s3d .hot.target::before,.stage.s3d .hot.ring.pulse::before{
+  content:"";position:absolute;left:50%;top:50%;width:21px;height:21px;margin:-10.5px;border:0;border-radius:0;box-shadow:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3CradialGradient id='g'%3E%3Cstop offset='0' stop-color='%23fff'/%3E%3Cstop offset='.45' stop-color='%23fff3c4'/%3E%3Cstop offset='1' stop-color='%23ffc93f'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d='M12 0C12.9 7.6 16.4 11.1 24 12 16.4 12.9 12.9 16.4 12 24 11.1 16.4 7.6 12.9 0 12 7.6 11.1 11.1 7.6 12 0Z' fill='url(%23g)'/%3E%3C/svg%3E") center/contain no-repeat;
+  filter:drop-shadow(0 0 3px rgba(255,214,110,.9)) drop-shadow(0 0 1.5px rgba(11,26,46,.95));opacity:.8;animation:glintSoft 3.2s ease-in-out infinite;pointer-events:none;display:block}
+/* still to explore: a bigger shining star that twinkles, with a small second glint beside it */
+.stage.s3d .hot.ring.todo::before{width:34px;height:34px;margin:-17px;opacity:1;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3CradialGradient id='g'%3E%3Cstop offset='0' stop-color='%23fff'/%3E%3Cstop offset='.4' stop-color='%23fff3c4'/%3E%3Cstop offset='1' stop-color='%23ffc93f'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d='M12 4.5 13 11 19.5 12 13 13 12 19.5 11 13 4.5 12 11 11Z' fill='%23fff8dc' opacity='.85' transform='rotate(45 12 12)'/%3E%3Cpath d='M12 0C12.9 7.6 16.4 11.1 24 12 16.4 12.9 12.9 16.4 12 24 11.1 16.4 7.6 12.9 0 12 7.6 11.1 11.1 7.6 12 0Z' fill='url(%23g)'/%3E%3C/svg%3E");
+  filter:drop-shadow(0 0 5px rgba(255,201,74,1)) drop-shadow(0 0 14px rgba(255,190,60,.75));animation:glint 1.9s ease-in-out infinite}
+.stage.s3d .hot.ring.todo::after,.stage.s3d .hot.ring.target::after{content:"";display:block!important;position:absolute;left:50%;top:50%;inset:auto;width:13px;height:13px;margin:-21px 0 0 9px;border-radius:0;box-shadow:none!important;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0C12.9 7.6 16.4 11.1 24 12 16.4 12.9 12.9 16.4 12 24 11.1 16.4 7.6 12.9 0 12 7.6 11.1 11.1 7.6 12 0Z' fill='%23fff6d6'/%3E%3C/svg%3E") center/contain no-repeat!important;
+  filter:drop-shadow(0 0 4px rgba(255,201,74,.95));animation:glintSmall 1.9s ease-in-out .75s infinite;pointer-events:none}
+/* use the tool here: a cyan star, bigger and quicker, on a soft cyan glow (AMIT cyan) */
+.stage.s3d .hot.ring.target::before,.stage.s3d .hot.target::before{width:44px;height:44px;margin:-22px;opacity:1;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3CradialGradient id='g'%3E%3Cstop offset='0' stop-color='%23fff'/%3E%3Cstop offset='.35' stop-color='%23c9f1ff'/%3E%3Cstop offset='1' stop-color='%2300aeef'/%3E%3C/radialGradient%3E%3C/defs%3E%3Cpath d='M12 3.5 13.1 10.9 20.5 12 13.1 13.1 12 20.5 10.9 13.1 3.5 12 10.9 10.9Z' fill='%23bfeeff' transform='rotate(45 12 12)'/%3E%3Cpath d='M12 0C12.9 7.6 16.4 11.1 24 12 16.4 12.9 12.9 16.4 12 24 11.1 16.4 7.6 12.9 0 12 7.6 11.1 11.1 7.6 12 0Z' fill='url(%23g)'/%3E%3C/svg%3E") center/contain no-repeat,
+    radial-gradient(circle,rgba(0,174,239,.55) 0,rgba(0,174,239,.18) 45%,transparent 70%);
+  filter:drop-shadow(0 0 6px rgba(0,174,239,1)) drop-shadow(0 0 16px rgba(0,174,239,.8));animation:glint 1.1s ease-in-out infinite}
+.stage.s3d .hot.ring.target::after{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0C12.9 7.6 16.4 11.1 24 12 16.4 12.9 12.9 16.4 12 24 11.1 16.4 7.6 12.9 0 12 7.6 11.1 11.1 7.6 12 0Z' fill='%23d9f6ff'/%3E%3C/svg%3E") center/contain no-repeat!important;
+  margin:-26px 0 0 12px;filter:drop-shadow(0 0 4px rgba(0,174,239,1));animation-duration:1.1s;animation-delay:.4s}
+/* look here now: the gold star flares */
+.stage.s3d .hot.ring.pulse:not(.target)::before{width:30px;height:30px;margin:-15px;opacity:1;filter:drop-shadow(0 0 6px rgba(255,201,74,1)) drop-shadow(0 0 18px rgba(255,201,74,.8));animation:glint 1.2s ease-in-out infinite}
+/* keyboard focus: the star turns white and shines (no frame) */
+.stage.s3d .hot.ring:focus-visible::before{opacity:1;filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 10px #fff) drop-shadow(0 0 2px #0b1a2e)}
+.stage.s3d .hot.ring:hover::before{opacity:1}
+@keyframes glint{0%,100%{transform:scale(.62) rotate(0deg)}40%{transform:scale(1.08) rotate(30deg)}55%{transform:scale(.9) rotate(45deg)}75%{transform:scale(.7) rotate(70deg)}}
+@keyframes glintSmall{0%,100%{transform:scale(.2);opacity:0}35%{transform:scale(1) rotate(25deg);opacity:1}60%{transform:scale(.4) rotate(45deg);opacity:.3}}
+@keyframes glintSoft{0%,100%{transform:scale(.82);opacity:.66}50%{transform:scale(1) rotate(45deg);opacity:.92}}
+@media (prefers-reduced-motion: reduce){
+  .stage.s3d .hot.ring::before,.stage.s3d .hot.ring.todo::before,.stage.s3d .hot.ring.target::before,.stage.s3d .hot.target::before,.stage.s3d .hot.ring.pulse::before{animation:none;transform:none}
+  .stage.s3d .hot.ring.todo::after,.stage.s3d .hot.ring.target::after{animation:none;opacity:.9;transform:none}
+}
+/* ---- the toolbox (Jonatan 2026-11-17, "tools overlapping"): tiles never shrink into each other, and get smaller on short screens so the top one stays clear of the header ---- */
+.tbxRow .tool{flex:none}
+@media (max-height: 760px){.tbxRow .tool{width:62px;height:62px}.tbxRow{gap:7px;padding:7px}.tbxRow .tool small{font-size:11px}}
+@media (max-height: 620px){.tbxRow .tool{width:52px;height:52px}.tbxRow{gap:6px;padding:6px}}
+/* ---- the valley side view: the two mountains named in the 3D (main3d.js W3.mtnLabels) ---- */
+.mtnLab{position:fixed;z-index:12;transform:translate(-50%,-100%);pointer-events:none;padding:3px 12px;border-radius:999px;background:rgba(11,26,46,.8);color:#fff;font:800 16px Assistant,sans-serif;white-space:nowrap;box-shadow:0 4px 12px rgba(0,0,0,.35);transition:opacity .3s}
+.mtnLab small{display:block;font-size:12px;font-weight:700;color:#bfe9fb;text-align:center}
+.mtnLab[hidden]{display:none}
+/* ---- round 9 (Jonatan 2026-11-18 "scroll bar not needed"): a card never scrolls sideways; the range slider fits its card ---- */
+.pop{overflow-x:hidden}
+.pop input[type=range]{margin:6px 0;width:100%;box-sizing:border-box;accent-color:#00aeef}
+/* ---- round 11 (Jonatan 2026-11-19 "x too big, also interline - not good, work on these kind of cards"): calmer info cards.
+   A small line-drawn X (no letter), the title close to its text, even line spacing, the text column clear of the X ---- */
+.pop{padding:14px 18px 16px;gap:6px}
+/* the tap area stays 52 px (the testers' 2026-11-17 rule, play3d checks it); only the drawn circle is small (Jonatan 2026-11-19 "x too big") */
+.pop .x{top:3px;left:3px;width:52px;height:52px;border:0;border-radius:50%;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 7l10 10M17 7 7 17' stroke='%2317365e' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E") center/16px no-repeat;font-size:0;color:transparent;transition:transform .15s}
+.pop .x::before{content:"";position:absolute;inset:9px;border-radius:50%;border:1.5px solid rgba(23,54,94,.22);background:rgba(23,54,94,.06);z-index:-1;transition:background-color .15s}
+.pop .x:hover::before{background-color:rgba(23,54,94,.13)}
+.pop .x:active{transform:scale(.92)}
+.pop .x:focus-visible{outline:3px solid #00aeef;outline-offset:2px}
+.pop h3{padding-left:46px;font-size:24px;line-height:1.2;min-height:34px;margin:0 0 2px}
+.pop p{font-size:18px;line-height:1.55}
+.pop h3+p,.pop h3+.tag{margin-top:0}
+.pop p+p{margin-top:2px}
+/* ---- round 12 (Jonatan 2026-11-19, his rule for the hand and pointer, item 3): where the held tool works = a clear ROUND cyan ring,
+   always 44 px and centred, never stretched by the hot spot's own box (small or long hot spots made it a squashed blue pill) ---- */
+.stage.s3d .hot.target,.stage.s3d .hot.ring.target{background:transparent!important;border-color:transparent!important;box-shadow:none!important;border-radius:50%}
+.stage.s3d .hot.ring.target::before,.stage.s3d .hot.target::before{inset:auto!important;left:50%!important;top:50%!important;width:44px!important;height:44px!important;margin:-22px 0 0 -22px!important;aspect-ratio:1/1;box-sizing:border-box;border-radius:50%!important;
+  border:3px solid #00aeef!important;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 0C12.9 7.6 16.4 11.1 24 12 16.4 12.9 12.9 16.4 12 24 11.1 16.4 7.6 12.9 0 12 7.6 11.1 11.1 7.6 12 0Z' fill='%23e6f8ff'/%3E%3C/svg%3E") center/18px no-repeat,radial-gradient(circle,rgba(0,174,239,.35) 0,rgba(0,174,239,.12) 60%,transparent 72%)!important;
+  box-shadow:0 0 0 2px rgba(11,26,46,.55),0 0 16px rgba(0,174,239,.85)!important;filter:none!important;animation:targetRing 1.3s ease-in-out infinite!important}
+.stage.s3d .hot.ring.target::after{display:none!important}
+@keyframes targetRing{0%,100%{transform:scale(.9);opacity:.9}50%{transform:scale(1.08);opacity:1}}
+@media (prefers-reduced-motion: reduce){.stage.s3d .hot.ring.target::before,.stage.s3d .hot.target::before{animation:none!important}}
+
+/* 2026-12-08: on the first visit to the square (steps p1.roam, p1.measure) the place pins are switched off, so they do not show at all; the meter's own "measure here" marker (sqmid) stays, and a click anywhere on the square still measures. From p1.explore on the pins show as before */
+body[data-beat="p1.roam"] .stage .hot:not([data-id="sqmid"]),body[data-beat="p1.measure"] .stage .hot:not([data-id="sqmid"]){display:none!important}
+
+/* ---- round 5 (2026-11-18): the ready-to-market pass ---- */
+/* toolbox: a tall icon (the light meter) grew past its tile and sat on the tile below. Icons now live inside the tile whatever their shape. */
+.tool,.tbxBtn{overflow:hidden}
+.tool img{position:absolute;inset:5px 5px 15px;width:calc(100% - 10px);height:calc(100% - 20px);object-fit:contain}
+.tbxBtn{overflow:visible}
+.tbxBtn img{position:absolute;inset:4px;width:calc(100% - 8px);height:calc(100% - 8px);object-fit:contain}
+.tool.need{overflow:visible}
+/* a toast never covers the task line or the before/after boxes */
+body.ready3d .toast{top:calc(var(--hud, 56px) + 122px)}
+/* stepping back out of the jar close-up */
+.closeOut{position:fixed;z-index:19;left:50%;bottom:26px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;font-size:18px;padding:10px 22px;box-shadow:0 10px 26px rgba(0,0,0,.45)}
+.closeOut .i{width:20px;height:20px}
+.stage.s3d .hot[data-id="jar"]{cursor:grab}
+/* part 3: a kid's name sits above the head, not on the lantern in the hands */
+.stage.s3d .hot.ring.lab[data-id^="kid-"] .tip{bottom:74%}
+/* round 8 (audit 2026-11-18): only the next tasks show a marker; the rest stay clickable and show on hover or focus */
+.stage.s3d .hot.ring.rest:not(:hover):not(:focus-visible)::before,.stage.s3d .hot.ring.rest:not(:hover):not(:focus-visible)::after{opacity:0!important;animation:none!important}
+.stage.s3d .hot.ring.rest:not(:hover):not(:focus-visible) .tip{opacity:0!important}
+/* round 8: the mountain names on the valley cut sit under every card, the journal and the HUD (they floated over the journal) */
+.mtnLab{z-index:0}
+/* round 8: with the journal open, Thor stands beside it, not under it */
+body:has(.jr) .thor{left:calc(min(380px,34vw) + 24px)}
+/* round 9 (Nitzan): Thor reads aloud. The replay button sits in the bubble's corner (shown only when the line has a clip); the HUD switch is icon only */
+.bub{position:relative}
+.vb{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;border:1.5px solid var(--navy);background:#fff;color:var(--navy);cursor:pointer;padding:0;flex:none}
+.vb[hidden]{display:none}
+.vb .i{width:18px;height:18px}
+.vb.on{background:var(--navy);color:#fff}
+.bub .vb{position:absolute;top:8px;left:10px}
+.pop h3 .vb{margin-inline-start:auto}
+#vBtn{padding:0 10px}
+#vBtn[aria-pressed="false"]{opacity:.7}
+/* round 9 (Nitzan): the first idea by voice */
+.rec{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
+.rec .rb{display:inline-flex;align-items:center;gap:8px}
+.rec .rb[hidden],.clip[hidden]{display:none}
+.rec .rb.on{background:#c0502e;color:#fff;border-color:#c0502e}
+.rec .rt{direction:ltr;unicode-bidi:isolate;font-weight:700;min-width:4ch}
+.clip{height:36px;max-width:100%}
+/* round 9 (Nitzan "המסקנות שלי"): pictures and pipe drawings beside the conclusions */
+.jshot{display:block;width:100%;max-width:420px;border-radius:8px;margin-top:6px;border:1px solid var(--edge)}
+.jdraw svg{display:block;max-width:100%;height:auto;max-height:160px}
+
+/* ---------- evidence cards + "what we learned" (2026-11-20, Jonatan: "visualize the learning, the results"). One colour per discovery:
+   1 sources and reflectors = sun, 2 straight line = cyan, 3 transparent / opaque = green, 4 mirrors = navy (AMIT colours) ---------- */
+[data-d="0"]{--dc:#ffc94a;--dk:#8a6500}[data-d="1"]{--dc:#00aeef;--dk:#006b93}[data-d="2"]{--dc:#b0bc22;--dk:#5f6600}[data-d="3"]{--dc:#17365e;--dk:#17365e}[data-d="-1"]{--dc:#9fb0c4;--dk:#4a5b70}
+
+/* the card the student makes: a photo that develops, the readings, one line with a starter and word chips */
+.evmk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
+.evmk:not(:has(.evside)){grid-template-columns:1fr}
+.evph{background:#fff;padding:8px 8px 22px;border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.25);transform:rotate(-1.5deg);border-top:6px solid var(--dc)}
+.evph img{display:block;width:100%;max-height:min(19vh,150px);object-fit:cover;border-radius:3px;background:#0b1a2e}
+.evph img.ic{object-fit:contain;background:var(--soft);padding:12px}
+.evside{display:flex;flex-direction:column;gap:6px;min-width:150px}
+.evside b{color:var(--navy);font-size:15px}
+.evl{display:flex;align-items:baseline;gap:6px;font-size:15px;line-height:1.3}
+.evl .lx{direction:ltr;unicode-bidi:isolate;font-weight:800;background:var(--navy);color:#fff;border-radius:8px;padding:1px 8px;font-size:15px;white-space:nowrap;flex:none}
+.evw{display:flex;align-items:flex-start;gap:6px;border:2px solid var(--edge);border-radius:14px;background:#fff;padding:6px 10px}
+.evw:focus-within{border-color:var(--navy)}
+.evs{font-weight:800;color:var(--navy);padding-top:5px;white-space:nowrap}
+.evw textarea{flex:1;border:0;outline:0;resize:none;font:600 18px/1.4 var(--f-body);color:var(--ink);background:transparent;min-height:48px;padding:4px 0}
+.pop h3.evh img{width:40px;height:40px}.pop h3.evh .tag{margin-inline-start:auto;font:800 14px var(--f-body)}
+.evsent{border:2px solid var(--edge);border-radius:14px;background:#fff;padding:8px 14px;font:700 19px/1.95 var(--f-body);color:var(--ink)}
+.evsent .evs{white-space:normal;padding:0;font:inherit;font-weight:800}
+.gap{display:inline-block;min-width:96px;margin:0 4px;padding:0 8px;border-bottom:3px dashed var(--navy);text-align:center;color:var(--ok)}
+.gap.now{background:#fff3c4;border-bottom-color:#e0a800}
+.gap.done{background:#e3f1e7;border-bottom:3px solid var(--ok)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chipw{min-height:44px;border-radius:22px;border:2px solid var(--edge);background:var(--soft);color:var(--ink);font-weight:700;font-size:16px;padding:4px 14px}
+.chipw[aria-pressed=true]{border-color:var(--ok);background:#e3f1e7}
+.evfly{position:fixed;z-index:50;pointer-events:none;background:var(--paper);border-radius:10px;padding:6px}
+
+/* a finished card, small: in the journal, in the proof questions and on the learn page */
+.evc{display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px;align-items:start;background:#fff;border:1px solid var(--edge);border-inline-start:5px solid var(--dc);border-radius:10px;padding:6px;text-align:start;color:var(--ink)}
+.evp{position:relative}
+.evp img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;background:#0b1a2e}
+.evp img.ic{object-fit:contain;background:var(--soft);padding:6px}
+.evn{position:absolute;bottom:3px;inset-inline-start:3px;background:var(--dc);color:#14243a;font-size:11px;font-weight:800;border-radius:6px;padding:0 5px}
+[data-d="3"] .evn,.evc[data-d="3"] .evn{color:#fff}
+.evb{display:flex;flex-direction:column;gap:3px;min-width:0}
+.evt{display:flex;align-items:center;gap:6px;font-weight:800;color:var(--navy);font-size:15px}
+.evt img{width:22px;height:22px;object-fit:contain}
+.evq{font-size:15px;line-height:1.35;font-weight:600}
+.evc .evl{font-size:13px}.evc .evl .lx{font-size:13px;padding:0 6px}
+.ent .evc{margin-top:4px}
+
+/* "which of our findings proves this?" */
+.evos{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px}
+.evo{display:block;border:3px solid transparent;border-radius:14px;background:transparent;padding:0;text-align:start;min-height:48px}
+.evo:hover:not(:disabled){border-color:var(--edge)}
+.evo.good{border-color:var(--ok);box-shadow:0 0 0 3px rgba(47,143,78,.2)}
+.evo.bad{border-color:var(--warn)}
+.evo:disabled{cursor:default}
+.evo:disabled:not(.good):not(.bad){opacity:.6}
+
+/* the journal header: one tap to "what we learned" */
+.jr .jh .jLearn{min-height:40px;font-size:15px;padding:4px 10px;border-radius:12px}
+.jr .jh .jLearn svg.i{width:18px;height:18px}
+
+/* the "what we learned" page */
+.card.learn{width:min(1240px,100%);gap:14px}
+.lntop{display:flex;flex-wrap:wrap;gap:10px}
+.lnt{flex:1 1 140px;background:var(--soft);border:1px solid var(--edge);border-radius:14px;padding:8px 12px;display:flex;flex-direction:column;gap:2px}
+.lnt b{font:400 30px/1.1 var(--f-title);color:var(--navy)}
+.lnt span{font-size:15px;font-weight:700;color:#4a5b70}
+.lntools{display:flex;gap:4px;margin-top:2px}.lntools img{width:34px;height:34px;object-fit:contain}
+.lnideas{display:grid;grid-template-columns:1fr 44px 1fr;gap:8px;align-items:center}
+.lnarr{width:40px;height:24px;fill:none;stroke:var(--navy);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.lngrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.lnd{display:flex;flex-direction:column;gap:8px;background:rgba(243,248,252,.7);border-radius:14px;border-top:6px solid var(--dc);padding:8px}
+.lnd h3{margin:0;display:flex;align-items:center;gap:8px;font:400 18px/1.2 var(--f-title);color:var(--navy);min-height:44px}
+.lnd h3 i{font-style:normal;flex:none;width:30px;height:30px;border-radius:50%;background:var(--dc);color:#14243a;display:grid;place-items:center;font:800 16px var(--f-body)}
+.lnd[data-d="3"] h3 i{color:#fff}
+.lnd .evc{grid-template-columns:76px minmax(0,1fr)}
+.lnp4{display:flex;flex-direction:column;gap:3px;background:#fff;border:1px solid var(--edge);border-inline-start:5px solid var(--dc);border-radius:10px;padding:6px;font-size:14px}
+.lnp4 img{width:100%;border-radius:6px}.lnp4 b{color:var(--navy)}
+.lnh{margin:4px 0 0;font:400 22px var(--f-title);color:var(--navy)}
+.lnsub{font-size:15px!important;color:#4a5b70}
+.lnc{display:flex;flex-direction:column;gap:3px}
+.lnr{display:grid;grid-template-columns:minmax(120px,240px) minmax(0,1fr) 64px;gap:8px;align-items:center;font-size:14px}
+.lnw{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:end;color:var(--ink)}
+.lnbar{height:16px;border-radius:4px;background:repeating-linear-gradient(to left,rgba(23,54,94,.05) 0 calc(100%/7 - 1px),rgba(23,54,94,.25) calc(100%/7 - 1px) calc(100%/7))}
+.lnbar b{display:block;height:100%;border-radius:4px;background:var(--dc)}
+.lnr .lx{direction:ltr;unicode-bidi:isolate;font-weight:800;color:var(--dk);text-align:start}
+.lnax .lnbar{position:relative;background:none;height:18px}
+.lnax i{position:absolute;top:0;transform:translateX(50%);font-style:normal;font-size:12px;font-weight:700;color:#4a5b70;direction:ltr;white-space:nowrap}
+@media (max-width:900px){.lngrid{grid-template-columns:repeat(2,minmax(0,1fr))}.lnideas{grid-template-columns:1fr}.lnarr{transform:rotate(-90deg);justify-self:center}}
+@media (prefers-reduced-motion:reduce){.evph{transform:none}}
+
+/* concept video offer in the header (round 18) */
+.hb.cvBtn{border-color:rgba(0,174,239,.7);color:#fff}
+.hb.cvBtn svg{width:20px;height:20px}
+.hb.cvBtn.blink{animation:cvBlink 1.3s ease-in-out infinite}
+@keyframes cvBlink{0%,100%{background:rgba(255,255,255,.06);box-shadow:0 0 0 0 rgba(0,174,239,0)}50%{background:rgba(0,174,239,.5);box-shadow:0 0 0 5px rgba(0,174,239,.25)}}
+@media (prefers-reduced-motion: reduce){.hb.cvBtn.blink{animation:none;background:rgba(0,174,239,.4)}}
+/* round 20d: offers on the end screen (open valley, light playground) */
+.offers{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:6px 0 12px}
+.offer{display:grid;gap:4px;text-decoration:none;color:var(--navy,#17365e);background:#fff;border:2px solid #d9e2ec;border-radius:14px;padding:8px;transition:transform .2s,border-color .2s,box-shadow .2s}
+.offer img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;display:block}
+.offer b{display:flex;gap:6px;align-items:center;font-size:18px}
+.offer span{font-size:15px;line-height:1.35;color:#3a4a5c}
+.offer:hover,.offer:focus-visible{border-color:#00aeef;box-shadow:0 6px 18px rgba(0,0,0,.18);transform:translateY(-2px)}
+@media (prefers-reduced-motion: reduce){.offer{transition:none}.offer:hover,.offer:focus-visible{transform:none}}
+
+/* the v3 studio: a draft or team version says so (2026-12-01) */
+.studioTag{position:fixed;z-index:99999;top:8px;left:50%;transform:translateX(-50%);background:#b0bc22;color:#17365e;font:800 13px/1.2 system-ui,sans-serif;border-radius:999px;padding:4px 14px;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.35);direction:rtl}
+
+/* short windows (a browser bar and the taskbar take height; the user's screen showed Save cut off, 2026-12-07): the finding card is tallest while its 3 options show, so it shrinks in two steps */
+@media (max-height:800px){.evph img{max-height:100px}.evsent{font-size:17px;line-height:1.75;padding:6px 12px}.pop .q{font-size:17px}.pop h3.evh img{width:32px;height:32px}.pop:has(.evsent){gap:6px}.pop:has(.evsent) .opt{min-height:44px;padding-block:5px}.pop:has(.evsent) .opts{gap:5px}}
+@media (max-height:660px){.evph{padding:5px 5px 14px}.evph img{max-height:62px}.evsent{font-size:16px;line-height:1.6;padding:4px 10px}.pop h3.evh{font-size:21px}.pop:has(.evsent) .opt{min-height:38px;font-size:16px;padding-block:3px}.pop:has(.evsent){padding:8px 14px 10px}.pop:has(.evsent) .fb{min-height:0}}
+
+/* 2026-12-08: two cards that ran off short windows. p4.real ("what did they really do": 3 answers) and end.final (feelings + two offers + 2 buttons) shrink their pictures and gaps in two steps; text stays at 15px or more */
+@media (max-height:800px){
+  .pop:has(.offers){gap:7px;padding:10px 16px 12px}.pop:has(.offers) .offers{margin:2px 0 6px;gap:10px}.pop:has(.offers) .offer{gap:3px;padding:6px}.pop:has(.offers) .offer img{aspect-ratio:auto;height:96px}
+  .pop:has(.offers) .opt{min-height:44px;padding-block:4px}.pop:has(.offers) .opts{gap:6px}.pop:has(.offers) .q{margin-top:4px!important}.pop:has(.offers) .fb{min-height:0}
+  .pop:has(.rb4){gap:7px}.pop:has(.rb4) .rb4 img{max-height:104px!important;margin-top:4px!important}.pop:has(.rb4) .opt{min-height:46px;padding-block:4px}.pop:has(.rb4) .opts{gap:6px}.pop:has(.rb4) .fb{min-height:0}
+}
+@media (max-height:700px){
+  .pop:has(.offers){gap:5px;padding:8px 14px 10px}.pop:has(.offers) h3{font-size:22px}.pop:has(.offers) .offer img{height:56px}.pop:has(.offers) .offer b{font-size:16px}.pop:has(.offers) .offer span{font-size:15px;line-height:1.25}
+  .pop:has(.offers) .opt{min-height:38px;font-size:16px;padding-block:2px}.pop:has(.offers) .opts{gap:4px}.pop:has(.offers) .btn{min-height:40px;padding-block:6px}
+  .pop:has(.rb4){gap:4px;padding:8px 14px 10px}.pop:has(.rb4) h3{font-size:22px}.pop:has(.rb4) p{font-size:16px;line-height:1.35}.pop:has(.rb4) .rb4 img{max-height:60px!important}.pop:has(.rb4) .rb4 b{font-size:21px!important}
+  .pop:has(.rb4) .opt{min-height:38px;font-size:16px;padding-block:2px}.pop:has(.rb4) .opts{gap:4px}
+}
+
+/* 2026-12-08: nothing talks over an open card or a film (body.cardopen is toggled where cards open and close): the drag chip, every pin label and the task line wait */
+body.cardopen .task3d,body.cardopen .hint3d,body.cardopen .stage .hot .tip{visibility:hidden!important}
+
+/* 2026-12-08: one voice for "what to do now": at p4.build the mirror panel on the mountain has its own instruction, so a Thor line without a button steps aside (a line that waits for a button stays) */
+body[data-beat="p4.build"]:has(#mtn4) .thor:not(:has(.btn)){display:none}
+
+/* 2026-12-08: a click near an object counts as a click on its pin: while the mouse is inside the radius the cursor is a pointer and that pin gets its hover look (.near, set in core.js) */
+body.pinNear #gl,body.pinNear .stage{cursor:pointer!important}
+.stage.s3d .hot.ring.near::before{opacity:1}
+.stage.s3d .hot.ring.near::after{box-shadow:0 0 0 3px rgba(255,255,255,.8),0 0 26px rgba(255,201,74,.55);background:rgba(255,255,255,.05)}
+.stage.s3d .hot.ring.near .tip{opacity:1;font-size:15px}
+.stage.s3d .hot.ring.rest.near::before,.stage.s3d .hot.ring.rest.near::after{opacity:1!important}.stage.s3d .hot.ring.rest.near .tip{opacity:.95!important}
+
+/* 2026-12-08: the "?" hint boxes in the top bar look and react like buttons: a solid edge, a hover state, a pressed state, and one pulse together with the idle nudge */
+.tray button.slot{border-style:solid;border-color:rgba(255,255,255,.55);background:rgba(255,255,255,.12);color:#fff;box-shadow:0 2px 0 rgba(0,0,0,.4);cursor:pointer;transition:transform .12s,background .12s,border-color .12s,box-shadow .12s}
+.tray button.slot:hover{background:rgba(255,255,255,.28);border-color:#fff;transform:translateY(-1px);box-shadow:0 4px 0 rgba(0,0,0,.35)}
+.tray button.slot:active{background:rgba(0,0,0,.4);transform:translateY(2px);box-shadow:none}
+.tray button.slot.nudge{animation:slotNudge 1.4s ease-in-out 1}
+@keyframes slotNudge{0%,100%{transform:scale(1);box-shadow:0 2px 0 rgba(0,0,0,.4)}50%{transform:scale(1.18);box-shadow:0 0 0 3px #00aeef,0 0 16px rgba(0,174,239,.8)}}
+@media (prefers-reduced-motion: reduce){.tray button.slot.nudge{animation:none;box-shadow:0 0 0 3px #00aeef}.tray button.slot{transition:none}}
+
+/* 2026-12-08: the meter number on the square in the valley cut (flow/p4.js sqBadge) */
+.sqlux{position:absolute;z-index:6;transform:translate(-50%,24px) scale(var(--k,1));transform-origin:50% 0;pointer-events:none;font:800 22px/1 ui-monospace,Consolas,monospace;direction:ltr;background:rgba(11,26,46,.82);border:2px solid currentColor;border-radius:10px;padding:5px 10px;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.6);box-shadow:0 4px 14px rgba(0,0,0,.45)}
+
+/* 2026-12-08: the end comparison card is narrow and sits at the right edge, so the town stays in view beside the open journal (card + journal about 55% of a 1366 px window); its action row stays pinned if the card must scroll */
+.pop.cmp{width:min(360px,calc(100vw - 32px));gap:7px;padding:10px 14px 12px}
+.pop.cmp>div:first-child{gap:8px!important}.pop.cmp .ent{padding:6px 8px}.pop.cmp .ent .y{font-size:15px;line-height:1.35}
+.pop.cmp #chg .opts,.pop.cmp #finds .opts{grid-template-columns:1fr!important;gap:5px!important}
+.pop.cmp .opt{min-height:40px;font-size:16px;padding-block:3px}.pop.cmp .q{font-size:17px}.pop.cmp .idea{min-height:56px!important}
+.pop.cmp .row{position:sticky;bottom:-12px;background:var(--paper);padding:6px 0 2px;margin-top:2px;box-shadow:0 -8px 8px -6px rgba(0,0,0,.12)}
+
+/* 2026-12-08: in the jar close-up only the top bar's back shows; the close-up's own back button is kept in the page but not shown */
+.closeOut.dup{opacity:0!important;pointer-events:none!important}
+
+/* LEARN (2026-12-08): the evidence strip, the side cards, the readings' pulse, the hold line */
+.pop.side{width:min(460px,calc(100vw - 32px))}
+.evstrip{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;background:#fffbe9;border:2px solid #f0e3a8;border-radius:10px;padding:5px 10px;font-size:15px;line-height:1.3;color:var(--navy,#17365e)}
+.evstrip .evr small{font-size:15px;color:#5a4a10;font-weight:700}.evstrip .evr b{font:800 16px ui-monospace,Consolas,monospace;direction:ltr;unicode-bidi:isolate}
+.evstrip .evp{flex:1 1 100%;font-size:15px;font-weight:700}
+.evstrip .evr.pulse1{animation:evrPulse 1.4s ease-in-out 1}
+@keyframes evrPulse{0%,100%{transform:scale(1);box-shadow:none}35%{transform:scale(1.12);box-shadow:0 0 0 3px #00aeef;border-radius:8px}}
+@media (prefers-reduced-motion: reduce){.evstrip .evr.pulse1{animation:none}}
+body.ready3d .toast.pred{top:calc(var(--hud,56px) + 176px);max-width:min(560px,calc(100vw - 40px));text-align:center}
+.pop.side .tag{font-size:15px}
+@media (max-height:800px){.pop.side{gap:7px;padding:10px 14px 12px}.pop.side .opt{min-height:42px;padding-block:3px}.pop.side .opts{gap:5px}.pop.side .fb{min-height:0}.pop.side .evsent{padding:4px 10px}}
+@media (max-height:700px){.pop.side{gap:5px;padding:8px 12px 10px}.pop.side .opt{min-height:38px;font-size:16px;padding-block:2px}.pop.side .evph img{max-height:56px}.pop.side .evstrip{padding:3px 8px;gap:2px 10px}.pop.side h3.evh{font-size:20px}.pop.side .evsent{font-size:16px;line-height:1.5}}
+.pop.side .tag,.pop.side h3 .tag,.pop.side h3.evh .tag{font-size:15px!important}
+/* 2026-12-09 (list 3, item 5): every button reacts: a lighter fill or border on hover, a 2 px press, a 120 ms transition. Disabled buttons do not react.
+   The press uses the separate `translate` property, so the gsap shakes and nudges (which write `transform`) are not smoothed or fought. Off under reduced motion. */
+.btn,.opt,.tool,.hb{transition:background-color .12s,border-color .12s,box-shadow .12s,filter .12s,translate .12s}
+.btn:not(:disabled):hover{box-shadow:inset 0 0 0 999px rgba(127,127,127,.14)}
+.btn.primary:not(:disabled):hover,.btn.sun:not(:disabled):hover{box-shadow:none;filter:brightness(1.18)}
+.btn:not(:disabled):active{translate:0 2px;filter:brightness(.9)}
+.opt:not(:disabled):not(.good):not(.bad):not([aria-pressed=true]):hover{background:#fff;border-color:var(--navy)}
+.opt:not(:disabled):not(.good):not(.bad):active{translate:0 2px;background:#d9e3f0}
+.tool:not(.empty):not(.on):hover{background:rgba(255,255,255,.17);border-color:rgba(255,255,255,.45)}
+.tool:not(.empty):active{translate:0 2px;background:rgba(0,0,0,.28)}
+.hb:not(:disabled):active{translate:0 2px;background:rgba(0,0,0,.28)}
+@media (prefers-reduced-motion: reduce){.btn,.opt,.tool,.hb{transition:none}.btn:active,.opt:active,.tool:active,.hb:active{translate:none}}
+/* 2026-12-09 (list 3, item 6): the "drag to look around" chip stays to the right of Thor's dock (the dock reaches x = 118 + 640 at most), never under his avatar */
+.hint3d{left:max(50%,880px)}
+
+.evshield{position:absolute;inset:0;z-index:19}
+body.ev-open #backBtn,body.ev-open #cornerOut{pointer-events:none;opacity:.4}
+/* round 21 (item 3): in the generator close-up only the generator's own pin stays */
+.gclose .hot:not([data-id="gen"]){visibility:hidden!important}
+/* round 21 (item 9): Thor steps aside (his line stays in the task line); a task line that a callout already says is not shown twice */
+.thor.away{visibility:hidden!important}
+.task3d.dup{display:none!important}
+/* round 21 (item 11): the sun pulses, a ghost sun shows the drag, the strength handle pulses; the meter number sits under the square's pin, never over its label */
+@keyframes sunPulse{0%,100%{filter:drop-shadow(0 0 0 rgba(255,214,110,0))}50%{filter:drop-shadow(0 0 22px rgba(255,214,110,1)) drop-shadow(0 0 8px rgba(255,255,255,.9))}}
+.spr.sunpulse{animation:sunPulse 1.4s ease-in-out infinite}
+.spr.sunghost{filter:drop-shadow(0 0 14px rgba(255,214,110,.9));z-index:5}
+@keyframes thumbPulse{0%,100%{box-shadow:0 0 0 0 rgba(0,174,239,.0)}50%{box-shadow:0 0 0 9px rgba(0,174,239,.45)}}
+#pw.thumbhand::-webkit-slider-thumb{animation:thumbPulse 1s ease-in-out infinite;border-radius:50%}
+#pw.thumbhand::-moz-range-thumb{animation:thumbPulse 1s ease-in-out infinite;border-radius:50%}
+@media (prefers-reduced-motion: reduce){.spr.sunpulse,#pw.thumbhand::-webkit-slider-thumb{animation:none}}
+#pw{display:block;margin:10px 0 4px}
+
+.stage .hot .tip.tipaway{visibility:hidden!important}
+body.trayTipOn .task3d{visibility:hidden}
+.film .fPlay{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:120px;height:120px;border-radius:50%;border:3px solid #fff;background:rgba(23,54,94,.85);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+.film .fPlay svg,.film .fPlay .i{width:52px;height:52px;margin-inline-start:8px}
+.film .fPlay:hover,.film .fPlay:focus-visible{background:#00aeef;outline:none}
+/* round 22: guess vs experiment card */
+.pop .gvMine{font-size:17px;margin:6px 0}.pop .gvMine small,.pop .gvSaw small{display:block;color:#5a6b80;font-weight:700}
+.pop .gvV{font-weight:800;font-size:18px;padding:6px 12px;border-radius:10px;display:inline-block;margin:4px 0}
+.pop .gvV.ok{background:#eef5c8;color:#4d5a00}.pop .gvV.no{background:#fde8e1;color:#9a2f12}
+.pop .gvSaw{font-size:16px}.pop .gvWhy{font-size:16px;border-inline-start:4px solid #00aeef;padding-inline-start:10px;background:#eaf8fe;border-radius:6px;padding-block:6px}
+
+/* the reflection card at a part's end (play data, ?rec only, 2026-12-01) */
+.pop.rcP{display:flex;flex-direction:column;gap:10px;border-top:6px solid var(--cyan)}
+.rcV{display:flex;gap:12px}
+.rcV .rcB{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:58px;font-size:20px;background:#fff;color:var(--navy);border:2px solid var(--edge)}
+.rcV .rcB .i{width:28px;height:28px}
+.rcV .rcB[data-v="up"][aria-pressed="true"]{background:var(--green);border-color:var(--green);color:var(--navy)}
+.rcV .rcB[data-v="down"][aria-pressed="true"]{background:var(--navy);border-color:var(--navy);color:#fff}
+.pop .rcO{font-size:16px;color:#4a5b70;margin-top:-6px}
+textarea.idea.rcX{min-height:70px}
+.rcP .okl{font-weight:800;color:var(--ok)}
+
+/* merge build 2026-12-10: walking on the square (flow/walk.js) */
+/* the door she stands at: its ring lights cyan and says how to go in */
+.stage.s3d .hot.ring.atDoor::before{width:38px;height:38px;margin:-19px;border:3px solid #00aeef;box-shadow:0 0 0 3px rgba(11,26,46,.5),0 0 22px rgba(0,174,239,.95)}
+.stage.s3d .hot.ring.atDoor .tip{opacity:1!important;font-size:15px;padding:3px 10px;background:#17365e}
+.stage.s3d .hot.ring.atDoor .tip::after{content:" ⏎";font-weight:400;opacity:.85}
+/* walking without Space: the pins' rings are quiet; Space lights them, the door she stands at stays cyan (Jonatan's playtest Q7) */
+body.walking:not(.focusOn) .stage.s3d .hot.ring:not(.atDoor)::before, body.walking:not(.focusOn) .stage.s3d .hot.ring:not(.atDoor)::after { animation: none !important; box-shadow: none !important; opacity: .55 !important; }
+/* the focus key (hold Space): what can be measured or tried lights up, strong at first (--fk 1), softer each time (down to .35) */
+body.focusOn .stage.s3d .hot.ring:not([hidden])::before{opacity:1!important;animation:none!important;border-color:rgba(255,224,120,var(--fk,1));box-shadow:0 0 0 calc(5px * var(--fk,1)) rgba(255,211,107,calc(.35 * var(--fk,1))),0 0 calc(34px * var(--fk,1)) rgba(255,201,74,var(--fk,1))}
+body.focusOn .stage.s3d .hot.ring:not([hidden]) .tip{opacity:1!important}
+body.focusOn .stage.s3d::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,transparent 40%,rgba(2,6,14,calc(.35 * var(--fk,1))) 100%)}
+@media (prefers-reduced-motion: reduce){body.focusOn .stage.s3d .hot.ring::before{transition:none}}
+/* a lux reading left on the snow where she measured */
+.luxTag3{position:absolute;transform:translate(-50%,-100%);background:rgba(11,26,46,.85);color:#fff;font:700 14px/1.2 Ploni,Arial,sans-serif;padding:3px 8px;border-radius:8px;border:1.5px solid #00aeef;direction:ltr;white-space:nowrap;pointer-events:none}
+/* the compass: far landmarks round the square, top centre under the bar; hidden while a card or a film is open */
+.compass{position:fixed;right:14px;bottom:12px;width:min(340px,30vw);height:40px;z-index:6;pointer-events:none;border-radius:10px;background:linear-gradient(90deg,transparent,rgba(11,26,46,.72) 18%,rgba(11,26,46,.72) 82%,transparent);overflow:hidden;font-family:Ploni,Arial,sans-serif}
+.compass .mid{position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:#b0bc22}
+.compass span{position:absolute;top:4px;transform:translateX(-50%);color:#fff;font-size:12px;white-space:nowrap}
+.compass span.cdir{top:21px;color:#b0bc22;font-weight:700;font-size:13px}
+body.cardopen .compass,body:not(.walking) .compass{display:none}
+/* where a tap on the snow sends her (playtest Q1) */
+.tapMark3{position:absolute;transform:translate(-50%,-50%);width:34px;height:14px;border:3px solid #00aeef;border-radius:50%;box-sizing:border-box;pointer-events:none;animation:tapPulse3 1.1s ease-in-out infinite}
+@keyframes tapPulse3{0%,100%{opacity:1;transform:translate(-50%,-50%) scale(1)}50%{opacity:.55;transform:translate(-50%,-50%) scale(1.25)}}
+@media (prefers-reduced-motion: reduce){.tapMark3{animation:none}}
+/* round 6 (A1, B): a tag that has left the screen sits at the screen's edge on its side (flow/walk.js edgeTags); a click on it is a click on the tag */
+.edgeTag{position:fixed;top:46%;z-index:5;display:flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:rgba(23,54,94,.92);color:#fff;border:2px solid #ffc94a;font:700 15px/1.3 Ploni,Arial,sans-serif;box-shadow:0 4px 12px rgba(0,0,0,.4);cursor:pointer;white-space:nowrap}
+.edgeTag.way{border-color:#00aeef;top:56%}
+.edgeTag.left{left:10px}
+.edgeTag.right{right:10px}
+.edgeTag i{font-style:normal;font-size:13px;color:#ffc94a}
+.edgeTag.way i{color:#00aeef}
+.edgeTag:hover,.edgeTag:focus-visible{background:#17365e;box-shadow:0 0 0 3px rgba(255,255,255,.8),0 4px 12px rgba(0,0,0,.4)}
+.edgeTag.pulse{animation:edgeP 1s ease-in-out 3}
+@keyframes edgeP{50%{transform:scale(1.12)}}
+.edgeTag[hidden],body.cardopen .edgeTag,body.sw-out .edgeTag{display:none}
+@media (prefers-reduced-motion: reduce){.edgeTag.pulse{animation:none}}
+
+/* square + world as one game (2026-12-10, flow/sw.js): the open world is a second view right over the square's canvas and under the bar, the task line and the map */
+#swFrame{position:fixed;inset:0;width:100vw;height:100vh;border:0;z-index:0;background:transparent;opacity:1;transition:opacity .4s ease}
+#swFrame.pre{opacity:0;pointer-events:none}
+@media (prefers-reduced-motion: reduce){#swFrame,#swFrame.pre{transition:none}}
+/* out in the world: the square's own pins and marks fade away and let the clicks through; the bar, the task line and the map stay */
+.stage{transition:opacity .3s ease}
+body.sw-out .stage{opacity:0;pointer-events:none}
+body.sw-out .stage *{pointer-events:none!important}
+body.sw-out .compass{display:none}
+.hot.swWait{display:none!important}
+/* the map: the open version's radar, in the same corner and size as in the world (rjukan-light open.css .o-radar) */
+.swRadar{position:fixed;right:16px;bottom:18px;width:176px;height:176px;border-radius:50%;border:3px solid rgba(238,244,250,.85);overflow:hidden;background:#17365e;box-shadow:0 8px 24px rgba(0,0,0,.45);touch-action:none;cursor:pointer;z-index:6;box-sizing:border-box}
+.swRadar[hidden]{display:none}
+.swRadar canvas{width:100%;height:100%;display:block}
+.swTip{position:fixed;transform:translate(-50%,-100%);z-index:7;white-space:nowrap;background:rgba(23,54,94,.94);color:#fff;border:1.5px solid rgba(238,244,250,.55);border-radius:999px;padding:0 8px;font:700 14px/1.45 Ploni,Arial,sans-serif;box-shadow:0 3px 8px rgba(0,0,0,.35);pointer-events:none}
+.swTip[hidden]{display:none}
+body.cardopen .swRadar,body.cardopen .swTip{display:none}
+/* the compass steps aside for the map */
+body.swMap .compass{right:206px}
+@media (max-height:620px){.swRadar{width:140px;height:140px} body.swMap .compass{right:170px}}

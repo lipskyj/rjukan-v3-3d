@@ -1,0 +1,36 @@
+/* merge build 2026-12-10: walking on the square (flow/walk.js) */
+/* the door she stands at: its ring lights cyan and says how to go in */
+.stage.s3d .hot.ring.atDoor::before{width:38px;height:38px;margin:-19px;border:3px solid #00aeef;box-shadow:0 0 0 3px rgba(11,26,46,.5),0 0 22px rgba(0,174,239,.95)}
+.stage.s3d .hot.ring.atDoor .tip{opacity:1!important;font-size:15px;padding:3px 10px;background:#17365e}
+.stage.s3d .hot.ring.atDoor .tip::after{content:" ⏎";font-weight:400;opacity:.85}
+/* walking without Space: the pins' rings are quiet; Space lights them, the door she stands at stays cyan (Jonatan's playtest Q7) */
+body.walking:not(.focusOn) .stage.s3d .hot.ring:not(.atDoor)::before, body.walking:not(.focusOn) .stage.s3d .hot.ring:not(.atDoor)::after { animation: none !important; box-shadow: none !important; opacity: .55 !important; }
+/* the focus key (hold Space): what can be measured or tried lights up, strong at first (--fk 1), softer each time (down to .35) */
+body.focusOn .stage.s3d .hot.ring:not([hidden])::before{opacity:1!important;animation:none!important;border-color:rgba(255,224,120,var(--fk,1));box-shadow:0 0 0 calc(5px * var(--fk,1)) rgba(255,211,107,calc(.35 * var(--fk,1))),0 0 calc(34px * var(--fk,1)) rgba(255,201,74,var(--fk,1))}
+body.focusOn .stage.s3d .hot.ring:not([hidden]) .tip{opacity:1!important}
+body.focusOn .stage.s3d::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 55%,transparent 40%,rgba(2,6,14,calc(.35 * var(--fk,1))) 100%)}
+@media (prefers-reduced-motion: reduce){body.focusOn .stage.s3d .hot.ring::before{transition:none}}
+/* a lux reading left on the snow where she measured */
+.luxTag3{position:absolute;transform:translate(-50%,-100%);background:rgba(11,26,46,.85);color:#fff;font:700 14px/1.2 Ploni,Arial,sans-serif;padding:3px 8px;border-radius:8px;border:1.5px solid #00aeef;direction:ltr;white-space:nowrap;pointer-events:none}
+/* the compass: far landmarks round the square, top centre under the bar; hidden while a card or a film is open */
+.compass{position:fixed;right:14px;bottom:12px;width:min(340px,30vw);height:40px;z-index:6;pointer-events:none;border-radius:10px;background:linear-gradient(90deg,transparent,rgba(11,26,46,.72) 18%,rgba(11,26,46,.72) 82%,transparent);overflow:hidden;font-family:Ploni,Arial,sans-serif}
+.compass .mid{position:absolute;left:50%;top:0;bottom:0;width:2px;margin-left:-1px;background:#b0bc22}
+.compass span{position:absolute;top:4px;transform:translateX(-50%);color:#fff;font-size:12px;white-space:nowrap}
+.compass span.cdir{top:21px;color:#b0bc22;font-weight:700;font-size:13px}
+body.cardopen .compass,body:not(.walking) .compass{display:none}
+/* where a tap on the snow sends her (playtest Q1) */
+.tapMark3{position:absolute;transform:translate(-50%,-50%);width:34px;height:14px;border:3px solid #00aeef;border-radius:50%;box-sizing:border-box;pointer-events:none;animation:tapPulse3 1.1s ease-in-out infinite}
+@keyframes tapPulse3{0%,100%{opacity:1;transform:translate(-50%,-50%) scale(1)}50%{opacity:.55;transform:translate(-50%,-50%) scale(1.25)}}
+@media (prefers-reduced-motion: reduce){.tapMark3{animation:none}}
+/* round 6 (A1, B): a tag that has left the screen sits at the screen's edge on its side (flow/walk.js edgeTags); a click on it is a click on the tag */
+.edgeTag{position:fixed;top:46%;z-index:5;display:flex;align-items:center;gap:6px;padding:5px 12px;border-radius:999px;background:rgba(23,54,94,.92);color:#fff;border:2px solid #ffc94a;font:700 15px/1.3 Ploni,Arial,sans-serif;box-shadow:0 4px 12px rgba(0,0,0,.4);cursor:pointer;white-space:nowrap}
+.edgeTag.way{border-color:#00aeef;top:56%}
+.edgeTag.left{left:10px}
+.edgeTag.right{right:10px}
+.edgeTag i{font-style:normal;font-size:13px;color:#ffc94a}
+.edgeTag.way i{color:#00aeef}
+.edgeTag:hover,.edgeTag:focus-visible{background:#17365e;box-shadow:0 0 0 3px rgba(255,255,255,.8),0 4px 12px rgba(0,0,0,.4)}
+.edgeTag.pulse{animation:edgeP 1s ease-in-out 3}
+@keyframes edgeP{50%{transform:scale(1.12)}}
+.edgeTag[hidden],body.cardopen .edgeTag,body.sw-out .edgeTag{display:none}
+@media (prefers-reduced-motion: reduce){.edgeTag.pulse{animation:none}}

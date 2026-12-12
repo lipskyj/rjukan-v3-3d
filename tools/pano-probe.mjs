@@ -1,0 +1,10 @@
+import { chromium } from 'playwright';
+const b = await chromium.launch({ channel: 'chrome', headless: true, args: ['--mute-audio', '--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const pg = await b.newPage({ viewport: { width: 1366, height: 768 } });
+await pg.goto((process.env.URL0 || 'http://127.0.0.1:5321/') + '?muted#s=p3.kids', { timeout: 90000 }); await pg.waitForFunction(() => document.body.classList.contains('ready3d') && document.body.dataset.beat === 'p3.kids', null, { timeout: 180000 }); await pg.waitForTimeout(3000);
+console.log(JSON.stringify(await pg.evaluate(async () => { const T = W3.THREE, r = W3.world.renderer, h = W3.atlas.handle, out = {}; const s = await h.load('bench'); const gl = r.getContext();
+  let t = performance.now(); for (const x of s.tex) r.initTexture(x); gl.finish(); out.upload = Math.round(performance.now() - t);
+  const rt = new T.WebGLCubeRenderTarget(1024); rt.texture.colorSpace = T.SRGBColorSpace; const c = new T.CubeCamera(.005, 4000, rt); const sc = W3.world.scene;
+  t = performance.now(); h.around('bench', new T.Vector3(0, 1.3, 1), () => c.update(r, sc)); gl.finish(); out.around1 = Math.round(performance.now() - t); await h.load('bench'); for (const x of s.tex) x.needsUpdate = true; t = performance.now(); h.around('bench', new T.Vector3(0, 1.3, 1), () => c.update(r, sc)); gl.finish(); out.around2 = Math.round(performance.now() - t); t = performance.now(); h.around('bench', new T.Vector3(0, 1.3, 1), () => {}); out.aroundNoRender = Math.round(performance.now() - t);
+  return out; })));
+await b.close();

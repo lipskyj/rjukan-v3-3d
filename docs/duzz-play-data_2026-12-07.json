@@ -1,0 +1,1676 @@
+{
+ "_about": "Rjukan v3 recorded plays (?rec), exported 2026-12-07 for Duzz. Anonymous: no browser ids, no free text, no voice clips, no team code. t = seconds from session start. 15 sessions, 1-2 Dec 2026; 14 look like automated test plays (Linux 1920x993), 1 looks like a person clicking through at 1280x631 (Windows). None finished. Source: /api/plays?op=all of the team data page.",
+ "sessions": [
+  {
+   "n": 1,
+   "date": "2026-12-01T15:40Z",
+   "durationSec": 349,
+   "activeSec": 319,
+   "stepReached": "p1.explore",
+   "finished": false,
+   "stars": 5,
+   "viewport": "1280x631",
+   "os": "Windows",
+   "quickRetriesSameQuestionWithin1s": [
+    {
+     "t": 165,
+     "q": "למה השלט נעלם כשכיבינו את פנסי המכונית?",
+     "gapSec": 1
+    },
+    {
+     "t": 215,
+     "q": "למה הנורות מאירות רק כשהגנרטור מחובר?",
+     "gapSec": 1
+    },
+    {
+     "t": 291,
+     "q": "מה צריך כדי לראות משהו בפינה חשוכה?",
+     "gapSec": 0
+    },
+    {
+     "t": 292,
+     "q": "מה צריך כדי לראות משהו בפינה חשוכה?",
+     "gapSec": 1
+    }
+   ],
+   "events": [
+    {
+     "t": 0,
+     "step": "p0.film",
+     "kind": "start",
+     "fresh": true,
+     "resume": "p0.film",
+     "url": "/rjukan/v3/?rec"
+    },
+    {
+     "t": 0,
+     "step": "p0.film",
+     "kind": "in",
+     "id": "p0.film",
+     "part": "p0"
+    },
+    {
+     "t": 51,
+     "step": "p0.film",
+     "kind": "intro",
+     "src": "films/intro.mp4",
+     "sec": 0,
+     "len": 45,
+     "skipped": true
+    },
+    {
+     "t": 59,
+     "step": "p0.film",
+     "kind": "film",
+     "src": "films/prologue.mp4",
+     "sec": 4,
+     "len": 56,
+     "skipped": true
+    },
+    {
+     "t": 60,
+     "step": "p0.film",
+     "kind": "beat",
+     "id": "p0.film",
+     "part": "p0",
+     "dur": 60,
+     "act": 60
+    },
+    {
+     "t": 60,
+     "step": "p0.idea",
+     "kind": "in",
+     "id": "p0.idea",
+     "part": "p0"
+    },
+    {
+     "t": 87,
+     "step": "p0.idea",
+     "kind": "beat",
+     "id": "p0.idea",
+     "part": "p0",
+     "dur": 27,
+     "act": 27
+    },
+    {
+     "t": 87,
+     "step": "p1.roam",
+     "kind": "in",
+     "id": "p1.roam",
+     "part": "p1"
+    },
+    {
+     "t": 102,
+     "step": "p1.roam",
+     "kind": "beat",
+     "id": "p1.roam",
+     "part": "p1",
+     "dur": 15,
+     "act": 15
+    },
+    {
+     "t": 102,
+     "step": "p1.lux",
+     "kind": "in",
+     "id": "p1.lux",
+     "part": "p1"
+    },
+    {
+     "t": 110,
+     "step": "p1.lux",
+     "kind": "beat",
+     "id": "p1.lux",
+     "part": "p1",
+     "dur": 8,
+     "act": 8
+    },
+    {
+     "t": 110,
+     "step": "p1.measure",
+     "kind": "in",
+     "id": "p1.measure",
+     "part": "p1"
+    },
+    {
+     "t": 116,
+     "step": "p1.measure",
+     "kind": "beat",
+     "id": "p1.measure",
+     "part": "p1",
+     "dur": 6,
+     "act": 6
+    },
+    {
+     "t": 116,
+     "step": "p1.explore",
+     "kind": "in",
+     "id": "p1.explore",
+     "part": "p1"
+    },
+    {
+     "t": 162,
+     "step": "p1.explore",
+     "kind": "result",
+     "item": "car",
+     "matched": true
+    },
+    {
+     "t": 162,
+     "step": "p1.explore",
+     "kind": "result",
+     "item": "sign",
+     "matched": false
+    },
+    {
+     "t": 164,
+     "step": "p1.explore",
+     "kind": "try",
+     "q": "למה השלט נעלם כשכיבינו את פנסי המכונית?",
+     "pick": "השלט מפיק אור בעצמו",
+     "ok": 0
+    },
+    {
+     "t": 164,
+     "step": "p1.explore",
+     "kind": "hint",
+     "how": "wrong"
+    },
+    {
+     "t": 165,
+     "step": "p1.explore",
+     "kind": "try",
+     "q": "למה השלט נעלם כשכיבינו את פנסי המכונית?",
+     "pick": "השלט רק מחזיר אור שפוגע בו",
+     "ok": 1
+    },
+    {
+     "t": 165,
+     "step": "p1.explore",
+     "kind": "why",
+     "item": "sign",
+     "q": "למה השלט נעלם כשכיבינו את פנסי המכונית?",
+     "miss": 1
+    },
+    {
+     "t": 193,
+     "step": "p1.explore",
+     "kind": "hint",
+     "how": "idle"
+    },
+    {
+     "t": 214,
+     "step": "p1.explore",
+     "kind": "result",
+     "item": "bulbs",
+     "matched": true
+    },
+    {
+     "t": 214,
+     "step": "p1.explore",
+     "kind": "try",
+     "q": "למה הנורות מאירות רק כשהגנרטור מחובר?",
+     "pick": "הגנרטור עצמו זוהר",
+     "ok": 0
+    },
+    {
+     "t": 214,
+     "step": "p1.explore",
+     "kind": "hint",
+     "how": "wrong"
+    },
+    {
+     "t": 215,
+     "step": "p1.explore",
+     "kind": "try",
+     "q": "למה הנורות מאירות רק כשהגנרטור מחובר?",
+     "pick": "הנורה מפיקה אור כשזורם בה חשמל",
+     "ok": 1
+    },
+    {
+     "t": 215,
+     "step": "p1.explore",
+     "kind": "why",
+     "item": "bulbs",
+     "q": "למה הנורות מאירות רק כשהגנרטור מחובר?",
+     "miss": 1
+    },
+    {
+     "t": 230,
+     "step": "p1.explore",
+     "kind": "result",
+     "item": "candle",
+     "matched": true
+    },
+    {
+     "t": 231,
+     "step": "p1.explore",
+     "kind": "try",
+     "q": "מה ראינו כשכל הנורות כבו?",
+     "pick": "הנר המשיך לדלוק",
+     "ok": 1
+    },
+    {
+     "t": 231,
+     "step": "p1.explore",
+     "kind": "support",
+     "q": "מה ראינו כשכל הנורות כבו?",
+     "miss": 0
+    },
+    {
+     "t": 233,
+     "step": "p1.explore",
+     "kind": "try",
+     "q": "למה הנר ממשיך להאיר גם כשכל הנורות כבויות?",
+     "pick": "הנר מחזיר את האור של הנורות",
+     "ok": 0
+    },
+    {
+     "t": 233,
+     "step": "p1.explore",
+     "kind": "hint",
+     "how": "wrong"
+    },
+    {
+     "t": 235,
+     "step": "p1.explore",
+     "kind": "try",
+     "q": "למה הנר ממשיך להאיר גם כשכל הנורות כבויות?",
+     "pick": "הלהבה מפיקה אור בעצמה",
+     "ok": 1
+    },
+    {
+     "t": 235,
+     "step": "p1.explore",
+     "kind": "why",
+     "item": "candle",
+     "q": "למה הנר ממשיך להאיר גם כשכל הנורות כבויות?",
+     "miss": 1
+    },
+    {
+     "t": 274,
+     "step": "p1.explore",
+     "kind": "hint",
+     "how": "idle"
+    },
+    {
+     "t": 290,
+     "step": "p1.explore",
+     "kind": "result",
+     "item": "cat",
+     "matched": false
+    },
+    {
+     "t": 291,
+     "step": "p1.explore",
+     "kind": "try",
+     "q": "מה צריך כדי לראות משהו בפינה חשוכה?",
+     "pick": "שהוא יזוז",
+     "ok": 0
+    },
+    {
+     "t": 291,
+     "step": "p1.explore",
+     "kind": "hint",
+     "how": "wrong"
+    },
+    {
+     "t": 291,
+     "step": "p1.explore",
+     "kind": "try",
+     "q": "מה צריך כדי לראות משהו בפינה חשוכה?",
+     "pick": "שיהיה שקט",
+     "ok": 0
+    },
+    {
+     "t": 291,
+     "step": "p1.explore",
+     "kind": "hint",
+     "how": "wrong"
+    },
+    {
+     "t": 292,
+     "step": "p1.explore",
+     "kind": "try",
+     "q": "מה צריך כדי לראות משהו בפינה חשוכה?",
+     "pick": "שאור יגיע אליו ויחזור ממנו אל העיניים שלנו",
+     "ok": 1
+    },
+    {
+     "t": 292,
+     "step": "p1.explore",
+     "kind": "support",
+     "q": "מה צריך כדי לראות משהו בפינה חשוכה?",
+     "miss": 2
+    },
+    {
+     "t": 294,
+     "step": "p1.explore",
+     "kind": "try",
+     "q": "למה עיני החתול זוהרות רק כשהפנס מאיר עליהן?",
+     "pick": "עיני החתול מחזירות אור שפוגע בהן",
+     "ok": 1
+    },
+    {
+     "t": 294,
+     "step": "p1.explore",
+     "kind": "why",
+     "item": "cat",
+     "q": "למה עיני החתול זוהרות רק כשהפנס מאיר עליהן?",
+     "miss": 0
+    },
+    {
+     "t": 316,
+     "step": "p1.explore",
+     "kind": "hidden"
+    },
+    {
+     "t": 322,
+     "step": "p1.explore",
+     "kind": "hint",
+     "how": "idle"
+    },
+    {
+     "t": 349,
+     "step": "p1.explore",
+     "kind": "leave"
+    }
+   ]
+  },
+  {
+   "n": 2,
+   "date": "2026-12-01T15:47Z",
+   "durationSec": 1120,
+   "activeSec": 182,
+   "stepReached": "p0.idea",
+   "finished": false,
+   "stars": 0,
+   "viewport": "1920x993",
+   "os": "Linux",
+   "quickRetriesSameQuestionWithin1s": [],
+   "events": [
+    {
+     "t": 0,
+     "step": "",
+     "kind": "start",
+     "fresh": true,
+     "resume": "",
+     "url": "/rjukan/v3/?rec"
+    },
+    {
+     "t": 0,
+     "step": "p0.film",
+     "kind": "in",
+     "id": "p0.film",
+     "part": "p0"
+    },
+    {
+     "t": 34,
+     "step": "p0.film",
+     "kind": "intro",
+     "src": "films/intro.mp4",
+     "sec": 0,
+     "len": 45,
+     "skipped": true
+    },
+    {
+     "t": 191,
+     "step": "p0.film",
+     "kind": "film",
+     "src": "films/prologue.mp4",
+     "sec": 24,
+     "len": 56,
+     "skipped": true
+    },
+    {
+     "t": 207,
+     "step": "p0.film",
+     "kind": "beat",
+     "id": "p0.film",
+     "part": "p0",
+     "dur": 207,
+     "act": 207
+    },
+    {
+     "t": 207,
+     "step": "p0.idea",
+     "kind": "in",
+     "id": "p0.idea",
+     "part": "p0"
+    },
+    {
+     "t": 974,
+     "step": "p0.idea",
+     "kind": "leave"
+    },
+    {
+     "t": 974,
+     "step": "p0.idea",
+     "kind": "hidden"
+    },
+    {
+     "t": 982,
+     "step": "p0.idea",
+     "kind": "start",
+     "fresh": false,
+     "resume": "p0.idea",
+     "url": "/rjukan/v3/?rec"
+    },
+    {
+     "t": 1120,
+     "step": "p0.idea",
+     "kind": "in",
+     "id": "p0.idea",
+     "part": "p0"
+    }
+   ]
+  },
+  {
+   "n": 3,
+   "date": "2026-12-01T16:17Z",
+   "durationSec": 157,
+   "activeSec": 181,
+   "stepReached": "p0.idea",
+   "finished": false,
+   "stars": 0,
+   "viewport": "1920x993",
+   "os": "Linux",
+   "quickRetriesSameQuestionWithin1s": [],
+   "events": [
+    {
+     "t": 0,
+     "step": "",
+     "kind": "start",
+     "fresh": true,
+     "resume": "",
+     "url": "/rjukan/v3/?rec"
+    },
+    {
+     "t": 0,
+     "step": "p0.film",
+     "kind": "in",
+     "id": "p0.film",
+     "part": "p0"
+    },
+    {
+     "t": 18,
+     "step": "p0.film",
+     "kind": "intro",
+     "src": "films/intro.mp4",
+     "sec": 0,
+     "len": 45,
+     "skipped": true
+    },
+    {
+     "t": 144,
+     "step": "p0.film",
+     "kind": "film",
+     "src": "films/prologue.mp4",
+     "sec": 13,
+     "len": 56,
+     "skipped": true
+    },
+    {
+     "t": 157,
+     "step": "p0.film",
+     "kind": "beat",
+     "id": "p0.film",
+     "part": "p0",
+     "dur": 157,
+     "act": 157
+    },
+    {
+     "t": 157,
+     "step": "p0.idea",
+     "kind": "in",
+     "id": "p0.idea",
+     "part": "p0"
+    }
+   ]
+  },
+  {
+   "n": 4,
+   "date": "2026-12-01T16:21Z",
+   "durationSec": 690,
+   "activeSec": 182,
+   "stepReached": "p0.idea",
+   "finished": false,
+   "stars": 0,
+   "viewport": "1920x993",
+   "os": "Linux",
+   "quickRetriesSameQuestionWithin1s": [],
+   "events": [
+    {
+     "t": 0,
+     "step": "",
+     "kind": "start",
+     "fresh": true,
+     "resume": "",
+     "url": "/rjukan/v3/?rec"
+    },
+    {
+     "t": 0,
+     "step": "p0.film",
+     "kind": "in",
+     "id": "p0.film",
+     "part": "p0"
+    },
+    {
+     "t": 20,
+     "step": "p0.film",
+     "kind": "intro",
+     "src": "films/intro.mp4",
+     "sec": 0,
+     "len": 45,
+     "skipped": true
+    },
+    {
+     "t": 178,
+     "step": "p0.film",
+     "kind": "film",
+     "src": "films/prologue.mp4",
+     "sec": 4,
+     "len": 56,
+     "skipped": true
+    },
+    {
+     "t": 192,
+     "step": "p0.film",
+     "kind": "beat",
+     "id": "p0.film",
+     "part": "p0",
+     "dur": 192,
+     "act": 192
+    },
+    {
+     "t": 192,
+     "step": "p0.idea",
+     "kind": "in",
+     "id": "p0.idea",
+     "part": "p0"
+    },
+    {
+     "t": 504,
+     "step": "p0.idea",
+     "kind": "restart"
+    },
+    {
+     "t": 505,
+     "step": "",
+     "kind": "leave"
+    },
+    {
+     "t": 505,
+     "step": "",
+     "kind": "hidden"
+    },
+    {
+     "t": 513,
+     "step": "",
+     "kind": "start",
+     "fresh": false,
+     "resume": "",
+     "url": "/rjukan/v3/?rec"
+    },
+    {
+     "t": 513,
+     "step": "p0.film",
+     "kind": "in",
+     "id": "p0.film",
+     "part": "p0"
+    },
+    {
+     "t": 532,
+     "step": "p0.film",
+     "kind": "intro",
+     "src": "films/intro.mp4",
+     "sec": 10,
+     "len": 45,
+     "skipped": true
+    },
+    {
+     "t": 673,
+     "step": "p0.film",
+     "kind": "film",
+     "src": "films/prologue.mp4",
+     "sec": 0,
+     "len": 56,
+     "skipped": true
+    },
+    {
+     "t": 690,
+     "step": "p0.film",
+     "kind": "beat",
+     "id": "p0.film",
+     "part": "p0",
+     "dur": 178,
+     "act": 178
+    },
+    {
+     "t": 690,
+     "step": "p0.idea",
+     "kind": "in",
+     "id": "p0.idea",
+     "part": "p0"
+    }
+   ]
+  },
+  {
+   "n": 5,
+   "date": "2026-12-01T16:35Z",
+   "durationSec": 323,
+   "activeSec": 362,
+   "stepReached": "p0.idea",
+   "finished": false,
+   "stars": 0,
+   "viewport": "1920x993",
+   "os": "Linux",
+   "quickRetriesSameQuestionWithin1s": [],
+   "events": [
+    {
+     "t": 0,
+     "step": "",
+     "kind": "start",
+     "fresh": true,
+     "resume": "",
+     "url": "/rjukan/v3/?rec"
+    },
+    {
+     "t": 0,
+     "step": "p0.film",
+     "kind": "in",
+     "id": "p0.film",
+     "part": "p0"
+    },
+    {
+     "t": 21,
+     "step": "p0.film",
+     "kind": "intro",
+     "src": "films/intro.mp4",
+     "sec": 0,
+     "len": 45,
+     "skipped": true
+    },
+    {
+     "t": 176,
+     "step": "p0.film",
+     "kind": "film",
+     "src": "films/prologue.mp4",
+     "sec": 0,
+     "len": 56,
+     "skipped": true
+    },
+    {
+     "t": 193,
+     "step": "p0.film",
+     "kind": "beat",
+     "id": "p0.film",
+     "part": "p0",
+     "dur": 193,
+     "act": 193
+    },
+    {
+     "t": 193,
+     "step": "p0.idea",
+     "kind": "in",
+     "id": "p0.idea",
+     "part": "p0"
+    }
+   ]
+  },
+  {
+   "n": 6,
+   "date": "2026-12-01T16:43Z",
+   "durationSec": 163,
+   "activeSec": 163,
+   "stepReached": "p0.film",
+   "finished": false,
+   "stars": 0,
+   "viewport": "1920x993",
+   "os": "Linux",
+   "quickRetriesSameQuestionWithin1s": [],
+   "events": [
+    {
+     "t": 0,
+     "step": "",
+     "kind": "start",
+     "fresh": true,
+     "resume": "",
+     "url": "/rjukan/v3/?rec"
+    },
+    {
+     "t": 0,
+     "step": "p0.film",
+     "kind": "in",
+     "id": "p0.film",
+     "part": "p0"
+    },
+    {
+     "t": 21,
+     "step": "p0.film",
+     "kind": "intro",
+     "src": "films/intro.mp4",
+     "sec": 0,
+     "len": 45,
+     "skipped": true
+    },
+    {
+     "t": 163,
+     "step": "p0.film",
+     "kind": "leave"
+    }
+   ]
+  },
+  {
+   "n": 7,
+   "date": "2026-12-01T16:48Z",
+   "durationSec": 367,
+   "activeSec": 367,
+   "stepReached": "p1.lux",
+   "finished": false,
+   "stars": 0,
+   "viewport": "1920x993",
+   "os": "Linux",
+   "quickRetriesSameQuestionWithin1s": [],
+   "events": [
+    {
+     "t": 0,
+     "step": "",
+     "kind": "start",
+     "fresh": true,
+     "resume": "",
+     "url": "/rjukan/v3/?rec"
+    },
+    {
+     "t": 0,
+     "step": "p0.film",
+     "kind": "in",
+     "id": "p0.film",
+     "part": "p0"
+    },
+    {
+     "t": 29,
+     "step": "p0.film",
+     "kind": "intro",
+     "src": "films/intro.mp4",
+     "sec": 0,
+     "len": 45,
+     "skipped": true
+    },
+    {
+     "t": 136,
+     "step": "p0.film",
+     "kind": "film",
+     "src": "films/prologue.mp4",
+     "sec": 0,
+     "len": 56,
+     "skipped": true
+    },
+    {
+     "t": 149,
+     "step": "p0.film",
+     "kind": "beat",
+     "id": "p0.film",
+     "part": "p0",
+     "dur": 149,
+     "act": 149
+    },
+    {
+     "t": 149,
+     "step": "p0.idea",
+     "kind": "in",
+     "id": "p0.idea",
+     "part": "p0"
+    },
+    {
+     "t": 226,
+     "step": "p0.idea",
+     "kind": "beat",
+     "id": "p0.idea",
+     "part": "p0",
+     "dur": 77,
+     "act": 77
+    },
+    {
+     "t": 226,
+     "step": "p1.roam",
+     "kind": "in",
+     "id": "p1.roam",
+     "part": "p1"
+    },
+    {
+     "t": 313,
+     "step": "p1.roam",
+     "kind": "beat",
+     "id": "p1.roam",
+     "part": "p1",
+     "dur": 87,
+     "act": 87
+    },
+    {
+     "t": 313,
+     "step": "p1.lux",
+     "kind": "in",
+     "id": "p1.lux",
+     "part": "p1"
+    },
+    {
+     "t": 367,
+     "step": "p1.lux",
+     "kind": "beat",
+     "id": "p1.lux",
+     "part": "p1",
+     "dur": 54,
+     "act": 54
+    }
+   ]
+  },
+  {
+   "n": 8,
+   "date": "2026-12-01T16:55Z",
+   "durationSec": 777,
+   "activeSec": 783,
+   "stepReached": "p1.explore",
+   "finished": false,
+   "stars": 0,
+   "viewport": "1920x993",
+   "os": "Linux",
+   "quickRetriesSameQuestionWithin1s": [],
+   "events": [
+    {
+     "t": 0,
+     "step": "",
+     "kind": "start",
+     "fresh": true,
+     "resume": "",
+     "url": "/rjukan/v3/?rec"
+    },
+    {
+     "t": 0,
+     "step": "p0.film",
+     "kind": "in",
+     "id": "p0.film",
+     "part": "p0"
+    },
+    {
+     "t": 16,
+     "step": "p0.film",
+     "kind": "intro",
+     "src": "films/intro.mp4",
+     "sec": 0,
+     "len": 45,
+     "skipped": true
+    },
+    {
+     "t": 170,
+     "step": "p0.film",
+     "kind": "film",
+     "src": "films/prologue.mp4",
+     "sec": 5,
+     "len": 56,
+     "skipped": true
+    },
+    {
+     "t": 185,
+     "step": "p0.film",
+     "kind": "beat",
+     "id": "p0.film",
+     "part": "p0",
+     "dur": 185,
+     "act": 185
+    },
+    {
+     "t": 185,
+     "step": "p0.idea",
+     "kind": "in",
+     "id": "p0.idea",
+     "part": "p0"
+    },
+    {
+     "t": 282,
+     "step": "p0.idea",
+     "kind": "beat",
+     "id": "p0.idea",
+     "part": "p0",
+     "dur": 96,
+     "act": 96
+    },
+    {
+     "t": 282,
+     "step": "p1.roam",
+     "kind": "in",
+     "id": "p1.roam",
+     "part": "p1"
+    },
+    {
+     "t": 387,
+     "step": "p1.roam",
+     "kind": "beat",
+     "id": "p1.roam",
+     "part": "p1",
+     "dur": 106,
+     "act": 106
+    },
+    {
+     "t": 387,
+     "step": "p1.lux",
+     "kind": "in",
+     "id": "p1.lux",
+     "part": "p1"
+    },
+    {
+     "t": 447,
+     "step": "p1.lux",
+     "kind": "beat",
+     "id": "p1.lux",
+     "part": "p1",
+     "dur": 60,
+     "act": 60
+    },
+    {
+     "t": 447,
+     "step": "p1.measure",
+     "kind": "in",
+     "id": "p1.measure",
+     "part": "p1"
+    },
+    {
+     "t": 475,
+     "step": "p1.measure",
+     "kind": "beat",
+     "id": "p1.measure",
+     "part": "p1",
+     "dur": 28,
+     "act": 28
+    },
+    {
+     "t": 475,
+     "step": "p1.explore",
+     "kind": "in",
+     "id": "p1.explore",
+     "part": "p1"
+    },
+    {
+     "t": 587,
+     "step": "p1.explore",
+     "kind": "hint",
+     "how": "idle"
+    },
+    {
+     "t": 706,
+     "step": "p1.explore",
+     "kind": "hint",
+     "how": "idle"
+    },
+    {
+     "t": 777,
+     "step": "p1.explore",
+     "kind": "result",
+     "item": "bulbs",
+     "matched": true
+    }
+   ]
+  },
+  {
+   "n": 9,
+   "date": "2026-12-01T17:09Z",
+   "durationSec": 432,
+   "activeSec": 432,
+   "stepReached": null,
+   "finished": false,
+   "stars": 0,
+   "viewport": "1920x993",
+   "os": "Linux",
+   "quickRetriesSameQuestionWithin1s": [],
+   "events": [
+    {
+     "t": 0,
+     "step": "",
+     "kind": "start",
+     "fresh": true,
+     "resume": "",
+     "url": "/rjukan/v3/?rec"
+    },
+    {
+     "t": 0,
+     "step": "p0.film",
+     "kind": "in",
+     "id": "p0.film",
+     "part": "p0"
+    },
+    {
+     "t": 19,
+     "step": "p0.film",
+     "kind": "intro",
+     "src": "films/intro.mp4",
+     "sec": 0,
+     "len": 45,
+     "skipped": true
+    },
+    {
+     "t": 178,
+     "step": "p0.film",
+     "kind": "film",
+     "src": "films/prologue.mp4",
+     "sec": 7,
+     "len": 56,
+     "skipped": true
+    },
+    {
+     "t": 194,
+     "step": "p0.film",
+     "kind": "beat",
+     "id": "p0.film",
+     "part": "p0",
+     "dur": 194,
+     "act": 194
+    },
+    {
+     "t": 194,
+     "step": "p0.idea",
+     "kind": "in",
+     "id": "p0.idea",
+     "part": "p0"
+    },
+    {
+     "t": 357,
+     "step": "p0.idea",
+     "kind": "beat",
+     "id": "p0.idea",
+     "part": "p0",
+     "dur": 163,
+     "act": 163
+    },
+    {
+     "t": 357,
+     "step": "p1.roam",
+     "kind": "in",
+     "id": "p1.roam",
+     "part": "p1"
+    },
+    {
+     "t": 431,
+     "step": "p1.roam",
+     "kind": "restart"
+    },
+    {
+     "t": 432,
+     "step": "",
+     "kind": "leave"
+    },
+    {
+     "t": 432,
+     "step": "",
+     "kind": "hidden"
+    }
+   ]
+  },
+  {
+   "n": 10,
+   "date": "2026-12-02T06:14Z",
+   "durationSec": 58,
+   "activeSec": 60,
+   "stepReached": "p0.idea",
+   "finished": false,
+   "stars": 0,
+   "viewport": "1920x993",
+   "os": "Linux",
+   "quickRetriesSameQuestionWithin1s": [],
+   "events": [
+    {
+     "t": 0,
+     "step": "",
+     "kind": "start",
+     "fresh": true,
+     "resume": "",
+     "url": "/rjukan/v3/?rec"
+    },
+    {
+     "t": 0,
+     "step": "p0.film",
+     "kind": "in",
+     "id": "p0.film",
+     "part": "p0"
+    },
+    {
+     "t": 9,
+     "step": "p0.film",
+     "kind": "intro",
+     "src": "films/intro.mp4",
+     "sec": 0,
+     "len": 45,
+     "skipped": true
+    },
+    {
+     "t": 22,
+     "step": "p0.film",
+     "kind": "film",
+     "src": "films/prologue.mp4",
+     "sec": 7,
+     "len": 56,
+     "skipped": true
+    },
+    {
+     "t": 23,
+     "step": "p0.film",
+     "kind": "beat",
+     "id": "p0.film",
+     "part": "p0",
+     "dur": 23,
+     "act": 23
+    },
+    {
+     "t": 23,
+     "step": "p0.idea",
+     "kind": "in",
+     "id": "p0.idea",
+     "part": "p0"
+    }
+   ]
+  },
+  {
+   "n": 11,
+   "date": "2026-12-02T07:09Z",
+   "durationSec": 27,
+   "activeSec": 60,
+   "stepReached": "p0.idea",
+   "finished": false,
+   "stars": 0,
+   "viewport": "1920x993",
+   "os": "Linux",
+   "quickRetriesSameQuestionWithin1s": [],
+   "events": [
+    {
+     "t": 0,
+     "step": "",
+     "kind": "start",
+     "fresh": true,
+     "resume": "",
+     "url": "/rjukan/v3/?rec"
+    },
+    {
+     "t": 0,
+     "step": "p0.film",
+     "kind": "in",
+     "id": "p0.film",
+     "part": "p0"
+    },
+    {
+     "t": 13,
+     "step": "p0.film",
+     "kind": "intro",
+     "src": "films/intro.mp4",
+     "sec": 0,
+     "len": 45,
+     "skipped": true
+    },
+    {
+     "t": 27,
+     "step": "p0.film",
+     "kind": "film",
+     "src": "films/prologue.mp4",
+     "sec": 9,
+     "len": 56,
+     "skipped": true
+    },
+    {
+     "t": 27,
+     "step": "p0.film",
+     "kind": "beat",
+     "id": "p0.film",
+     "part": "p0",
+     "dur": 27,
+     "act": 27
+    },
+    {
+     "t": 27,
+     "step": "p0.idea",
+     "kind": "in",
+     "id": "p0.idea",
+     "part": "p0"
+    }
+   ]
+  },
+  {
+   "n": 12,
+   "date": "2026-12-02T07:11Z",
+   "durationSec": 177,
+   "activeSec": 60,
+   "stepReached": "p0.idea",
+   "finished": false,
+   "stars": 0,
+   "viewport": "1920x993",
+   "os": "Linux",
+   "quickRetriesSameQuestionWithin1s": [],
+   "events": [
+    {
+     "t": 0,
+     "step": "",
+     "kind": "start",
+     "fresh": true,
+     "resume": "",
+     "url": "/rjukan/v3/?rec"
+    },
+    {
+     "t": 0,
+     "step": "p0.film",
+     "kind": "in",
+     "id": "p0.film",
+     "part": "p0"
+    },
+    {
+     "t": 12,
+     "step": "p0.film",
+     "kind": "intro",
+     "src": "films/intro.mp4",
+     "sec": 0,
+     "len": 45,
+     "skipped": true
+    },
+    {
+     "t": 22,
+     "step": "p0.film",
+     "kind": "film",
+     "src": "films/prologue.mp4",
+     "sec": 6,
+     "len": 56,
+     "skipped": true
+    },
+    {
+     "t": 22,
+     "step": "p0.film",
+     "kind": "beat",
+     "id": "p0.film",
+     "part": "p0",
+     "dur": 22,
+     "act": 22
+    },
+    {
+     "t": 22,
+     "step": "p0.idea",
+     "kind": "in",
+     "id": "p0.idea",
+     "part": "p0"
+    },
+    {
+     "t": 120,
+     "step": "p0.idea",
+     "kind": "restart"
+    },
+    {
+     "t": 120,
+     "step": "",
+     "kind": "leave"
+    },
+    {
+     "t": 120,
+     "step": "",
+     "kind": "hidden"
+    },
+    {
+     "t": 122,
+     "step": "",
+     "kind": "start",
+     "fresh": false,
+     "resume": "",
+     "url": "/rjukan/v3/?rec"
+    },
+    {
+     "t": 122,
+     "step": "p0.film",
+     "kind": "in",
+     "id": "p0.film",
+     "part": "p0"
+    },
+    {
+     "t": 137,
+     "step": "p0.film",
+     "kind": "intro",
+     "src": "films/intro.mp4",
+     "sec": 13,
+     "len": 45,
+     "skipped": true
+    },
+    {
+     "t": 146,
+     "step": "p0.film",
+     "kind": "film",
+     "src": "films/prologue.mp4",
+     "sec": 6,
+     "len": 56,
+     "skipped": true
+    },
+    {
+     "t": 147,
+     "step": "p0.film",
+     "kind": "beat",
+     "id": "p0.film",
+     "part": "p0",
+     "dur": 25,
+     "act": 25
+    },
+    {
+     "t": 147,
+     "step": "p0.idea",
+     "kind": "in",
+     "id": "p0.idea",
+     "part": "p0"
+    }
+   ]
+  },
+  {
+   "n": 13,
+   "date": "2026-12-02T07:14Z",
+   "durationSec": 131,
+   "activeSec": 131,
+   "stepReached": null,
+   "finished": false,
+   "stars": 0,
+   "viewport": "1920x993",
+   "os": "Linux",
+   "quickRetriesSameQuestionWithin1s": [],
+   "events": [
+    {
+     "t": 0,
+     "step": "",
+     "kind": "start",
+     "fresh": true,
+     "resume": "",
+     "url": "/rjukan/v3/?rec"
+    },
+    {
+     "t": 0,
+     "step": "p0.film",
+     "kind": "in",
+     "id": "p0.film",
+     "part": "p0"
+    },
+    {
+     "t": 13,
+     "step": "p0.film",
+     "kind": "intro",
+     "src": "films/intro.mp4",
+     "sec": 0,
+     "len": 45,
+     "skipped": true
+    },
+    {
+     "t": 23,
+     "step": "p0.film",
+     "kind": "film",
+     "src": "films/prologue.mp4",
+     "sec": 5,
+     "len": 56,
+     "skipped": true
+    },
+    {
+     "t": 23,
+     "step": "p0.film",
+     "kind": "beat",
+     "id": "p0.film",
+     "part": "p0",
+     "dur": 23,
+     "act": 23
+    },
+    {
+     "t": 23,
+     "step": "p0.idea",
+     "kind": "in",
+     "id": "p0.idea",
+     "part": "p0"
+    },
+    {
+     "t": 131,
+     "step": "p0.idea",
+     "kind": "restart"
+    },
+    {
+     "t": 131,
+     "step": "",
+     "kind": "leave"
+    },
+    {
+     "t": 131,
+     "step": "",
+     "kind": "hidden"
+    }
+   ]
+  },
+  {
+   "n": 14,
+   "date": "2026-12-02T07:17Z",
+   "durationSec": 140,
+   "activeSec": 140,
+   "stepReached": "p1.lux",
+   "finished": false,
+   "stars": 0,
+   "viewport": "1920x993",
+   "os": "Linux",
+   "quickRetriesSameQuestionWithin1s": [],
+   "events": [
+    {
+     "t": 0,
+     "step": "",
+     "kind": "start",
+     "fresh": true,
+     "resume": "",
+     "url": "/rjukan/v3/?rec"
+    },
+    {
+     "t": 0,
+     "step": "p0.film",
+     "kind": "in",
+     "id": "p0.film",
+     "part": "p0"
+    },
+    {
+     "t": 13,
+     "step": "p0.film",
+     "kind": "intro",
+     "src": "films/intro.mp4",
+     "sec": 0,
+     "len": 45,
+     "skipped": true
+    },
+    {
+     "t": 23,
+     "step": "p0.film",
+     "kind": "film",
+     "src": "films/prologue.mp4",
+     "sec": 5,
+     "len": 56,
+     "skipped": true
+    },
+    {
+     "t": 24,
+     "step": "p0.film",
+     "kind": "beat",
+     "id": "p0.film",
+     "part": "p0",
+     "dur": 24,
+     "act": 24
+    },
+    {
+     "t": 24,
+     "step": "p0.idea",
+     "kind": "in",
+     "id": "p0.idea",
+     "part": "p0"
+    },
+    {
+     "t": 74,
+     "step": "p0.idea",
+     "kind": "beat",
+     "id": "p0.idea",
+     "part": "p0",
+     "dur": 50,
+     "act": 50
+    },
+    {
+     "t": 74,
+     "step": "p1.roam",
+     "kind": "in",
+     "id": "p1.roam",
+     "part": "p1"
+    },
+    {
+     "t": 97,
+     "step": "p1.roam",
+     "kind": "beat",
+     "id": "p1.roam",
+     "part": "p1",
+     "dur": 23,
+     "act": 23
+    },
+    {
+     "t": 97,
+     "step": "p1.lux",
+     "kind": "in",
+     "id": "p1.lux",
+     "part": "p1"
+    },
+    {
+     "t": 140,
+     "step": "p1.lux",
+     "kind": "beat",
+     "id": "p1.lux",
+     "part": "p1",
+     "dur": 43,
+     "act": 43
+    }
+   ]
+  },
+  {
+   "n": 15,
+   "date": "2026-12-02T07:20Z",
+   "durationSec": 184,
+   "activeSec": 240,
+   "stepReached": "p1.explore",
+   "finished": false,
+   "stars": 0,
+   "viewport": "1920x993",
+   "os": "Linux",
+   "quickRetriesSameQuestionWithin1s": [],
+   "events": [
+    {
+     "t": 0,
+     "step": "",
+     "kind": "start",
+     "fresh": true,
+     "resume": "",
+     "url": "/rjukan/v3/?rec"
+    },
+    {
+     "t": 0,
+     "step": "p0.film",
+     "kind": "in",
+     "id": "p0.film",
+     "part": "p0"
+    },
+    {
+     "t": 9,
+     "step": "p0.film",
+     "kind": "intro",
+     "src": "films/intro.mp4",
+     "sec": 0,
+     "len": 45,
+     "skipped": true
+    },
+    {
+     "t": 20,
+     "step": "p0.film",
+     "kind": "film",
+     "src": "films/prologue.mp4",
+     "sec": 2,
+     "len": 56,
+     "skipped": true
+    },
+    {
+     "t": 20,
+     "step": "p0.film",
+     "kind": "beat",
+     "id": "p0.film",
+     "part": "p0",
+     "dur": 20,
+     "act": 20
+    },
+    {
+     "t": 20,
+     "step": "p0.idea",
+     "kind": "in",
+     "id": "p0.idea",
+     "part": "p0"
+    },
+    {
+     "t": 54,
+     "step": "p0.idea",
+     "kind": "beat",
+     "id": "p0.idea",
+     "part": "p0",
+     "dur": 33,
+     "act": 33
+    },
+    {
+     "t": 54,
+     "step": "p1.roam",
+     "kind": "in",
+     "id": "p1.roam",
+     "part": "p1"
+    },
+    {
+     "t": 82,
+     "step": "p1.roam",
+     "kind": "beat",
+     "id": "p1.roam",
+     "part": "p1",
+     "dur": 28,
+     "act": 28
+    },
+    {
+     "t": 82,
+     "step": "p1.lux",
+     "kind": "in",
+     "id": "p1.lux",
+     "part": "p1"
+    },
+    {
+     "t": 111,
+     "step": "p1.lux",
+     "kind": "beat",
+     "id": "p1.lux",
+     "part": "p1",
+     "dur": 30,
+     "act": 30
+    },
+    {
+     "t": 111,
+     "step": "p1.measure",
+     "kind": "in",
+     "id": "p1.measure",
+     "part": "p1"
+    },
+    {
+     "t": 132,
+     "step": "p1.measure",
+     "kind": "beat",
+     "id": "p1.measure",
+     "part": "p1",
+     "dur": 20,
+     "act": 20
+    },
+    {
+     "t": 132,
+     "step": "p1.explore",
+     "kind": "in",
+     "id": "p1.explore",
+     "part": "p1"
+    },
+    {
+     "t": 184,
+     "step": "p1.explore",
+     "kind": "hint",
+     "how": "idle"
+    }
+   ]
+  }
+ ]
+}

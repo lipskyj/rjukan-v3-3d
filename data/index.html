@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ריוקן v3 · נתוני משחק</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* the team's data page for the v3 home tests (2026-12-01). Team code in the link: #t=<code>. Reads /api/plays?op=all. */
+:root{--navy:#17365e;--green:#b0bc22;--cyan:#00aeef;--ink:#14243a;--muted:#5b6b80;--line:#d6e1ec;--soft:#f3f8fc;--bg:#fbfcfe;--warn:#c0502e;--ok:#2f8f4e}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Assistant,Arial,sans-serif}
+header{background:var(--navy);color:#fff;padding:18px 24px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+header h1{margin:0;font-size:26px;font-weight:800}
+header .sub{opacity:.8;font-size:15px}
+header .acts{margin-inline-start:auto;display:flex;gap:8px;flex-wrap:wrap}
+button,.btn{font:700 15px Assistant,Arial,sans-serif;border-radius:10px;border:2px solid var(--line);background:#fff;color:var(--navy);padding:7px 14px;cursor:pointer;min-height:40px}
+header button{border-color:transparent}
+button.go{background:var(--cyan);border-color:var(--cyan);color:#05223a}
+button.del{color:var(--warn);border-color:#f0c9bd}
+main{max-width:1240px;margin:0 auto;padding:20px 24px 60px}
+h2{color:var(--navy);font-size:22px;margin:30px 0 10px;border-bottom:3px solid var(--green);padding-bottom:4px}
+.card{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0}
+.card h3{margin:0 0 8px;font-size:18px;color:var(--navy);display:flex;gap:10px;align-items:baseline}
+.card h3 .n{display:inline-grid;place-items:center;min-width:30px;height:30px;border-radius:50%;background:var(--navy);color:#fff;font-size:15px}
+.card .note{color:var(--muted);font-size:14px;margin:4px 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(520px,1fr));gap:0 16px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:start;padding:5px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--soft);color:var(--navy);font-weight:800;position:sticky;top:0}
+td.num{direction:ltr;text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}
+.big{font-size:30px;font-weight:800;color:var(--navy)}
+.kpis{display:flex;gap:12px;flex-wrap:wrap}
+.kpi{background:var(--soft);border-radius:12px;padding:10px 16px;min-width:150px}
+.kpi small{display:block;color:var(--muted);font-weight:600}
+.bar{display:grid;grid-template-columns:minmax(120px,240px) 1fr auto;gap:8px;align-items:center;margin:4px 0;font-size:15px}
+.bar .tr{height:16px;background:var(--soft);border-radius:8px;overflow:hidden;display:flex}
+.bar .tr i{display:block;height:100%;background:var(--cyan);transform-origin:right;animation:grow .6s ease-out both}
+.bar .tr i.g{background:var(--green)}.bar .tr i.n{background:var(--navy)}.bar .tr i.w{background:var(--warn)}
+.bar b{direction:ltr;font-variant-numeric:tabular-nums;font-size:14px;color:var(--muted)}
+@keyframes grow{from{transform:scaleX(0)}}
+@media (prefers-reduced-motion: reduce){.bar .tr i{animation:none}}
+.pill{display:inline-block;border-radius:999px;padding:0 9px;font-size:13px;font-weight:800;background:var(--soft);color:var(--navy)}
+.pill.ok{background:#e4f2e8;color:var(--ok)}.pill.no{background:#fbe9e3;color:var(--warn)}
+.up{color:var(--ok);font-weight:800}.down{color:var(--warn);font-weight:800}
+.refl{display:grid;grid-template-columns:150px 1fr;gap:6px 14px;padding:10px 0;border-bottom:1px solid var(--line)}
+.refl .who{color:var(--muted);font-size:14px}
+.refl .txt{font-size:18px}
+.refl audio{height:36px;max-width:100%}
+.tl{max-height:420px;overflow:auto;font-size:14px}
+.tl td{padding:3px 6px}
+.empty{color:var(--muted);font-style:italic}
+#gate{max-width:480px;margin:60px auto;text-align:center}
+#gate input{font:18px Assistant;padding:8px 12px;border-radius:10px;border:2px solid var(--line);width:100%;margin:10px 0;direction:ltr}
+tr.off td{opacity:.45}
+details>summary{cursor:pointer;color:var(--navy);font-weight:700}
+.tabs{display:flex;gap:6px;padding:10px 24px 0;max-width:1240px;margin:0 auto;border-bottom:2px solid var(--line)}
+.tabs button{border-radius:10px 10px 0 0;border-bottom:0;margin-bottom:-2px;background:var(--soft)}
+.tabs button.on{background:#fff;border-color:var(--navy);color:var(--navy)}
+.lsum{background:var(--soft);border-radius:12px;padding:10px 16px;margin:12px 0;font-weight:600}
+.lfilt{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0 4px}
+.lfilt select{font:600 15px Assistant,Arial,sans-serif;padding:6px 10px;border-radius:10px;border:2px solid var(--line);background:#fff;color:var(--navy);min-height:40px}
+.lt{overflow:auto}
+.lt td.q{min-width:260px;max-width:520px}
+.lt span.id{direction:ltr;unicode-bidi:isolate;display:inline-block}
+.lt tr.mark td{background:#fbe9e3}
+.msg{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:12px;font-weight:700;display:none}
+</style>
+</head>
+<body>
+<header><div><h1>ריוקן v3 · נתוני משחק</h1><div class="sub">משחקים שנפתחו מקישור ההקלטה (‎?rec‎). בלי שמות: כל משחק הוא סשן.</div></div>
+  <div class="acts"><button id="reload">רענון</button><button class="go" id="csvS">CSV סשנים</button><button class="go" id="csvE">CSV כל האירועים</button></div></header>
+<nav class="tabs"><button id="tabMain" class="on">סיכום</button><button id="tabLearn">למידה</button></nav>
+<main id="main"><p class="empty">טוען…</p></main>
+<main id="learn" hidden><div class="lfilt"><label for="lsrc"><b>מקור המשחקים:</b></label><select id="lsrc"></select><span style="color:var(--muted);font-size:14px">מקור = הערך ‎src‎ בקישור ההקלטה. הסימון בטבלת הסשנים (בלשונית סיכום) חל גם כאן.</span></div><div id="lout"><p class="empty">טוען…</p></div></main>
+<div class="msg" id="msg"></div>
+<script>
+// ---------- data ----------
+const TEAM = new URLSearchParams(location.hash.slice(1)).get('t') || '';
+const $ = (s, r = document) => r.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const PART = { p0: 'פתיחה', p1: 'חלק 1 · האור בעיר', p2: 'חלק 2 · המרתף', p3: 'חלק 3 · הכיכר', p4: 'חלק 4 · המראות', end: 'סיום' };
+const PARTS = ['p0', 'p1', 'p2', 'p3', 'p4', 'end'];
+const mmss = s => { s = Math.round(s || 0); const m = Math.floor(s / 60); return m >= 60 ? `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}` : `${m}:${String(s % 60).padStart(2, '0')}`; };
+const pct = (a, b) => b ? Math.round(100 * a / b) + '%' : '—';
+const avg = a => a.length ? a.reduce((s, x) => s + x, 0) / a.length : 0;
+const when = t => t ? new Date(t).toLocaleString('he-IL', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+const fname = s => String(s || '').replace(/^.*\//, '').replace(/\.mp4$/, '');
+const dev = d => !d ? '' : `${d.vw}×${d.vh}${d.touch ? ' · מגע' : ''}${/Chrome\/|CriOS/.test(d.ua) ? (/Edg\//.test(d.ua) ? ' · Edge' : ' · Chrome') : /Firefox/.test(d.ua) ? ' · Firefox' : /Safari/.test(d.ua) ? ' · Safari' : ''}${/CrOS/.test(d.ua) ? ' · Chromebook' : /Windows/.test(d.ua) ? ' · Windows' : /Mac OS/.test(d.ua) ? ' · Mac' : /Android/.test(d.ua) ? ' · Android' : ''}`;
+let ALL = [], OFF = new Set(JSON.parse(localStorage.getItem('rjv3-data-off') || '[]'));
+const api = (q, o = {}) => fetch('/api/plays?' + q, { ...o, headers: { 'x-team': TEAM, ...(o.headers || {}) } });
+function toast(t) { const m = $('#msg'); m.textContent = t; m.style.display = 'block'; clearTimeout(toast.t); toast.t = setTimeout(() => m.style.display = 'none', 2500); }
+
+async function load() {
+  if (!TEAM) { gate(); return; }
+  const r = await api('op=all'); if (r.status === 401) { gate('קוד הצוות לא נכון.'); return; }
+  ALL = await r.json(); render();
+}
+function gate(err) { $('#main').innerHTML = `<div id="gate"><h2>קוד צוות</h2><p>הדף פתוח רק לצוות. הדביקו את קוד הצוות (או פתחו את הקישור עם ‎#t=‎).</p><input id="gc" placeholder="rjt-…"><button class="go" id="gg">כניסה</button>${err ? `<p class="down">${esc(err)}</p>` : ''}</div>`;
+  $('#gg').onclick = () => { location.hash = 't=' + $('#gc').value.trim(); location.reload(); }; }
+
+// one session → its numbers
+function digest(s) {
+  const E = s.events || [], by = k => E.filter(e => e.k === k), beats = by('beat');
+  const t0 = s.first || E[0]?.t, t1 = s.last || E[E.length - 1]?.t;
+  const partT = {}; for (const b of beats) partT[b.part] = (partT[b.part] || 0) + b.act;
+  const whys = by('why'), quiz = by('quiz'), res = by('result');
+  const lastIn = [...E].reverse().find(e => e.k === 'in');
+  return { s, E, beats, dur: t1 && t0 ? (t1 - t0) / 1000 : 0, act: s.sum?.act || beats.reduce((a, b) => a + b.act, 0), partT,
+    finished: !!(s.sum?.finished || by('finish').length), last: s.sum?.at || lastIn?.id || '', stars: s.sum?.stars ?? '',
+    votes: Object.fromEntries(by('vote').map(v => [v.part, v.v])), refl: by('reflect'),
+    whyFirst: whys.filter(w => !w.miss).length, whyN: whys.length, quizOk: quiz.filter(q => q.good).length, quizN: quiz.length,
+    resOk: res.filter(r => r.matched).length, resN: res.length };
+}
+const on = () => ALL.filter(s => !OFF.has(s.sid)).map(digest);
+
+// ---------- small views ----------
+function bars(rows, o = {}) { // rows: [label, value, total?, cls?]
+  if (!rows.length) return '<p class="empty">אין עדיין נתונים.</p>';
+  const max = o.max || Math.max(...rows.map(r => r[2] ?? r[1]), 1);
+  return rows.map(([l, v, tot, cls]) => `<div class="bar"><span>${esc(l)}</span><span class="tr"><i class="${cls || ''}" style="width:${Math.max(0, 100 * v / max)}%"></i></span><b>${o.fmt ? o.fmt(v, tot) : v}${tot != null && !o.fmt ? ' / ' + tot : ''}</b></div>`).join('');
+}
+function table(head, rows) { return rows.length ? `<table><tr>${head.map(h => `<th>${esc(h)}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map(c => typeof c === 'number' ? `<td class="num">${c}</td>` : `<td>${c ?? ''}</td>`).join('')}</tr>`).join('')}</table>` : '<p class="empty">אין עדיין נתונים.</p>'; }
+const Q = (n, title, body, note) => `<div class="card"><h3><span class="n">${n}</span>${esc(title)}</h3>${note ? `<p class="note">${note}</p>` : ''}${body}</div>`;
+const group = (list, key) => { const m = new Map(); for (const x of list) { const k = key(x); if (!m.has(k)) m.set(k, []); m.get(k).push(x); } return [...m]; };
+const evs = (D, k) => D.flatMap(d => d.E.filter(e => e.k === k).map(e => ({ ...e, sid: d.s.sid })));
+
+function render() {
+  const D = on(), n = D.length;
+  const sessRows = ALL.map(s => { const d = digest(s), off = OFF.has(s.sid);
+    return `<tr class="${off ? 'off' : ''}" data-sid="${s.sid}"><td><input type="checkbox" class="inc" ${off ? '' : 'checked'} title="לכלול בסיכומים"></td><td>${when(d.s.first)}</td><td class="num">${mmss(d.dur)}</td><td class="num">${mmss(d.act)}</td>
+      <td>${d.finished ? '<span class="pill ok">סיים</span>' : esc(d.last)}</td><td class="num">${d.stars}</td>
+      <td>${PARTS.filter(p => d.votes[p]).map(p => `<span class="${d.votes[p]}">${p === 'end' ? 'סוף' : p.slice(1)}${d.votes[p] === 'up' ? '+' : '−'}</span>`).join(' ')}</td>
+      <td class="num">${d.refl.filter(r => r.clip).length}</td><td>${esc(dev(s.dev))}</td><td class="num" title="מזהה דפדפן">${esc(s.bid.slice(0, 5))}</td>
+      <td><button class="open">פתיחה</button> <button class="del">מחיקה</button></td></tr>`; }).join('');
+
+  // 3: answers
+  const whyRows = group(evs(D, 'why'), e => e.q).map(([q, a]) => [esc(q), a.length, pct(a.filter(x => !x.miss).length, a.length), (avg(a.map(x => x.miss))).toFixed(1)]);
+  const tries = evs(D, 'try').filter(t => !t.ok);
+  const wrongTop = group(tries, t => t.q + '|' + t.pick).sort((a, b) => b[1].length - a[1].length).slice(0, 12).map(([k, a]) => [esc(k.split('|')[0]), esc(k.split('|')[1]), a.length]);
+  const guessRows = group(evs(D, 'guess'), e => e.item).map(([it, a]) => { const m = evs(D, 'result').filter(r => r.item === it); return [esc(it), group(a, x => x.pick).map(([p, l]) => `${esc(p)} <b>(${l.length})</b>`).join('<br>'), pct(m.filter(r => r.matched).length, m.length)]; });
+  const pracRows = group(evs(D, 'practice'), e => e.key + ' · ' + (e.n + 1)).map(([k, a]) => [esc(k), esc(a[0].q), a.length, pct(a.filter(x => !x.miss).length, a.length)]);
+  const sortRows = group(evs(D, 'sortMiss'), e => e.sort + '|' + e.item).sort((a, b) => b[1].length - a[1].length).map(([k, a]) => [esc(k.split('|')[0]), esc(k.split('|')[1]), a.length]);
+  const chalRows = group([...evs(D, 'chal'), ...evs(D, 'support')], e => e.k).map(([k, a]) => [k === 'chal' ? 'שאלת אתגר' : 'שאלת תמיכה', a.length, pct(a.filter(x => !x.miss).length, a.length)]);
+  const quizRows = group(evs(D, 'quiz'), e => e.n).sort((a, b) => a[0] - b[0]).map(([nn, a]) => { const wrong = group(a.filter(x => !x.good), x => x.ans.join(' + ')).sort((x, y) => y[1].length - x[1].length)[0];
+    return [nn + 1, esc(a[0].q), a.length, pct(a.filter(x => x.good).length, a.length), wrong ? `${esc(wrong[0])} (${wrong[1].length})` : '']; });
+  const proofs = evs(D, 'proof');
+  // films
+  const films = evs(D, 'film'), filmRows = k => group(films.filter(f => (k === 'concept') === (f.kind === 'concept')), f => f.src).map(([src, a]) => [esc(fname(src)), esc(a[0].kind === 'intro' ? 'פתיחה' : a[0].kind === 'story' ? 'סיפור בתמונות' : a[0].kind === 'concept' ? 'סרטון הסבר' : 'סרט'), a.length, a.filter(x => x.skipped).length, mmss(avg(a.map(x => x.sec))), mmss(avg(a.map(x => x.len).filter(Boolean))), pct(avg(a.map(x => x.len ? Math.min(1, x.sec / x.len) : 0)) * 100, 100)]);
+  const cvOpens = evs(D, 'cvOpen');
+  // sound and hints
+  const sound = evs(D, 'sound'), hints = evs(D, 'hint');
+  // votes and reflections
+  const votes = evs(D, 'vote'), lastVote = {}; for (const v of votes) lastVote[v.sid + v.part] = v; const V = Object.values(lastVote);
+  const voteRows = PARTS.filter(p => V.some(v => v.part === p)).map(p => { const u = V.filter(v => v.part === p && v.v === 'up').length, d = V.filter(v => v.part === p && v.v === 'down').length; return [PART[p], u, d]; });
+  const refl = evs(D, 'reflect').filter(r => r.text || r.clip);
+  // times
+  const partRows = PARTS.map(p => { const a = D.map(d => d.partT[p]).filter(x => x > 0); return [PART[p], avg(a), a.length]; }).filter(r => r[2]);
+  const pracBeats = group(evs(D, 'beat').filter(b => /\.practice$/.test(b.id)), b => b.id).map(([id, a]) => [id, avg(a.map(x => x.act)), a.length]);
+  const durs = D.map(d => d.act).filter(Boolean);
+
+  $('#main').innerHTML = `
+  <div class="kpis"><div class="kpi"><small>סשנים בסיכום</small><span class="big">${n}</span> / ${ALL.length}</div><div class="kpi"><small>סיימו את כל המשימות</small><span class="big">${D.filter(d => d.finished).length}</span></div>
+    <div class="kpi"><small>זמן פעיל ממוצע</small><span class="big">${mmss(avg(durs))}</span></div><div class="kpi"><small>הקלטות קול</small><span class="big">${refl.filter(r => r.clip).length}</span></div></div>
+  <h2>סשנים</h2><div class="card" style="overflow:auto">${ALL.length ? `<table id="sess"><tr><th></th><th>מתי</th><th>אורך</th><th>זמן פעיל</th><th>הגיע עד / סיים</th><th>כוכבים</th><th>אהבתי (חלק)</th><th>הקלטות</th><th>מכשיר</th><th>דפדפן</th><th></th></tr>${sessRows}</table>` : '<p class="empty">עוד אין משחקים מוקלטים. שלחו את קישור ההקלטה.</p>'}
+    <p class="note">הסימון בעמודה הראשונה קובע אם הסשן נכלל בסיכומים למטה (למשל, להוציא משחק בדיקה). "פתיחה" מראה את כל מה שקרה בסשן.</p><div id="one"></div></div>
+
+  <h2>14 השאלות של ניצן</h2>
+  <div class="grid">
+  ${Q(1, 'זמן במשחק', bars(D.map(d => [when(d.s.first), d.act, null, 'n']), { fmt: v => mmss(v) }), `זמן פעיל (הלשונית גלויה). ממוצע ${mmss(avg(durs))}, מכל ההתחלה עד הסוף ${mmss(avg(D.map(d => d.dur)))}.`)}
+  ${Q(2, 'כמה סיימו את כל המשימות', `<p><span class="big">${D.filter(d => d.finished).length}</span> מתוך ${n} (${pct(D.filter(d => d.finished).length, n)})</p>` + bars(PARTS.map(p => [PART[p], D.filter(d => d.finished ? p === 'end' : (d.last || '').split('.')[0] === p).length, null, 'g']).filter(r => r[1])), 'איפה כל סשן עצר (החלק האחרון שאליו הגיע).')}
+  </div>
+  ${Q(3, 'תשובות למשימות, לתרגול ולמבדק', `
+    <details open><summary>שאלות "למה?" (ניסיון ראשון)</summary>${table(['שאלה', 'ענו', 'נכון בניסיון ראשון', 'טעויות בממוצע'], whyRows)}</details>
+    <details><summary>התשובות השגויות הנפוצות</summary>${table(['שאלה', 'תשובה שגויה', 'פעמים'], wrongTop)}</details>
+    <details><summary>השערות (מה בחרו) ותוצאות (ההשערה התאימה?)</summary>${table(['פריט', 'השערות', 'התאימה לתוצאה'], guessRows)}</details>
+    <details><summary>תרגול</summary>${table(['תרגול · שאלה', 'שאלה', 'ענו', 'נכון בניסיון ראשון'], pracRows)}</details>
+    <details><summary>טעויות במיון</summary>${table(['מיון', 'פריט', 'טעויות'], sortRows)}</details>
+    <details><summary>שאלות אתגר ותמיכה · הוכחות בכרטיסים</summary>${table(['סוג', 'פעמים', 'נכון בניסיון ראשון'], [...chalRows, ['הוכחה בכרטיס', proofs.length, pct(proofs.filter(p => p.good).length, proofs.length)]])}</details>
+    <details open><summary>המבדק בסוף (10 שאלות)</summary>${table(['#', 'שאלה', 'ענו', 'נכון', 'התשובה השגויה הנפוצה'], quizRows)}</details>`)}
+  <div class="grid">
+  ${Q(4, 'לחיצות דילוג', bars(group(films.filter(f => f.skipped), f => fname(f.src)).map(([k, a]) => [k, a.length, films.filter(f => fname(f.src) === k).length, 'w'])), 'כמה פעמים דילגו על כל סרט (מתוך כמה פעמים שהוצג). דילוג על שלב או חלק קיים רק בקישור ההדגמה, שלא נאסף.')}
+  ${Q(5, 'כיבוי סאונד, ומתי', `<p><span class="big">${sound.filter(x => !x.on).length}</span> כיבויים ב-${new Set(sound.filter(x => !x.on).map(x => x.sid)).size} סשנים</p>` + table(['שלב', 'כיבוי', 'הדלקה'], group(sound, x => x.b).map(([b, a]) => [esc(b), a.filter(x => !x.on).length, a.filter(x => x.on).length])))}
+  ${Q(6, 'רמזים', table(['שלב', 'אחרי שקט', 'אחרי טעות', 'סה"כ'], group(hints, h => h.b).sort((a, b) => b[1].length - a[1].length).map(([b, a]) => [esc(b), a.filter(x => x.how === 'idle').length, a.filter(x => x.how === 'wrong').length, a.length])), 'אין במשחק כפתור רמז: רמז מופיע לבד אחרי טעות או אחרי זמן בלי פעולה. נספר כל רמז שהוצג.')}
+  ${Q(7, 'אהבתי / לא אהבתי', table(['חלק', 'אהבתי', 'לא אהבתי'], voteRows.map(([p, u, d]) => [esc(p), u, d])) + `<p class="note">ההסברים במילים שלהם: בהמשך הדף, "מה אמרו".</p>`)}
+  ${Q('8-9', 'סרטי הפתיחה: דילוג וזמן צפייה', table(['סרט', 'סוג', 'הוצג', 'דילגו', 'נצפה בממוצע', 'אורך', 'אחוז נצפה'], filmRows('film')))}
+  ${Q('10-11', 'סרטוני ההסבר: לחיצות וזמן צפייה', `<p><span class="big">${cvOpens.length}</span> פתיחות ב-${new Set(cvOpens.map(x => x.sid)).size} סשנים · ${group(cvOpens, x => x.part).map(([p, a]) => `${PART[p] || p}: ${a.length}`).join(' · ')}</p>` + table(['סרטון', 'סוג', 'נפתח', 'נסגר לפני הסוף', 'נצפה בממוצע', 'אורך', 'אחוז נצפה'], filmRows('concept')))}
+  ${Q(13, 'זמן לכל חלק', bars(partRows.map(([l, v, c]) => [l + ` (${c})`, v, null, 'n']), { fmt: v => mmss(v) }), 'ממוצע הזמן הפעיל בכל חלק, בסשנים שעברו בו (מספרם בסוגריים).')}
+  ${Q(14, 'זמן לכל תרגול', bars(pracBeats.map(([id, v, c]) => [id + ` (${c})`, v, null, 'g']), { fmt: v => mmss(v) }))}
+  </div>
+  ${Q(12, 'השערות, תוצאות ומסקנות מול המבדק', table(['סשן', 'השערה התאימה לתוצאה', '"למה?" נכון בניסיון ראשון', 'מבדק', 'רעיון ראשון', 'בסוף'], D.map(d => [when(d.s.first), pct(d.resOk, d.resN) + ` (${d.resOk}/${d.resN})`, pct(d.whyFirst, d.whyN) + ` (${d.whyFirst}/${d.whyN})`, d.quizN ? `${d.quizOk}/${d.quizN}` : '—', esc(d.s.sum?.idea || ''), esc(d.s.sum?.now || '')])), 'לכל סשן: כמה מההשערות התאימו לתוצאה, כמה מה"למה?" נענו נכון בפעם הראשונה, והציון במבדק.')}
+
+  <h2>מה אמרו (סוף כל חלק)</h2><div class="card">${refl.length ? refl.map(r => `<div class="refl"><div class="who">${esc(PART[r.part] || r.part)}<br>${when(r.t)}${r.v ? `<br><span class="${r.v}">${r.v === 'up' ? 'אהבתי' : 'לא אהבתי'}</span>` : ''}</div><div><div class="txt">${esc(r.text) || '<span class="empty">(בלי תמלול)</span>'}</div>${r.clip ? `<button class="play" data-sid="${r.sid}" data-clip="${esc(r.clip)}">השמעה</button>` : ''}</div></div>`).join('') : '<p class="empty">עוד אין.</p>'}</div>`;
+
+  renderLearn();
+  for (const tr of document.querySelectorAll('#sess tr[data-sid]')) { const sid = tr.dataset.sid;
+    $('.inc', tr).onchange = e => { e.target.checked ? OFF.delete(sid) : OFF.add(sid); try { localStorage.setItem('rjv3-data-off', JSON.stringify([...OFF])); } catch {} render(); };
+    $('.open', tr).onclick = () => openOne(sid);
+    $('.del', tr).onclick = async () => { if (!confirm('למחוק את הסשן הזה, כולל ההקלטות? אי אפשר לבטל.')) return; const r = await api('op=session&sid=' + sid, { method: 'DELETE' }); if (r.ok) { toast('נמחק'); load(); } else toast('המחיקה נכשלה'); }; }
+  for (const b of document.querySelectorAll('button.play')) b.onclick = () => playClip(b);
+}
+// ---------- learning view: where pupils fail (questions + steps) ----------
+const median = a => { if (!a.length) return 0; const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+const srcOf = d => d.E.find(e => e.k === 'start')?.src || '';
+const srcName = v => v === '' ? '(ריק)' : v;
+let LSRC = 'all'; // 'all' | 'nobot' | 's:' + a src value
+const stepNum = id => { const i = PARTS.indexOf(String(id).split('.')[0]); return i < 0 ? 99 : i; };
+function stepOrder(D) { // play order of the steps, merged from the order each play entered them; the part prefix of the id keeps parts together
+  const seqs = D.map(d => [...new Set(d.E.filter(e => e.k === 'in').map(e => e.id))]).sort((a, b) => b.length - a.length), order = [];
+  for (const s of seqs) s.forEach((id, i) => { if (order.includes(id)) return; const prev = s[i - 1];
+    const at = prev ? order.indexOf(prev) + 1 : (() => { const nx = s.slice(i + 1).map(x => order.indexOf(x)).filter(x => x >= 0); return nx.length ? Math.min(...nx) : order.length; })(); order.splice(at, 0, id); });
+  return order.map((id, i) => [id, i]).sort((a, b) => stepNum(a[0]) - stepNum(b[0]) || a[1] - b[1]).map(x => x[0]);
+}
+function learnStats(D) {
+  const byQ = new Map();
+  for (const d of D) { const tr = d.E.filter(e => e.k === 'try').sort((a, b) => a.t - b.t), per = new Map();
+    const kOf = e => e.id || e.q; // 2026-12-09: a stable question id when the play has one (new events), the question text for old data
+    tr.forEach((e, i) => { const k = kOf(e); if (!per.has(k)) per.set(k, []); per.get(k).push({ e, nxt: tr.slice(i + 1).find(x => kOf(x) === k) }); });
+    for (const [k, L] of per) { if (!byQ.has(k)) byQ.set(k, { q: k, text: L[0].e.q, steps: {}, plays: 0, first: 0, tries: 0, wrong: {}, widx: {}, fast: 0 }); const r = byQ.get(k);
+      r.plays++; r.first += L[0].e.ok ? 1 : 0; r.tries += L.length; r.steps[L[0].e.b] = (r.steps[L[0].e.b] || 0) + 1;
+      for (const x of L) if (!x.e.ok) { r.wrong[x.e.pick] = (r.wrong[x.e.pick] || 0) + 1; if (x.e.i != null) r.widx[x.e.pick] = x.e.i; if (x.nxt && x.nxt.t - x.e.t < 1500) r.fast++; } } }
+  const Qs = [...byQ.values()].map(r => { const top = Object.entries(r.wrong).sort((a, b) => b[1] - a[1])[0];
+    return { ...r, step: Object.entries(r.steps).sort((a, b) => b[1] - a[1])[0][0], pct: 100 * r.first / r.plays, avg: r.tries / r.plays, topPick: top ? top[0] : '', topI: top ? r.widx[top[0]] : undefined, topN: top ? top[1] : 0 }; })
+    .sort((a, b) => a.pct - b.pct || b.plays - a.plays);
+  const order = stepOrder(D), mk = id => ({ id, entered: 0, done: 0, times: [], idle: 0, rapid: 0, dead: 0, ended: 0 }), S = new Map(order.map(id => [id, mk(id)])), unk = mk('');
+  for (const d of D) { const seenIn = new Set(), seenDone = new Set();
+    for (const e of d.E) { const s = S.get(e.k === 'in' || e.k === 'beat' ? e.id : e.b); if (!s) continue;
+      if (e.k === 'in') { if (!seenIn.has(e.id)) { seenIn.add(e.id); s.entered++; } }
+      else if (e.k === 'beat') { if (!seenDone.has(e.id)) { seenDone.add(e.id); s.done++; s.times.push(e.act ?? e.dur ?? 0); } }
+      else if (e.k === 'hint' && e.how === 'idle') s.idle++; else if (e.k === 'rapid') s.rapid++; else if (e.k === 'dead') s.dead++; }
+    if (!d.finished) { const li = [...d.E].reverse().find(e => e.k === 'in'), s = S.get(li?.id || d.s.sum?.at || '') || unk; s.ended++; } }
+  const Ss = [...S.values()]; if (unk.ended) Ss.push(unk);
+  return { Qs, Ss };
+}
+function renderLearn() {
+  const sel = $('#lsrc'), all = on(), counts = {}; all.forEach(d => { const s = srcOf(d); counts[s] = (counts[s] || 0) + 1; });
+  const opts = [['all', 'הכל (' + all.length + ')'], ['nobot', 'בלי bot (' + all.filter(d => srcOf(d) !== 'bot').length + ')'], ...Object.keys(counts).sort().map(s => ['s:' + s, srcName(s) + ' (' + counts[s] + ')'])];
+  if (!opts.some(o => o[0] === LSRC)) LSRC = 'all';
+  sel.innerHTML = opts.map(([v, l]) => `<option value="${esc(v)}" ${v === LSRC ? 'selected' : ''}>${esc(l)}</option>`).join(''); sel.onchange = () => { LSRC = sel.value; renderLearn(); };
+  const D = all.filter(d => LSRC === 'all' || (LSRC === 'nobot' ? srcOf(d) !== 'bot' : srcOf(d) === LSRC.slice(2)));
+  const { Qs, Ss } = learnStats(D), fin = D.filter(d => d.finished).length, maxEnd = Math.max(0, ...Ss.map(s => s.ended)), id = x => `<span class="id">${esc(x)}</span>`;
+  $('#lout').innerHTML = `<div class="lsum" id="lsum" data-n="${D.length}" data-fin="${fin}">משחקים בספירה: <b>${D.length}</b> · סיימו: <b>${fin}</b> · זמן פעיל חציוני: <b>${D.length ? mmss(median(D.map(d => d.act))) : '—'}</b></div>
+  <h2>שאלות</h2><div class="card lt"><p class="note">ממוין לפי אחוז הצלחה בניסיון הראשון, הנמוך למעלה. שורה מסומנת = פחות מ-50%. "שוב תוך 1.5 ש׳" = טעות שנענתה שוב תוך פחות מ-1.5 שניות (אולי לא נקראה).</p>
+  ${Qs.length ? `<table id="qT"><tr><th>שלב</th><th>שאלה</th><th>הגיעו</th><th>נכון בניסיון ראשון</th><th>ניסיונות בממוצע</th><th>הטעות הנפוצה (כמה פעמים)</th><th>שוב תוך 1.5 ש׳</th></tr>
+  ${Qs.map(r => `<tr data-q="${esc(r.q)}" class="${r.pct < 50 ? 'mark' : ''}"><td>${id(r.step)}</td><td class="q">${esc(r.text ?? r.q)}</td><td class="num">${r.plays}</td><td class="num">${r.first} (${Math.round(r.pct)}%)</td><td class="num">${r.avg.toFixed(1)}</td><td>${r.topN ? `${esc(r.topPick)}${r.topI != null ? ` <span class="id">#${+r.topI + 1}</span>` : ''} <b>(${r.topN})</b>` : '—'}</td><td class="num">${r.fast}</td></tr>`).join('')}</table>` : '<p class="empty">אין עדיין תשובות.</p>'}</div>
+  <h2>שלבים</h2><div class="card lt"><p class="note">לפי סדר המשחק. זמן = זמן פעיל חציוני בשלב. "נגמר כאן" = השלב האחרון של משחק שלא הגיע לסוף. שורה מסומנת = השלב שבו נגמרו הכי הרבה משחקים.</p>
+  ${Ss.length ? `<table id="sT"><tr><th>שלב</th><th>נכנסו</th><th>סיימו</th><th>זמן חציוני (ש׳)</th><th>רמז אחרי שקט</th><th>לחיצות חוזרות</th><th>לחיצה על כלום</th><th>נגמר כאן</th></tr>
+  ${Ss.map(s => `<tr data-step="${esc(s.id)}" class="${maxEnd && s.ended === maxEnd ? 'mark' : ''}"><td>${s.id ? id(s.id) : '(לא ידוע)'}</td><td class="num">${s.entered}</td><td class="num">${s.done}</td><td class="num">${s.times.length ? Math.round(median(s.times)) : '—'}</td><td class="num">${s.idle}</td><td class="num">${s.rapid}</td><td class="num">${s.dead}</td><td class="num">${s.ended}</td></tr>`).join('')}</table>` : '<p class="empty">אין עדיין נתונים.</p>'}</div>`;
+}
+function tab(w) { const l = w === 'learn'; $('#main').hidden = l; $('#learn').hidden = !l; $('#tabMain').classList.toggle('on', !l); $('#tabLearn').classList.toggle('on', l); }
+$('#tabMain').onclick = () => tab('main'); $('#tabLearn').onclick = () => tab('learn');
+async function playClip(b) {
+  b.disabled = true; const r = await api(`op=clip&sid=${b.dataset.sid}&id=${encodeURIComponent(b.dataset.clip)}`); b.disabled = false;
+  if (!r.ok) { toast('ההקלטה לא נמצאה'); return; }
+  const a = document.createElement('audio'); a.controls = true; a.src = URL.createObjectURL(await r.blob()); b.replaceWith(a); a.play().catch(() => {});
+}
+const KIND = { start: 'התחלה', in: 'נכנס לשלב', beat: 'סיים שלב', try: 'ניסיון', why: '"למה?"', guess: 'השערה', result: 'תוצאה', practice: 'תרגול', sort: 'מיון', sortMiss: 'טעות במיון', proof: 'הוכחה', chal: 'אתגר', support: 'תמיכה', quiz: 'מבדק', film: 'סרט', cvOpen: 'סרטון הסבר', sound: 'סאונד', hint: 'רמז', vote: 'הצבעה', reflect: 'שיקוף', idea: 'רעיון ראשון', card: 'ממצא', compare: 'השוואה בסוף', feel: 'הרגשה', finish: 'סיום', hidden: 'הלשונית הוסתרה', leave: 'יצא מהדף', restart: 'התחלה מחדש', rapid: 'לחיצות חוזרות (אבוד?)', hot: 'פתח נקודה', dead: 'לחיצה על כלום' };
+function detail(e) { const { t, b, k, sid, ...o } = e; return Object.entries(o).map(([x, v]) => `${x}: ${Array.isArray(v) ? v.join(', ') : v}`).join(' · '); }
+function openOne(sid) {
+  const s = ALL.find(x => x.sid === sid), d = digest(s), t0 = d.E[0]?.t || 0;
+  $('#one').innerHTML = `<div class="card"><h3>סשן ${when(s.first)} · ${esc(dev(s.dev))} <button id="oneX" style="margin-inline-start:auto">סגירה</button></h3>
+    <p>רעיון ראשון: ${esc(s.sum?.idea || '—')}</p><p>בסוף: ${esc(s.sum?.now || '—')}</p>
+    <div class="tl">${table(['זמן', 'שלב', 'מה', 'פרטים'], d.E.map(e => [mmss((e.t - t0) / 1000), esc(e.b), esc(KIND[e.k] || e.k), esc(detail(e))]))}</div></div>`;
+  $('#oneX').onclick = () => $('#one').innerHTML = ''; $('#one').scrollIntoView({ behavior: 'smooth' });
+}
+// ---------- CSV (with BOM, so Excel reads the Hebrew) ----------
+function csv(rows, name) { const c = v => { const s = String(v ?? ''); return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  const blob = new Blob(['﻿' + rows.map(r => r.map(c).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); }
+$('#csvS').onclick = () => csv([['session', 'browser', 'start', 'length_s', 'active_s', 'finished', 'last_step', 'stars', 'quiz', 'why_first_try', 'guess_matched', ...PARTS.map(p => 'vote_' + p), ...PARTS.map(p => 'time_' + p + '_s'), 'first_idea', 'at_end', 'device'],
+  ...ALL.map(s => { const d = digest(s); return [s.sid, s.bid, new Date(s.first).toISOString(), Math.round(d.dur), d.act, d.finished ? 1 : 0, d.last, d.stars, d.quizN ? `${d.quizOk}/${d.quizN}` : '', `${d.whyFirst}/${d.whyN}`, `${d.resOk}/${d.resN}`, ...PARTS.map(p => d.votes[p] || ''), ...PARTS.map(p => d.partT[p] || ''), s.sum?.idea || '', s.sum?.now || '', dev(s.dev)]; })], 'rjukan-v3-sessions.csv');
+$('#csvE').onclick = () => csv([['session', 'time', 'step', 'kind', 'details'], ...ALL.flatMap(s => (s.events || []).map(e => [s.sid, new Date(e.t).toISOString(), e.b, e.k, detail(e)]))], 'rjukan-v3-events.csv');
+$('#reload').onclick = load;
+load();
+</script>
+</body>
+</html>

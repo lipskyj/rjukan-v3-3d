@@ -1,0 +1,42 @@
+/* ---- round 5 (2026-11-18): the ready-to-market pass ---- */
+/* toolbox: a tall icon (the light meter) grew past its tile and sat on the tile below. Icons now live inside the tile whatever their shape. */
+.tool,.tbxBtn{overflow:hidden}
+.tool img{position:absolute;inset:5px 5px 15px;width:calc(100% - 10px);height:calc(100% - 20px);object-fit:contain}
+.tbxBtn{overflow:visible}
+.tbxBtn img{position:absolute;inset:4px;width:calc(100% - 8px);height:calc(100% - 8px);object-fit:contain}
+.tool.need{overflow:visible}
+/* a toast never covers the task line or the before/after boxes */
+body.ready3d .toast{top:calc(var(--hud, 56px) + 122px)}
+/* stepping back out of the jar close-up */
+.closeOut{position:fixed;z-index:19;left:50%;bottom:26px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;font-size:18px;padding:10px 22px;box-shadow:0 10px 26px rgba(0,0,0,.45)}
+.closeOut .i{width:20px;height:20px}
+.stage.s3d .hot[data-id="jar"]{cursor:grab}
+/* part 3: a kid's name sits above the head, not on the lantern in the hands */
+.stage.s3d .hot.ring.lab[data-id^="kid-"] .tip{bottom:74%}
+/* round 8 (audit 2026-11-18): only the next tasks show a marker; the rest stay clickable and show on hover or focus */
+.stage.s3d .hot.ring.rest:not(:hover):not(:focus-visible)::before,.stage.s3d .hot.ring.rest:not(:hover):not(:focus-visible)::after{opacity:0!important;animation:none!important}
+.stage.s3d .hot.ring.rest:not(:hover):not(:focus-visible) .tip{opacity:0!important}
+/* round 8: the mountain names on the valley cut sit under every card, the journal and the HUD (they floated over the journal) */
+.mtnLab{z-index:0}
+/* round 8: with the journal open, Thor stands beside it, not under it */
+body:has(.jr) .thor{left:calc(min(380px,34vw) + 24px)}
+/* round 9 (Nitzan): Thor reads aloud. The replay button sits in the bubble's corner (shown only when the line has a clip); the HUD switch is icon only */
+.bub{position:relative}
+.vb{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;border:1.5px solid var(--navy);background:#fff;color:var(--navy);cursor:pointer;padding:0;flex:none}
+.vb[hidden]{display:none}
+.vb .i{width:18px;height:18px}
+.vb.on{background:var(--navy);color:#fff}
+.bub .vb{position:absolute;top:8px;left:10px}
+.pop h3 .vb{margin-inline-start:auto}
+#vBtn{padding:0 10px}
+#vBtn[aria-pressed="false"]{opacity:.7}
+/* round 9 (Nitzan): the first idea by voice */
+.rec{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
+.rec .rb{display:inline-flex;align-items:center;gap:8px}
+.rec .rb[hidden],.clip[hidden]{display:none}
+.rec .rb.on{background:#c0502e;color:#fff;border-color:#c0502e}
+.rec .rt{direction:ltr;unicode-bidi:isolate;font-weight:700;min-width:4ch}
+.clip{height:36px;max-width:100%}
+/* round 9 (Nitzan "המסקנות שלי"): pictures and pipe drawings beside the conclusions */
+.jshot{display:block;width:100%;max-width:420px;border-radius:8px;margin-top:6px;border:1px solid var(--edge)}
+.jdraw svg{display:block;max-width:100%;height:auto;max-height:160px}

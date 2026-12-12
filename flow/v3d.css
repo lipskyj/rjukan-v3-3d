@@ -1,0 +1,108 @@
+/* ---------- v3 in 3D: the valley under the flow ---------- */
+body{background:#05080e}
+#gl{position:fixed;inset:0;width:100vw;height:100vh;display:block;z-index:0;touch-action:none;outline:none}
+.app{position:relative;z-index:1;pointer-events:none;background:transparent}
+.app > *{pointer-events:auto}
+.app > .stage.s3d{pointer-events:none;background:transparent;isolation:isolate;z-index:0}
+.stage.s3d .hot{pointer-events:auto}
+.stage.s3d .hot.far{opacity:.0;pointer-events:none}
+.stage.s3d .layer{pointer-events:none}
+body.held-torch #gl,body.held-meter #gl,body.held-binoc #gl,body.held-micro #gl{cursor:crosshair}
+.fade3d{position:fixed;inset:0;background:#03050a;opacity:0;pointer-events:none;z-index:40}
+.boot{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,#1b3150,#05080e 70%);z-index:60;transition:opacity .8s}
+.boot div{display:flex;flex-direction:column;align-items:center;gap:10px;font-family:var(--f-title, 'Secular One'),sans-serif}
+.boot b{font-size:56px;color:#ffd36b;letter-spacing:.02em;text-shadow:0 6px 30px rgba(255,180,60,.35)}
+.boot span{font:600 20px Assistant,sans-serif;color:#cfe0ff;opacity:.85}
+body.ready3d .boot{opacity:0;pointer-events:none}
+.boot .bootBar{width:min(320px,70vw);height:12px;border-radius:8px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:6px;box-shadow:inset 0 0 0 1px rgba(207,224,255,.25)}
+.boot .bootBar i{display:block;height:100%;width:3%;border-radius:8px;background:repeating-linear-gradient(-45deg,#ffd36b 0 10px,#f0b840 10px 20px);background-size:28px 28px;animation:bootStripe 1s linear infinite;transition:width .5s ease}
+.boot em{font:700 18px Assistant,sans-serif;color:#ffd36b;font-style:normal;direction:ltr}
+@keyframes bootStripe{to{background-position:28px 0}}
+@media (prefers-reduced-motion:reduce){.boot .bootBar i{animation:none}}
+body.filmFirst:not(.ready3d) .boot{opacity:0;pointer-events:none}
+/* a hot spot pinned to a 3D thing: a soft ring that breathes, so a child sees what can be touched */
+.stage.s3d .hot::after{box-shadow:0 0 0 2px rgba(255,255,255,.0)}
+/* a small breathing ring at the centre of each thing you can touch; the full outline only on hover */
+.stage.s3d .hot.ring::before{content:"";position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px;border-radius:50%;border:2.5px solid rgba(255,236,180,.85);box-shadow:0 0 12px rgba(255,201,74,.55);animation:breathe 2.4s ease-in-out infinite;pointer-events:none}
+.stage.s3d .hot.ring.pulse::before{border-color:var(--sun);animation:ring 1.8s ease-out infinite}
+.stage.s3d .hot.quiet::before{display:none}
+.stage.s3d .hot.ring:hover::after,.stage.s3d .hot.ring:focus-visible::after{box-shadow:0 0 0 3px rgba(255,255,255,.8),0 0 26px rgba(255,201,74,.55);background:rgba(255,255,255,.05)}
+.stage.s3d .hot.ring:hover .tip{opacity:1}
+@keyframes breathe{0%,100%{transform:scale(.85);opacity:.75}50%{transform:scale(1.15);opacity:1}}
+@media (prefers-reduced-motion: reduce){.stage.s3d .hot.ring::before{animation:none}}
+.stage.s3d .hot.label .tip{opacity:1;background:rgba(11,26,46,.78)}
+/* the binoculars: two round lenses over the real valley */
+.binocMask{position:fixed;inset:0;z-index:29;pointer-events:none;background:#000;
+  -webkit-mask:radial-gradient(circle at 39% 50%,transparent 0 26vmin,#000 26.6vmin),radial-gradient(circle at 61% 50%,transparent 0 26vmin,#000 26.6vmin);-webkit-mask-composite:source-in;
+  mask:radial-gradient(circle at 39% 50%,transparent 0 26vmin,#000 26.6vmin),radial-gradient(circle at 61% 50%,transparent 0 26vmin,#000 26.6vmin);mask-composite:intersect}
+.b3tag{position:fixed;z-index:31;transform:translate(-50%,0);max-width:300px;background:rgba(11,26,46,.9);color:#fff;font:700 18px/1.35 Assistant,sans-serif;padding:10px 14px;border-radius:14px;border:2px solid rgba(255,211,107,.6);box-shadow:0 10px 30px rgba(0,0,0,.5);opacity:0}
+.b3x{position:fixed;z-index:32;top:76px;left:50%;transform:translateX(-50%)}
+.hint3d{position:fixed;z-index:15;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(11,26,46,.72);color:#dfe9ff;font:600 15px Assistant,sans-serif;padding:6px 14px;border-radius:999px;pointer-events:none;transition:opacity .6s}
+.task3d{position:fixed;z-index:19;top:calc(var(--hud, 56px) + 10px);left:50%;transform:translateX(-50%);max-width:min(760px,80vw);background:rgba(11,26,46,.86);color:#fff;font:700 18px/1.35 Assistant,sans-serif;padding:8px 18px;border-radius:999px;border:2px solid rgba(255,211,107,.55);box-shadow:0 8px 24px rgba(0,0,0,.4);text-align:center;pointer-events:none}
+/* labels: every touchable thing says what it is (small chip above its ring) */
+.stage.s3d .hot.ring .tip{opacity:0;}
+.stage.s3d .hot.ring.lab .tip,.stage.s3d .hot.ring:hover .tip{opacity:.95;font-size:13px;padding:2px 9px;bottom:calc(50% + 16px);background:rgba(11,26,46,.82)}
+.stage.s3d .hot.ring:hover .tip{font-size:15px}
+/* ---- 2026-11-17 (Jonatan: "all the squares around the objects are not good") ---- */
+.stage.s3d .hot::after{display:none!important}
+.stage.s3d .hot{outline:none;border-radius:50%}
+.stage.s3d .hot.ring:focus-visible::before{border-width:4px;border-color:#fff}
+/* still to explore: a brighter, bigger breathing ring */
+.stage.s3d .hot.ring.todo::before{width:30px;height:30px;margin:-15px;border:3px solid #ffd36b;box-shadow:0 0 16px rgba(255,201,74,.85),inset 0 0 8px rgba(255,201,74,.5)}
+/* with a tool in hand: where to use it (AMIT cyan target with a centre dot) */
+.stage.s3d .hot.target::before{width:40px;height:40px;margin:-20px;border:3px solid #00aeef;box-shadow:0 0 18px rgba(0,174,239,.9);background:radial-gradient(circle,#00aeef 0 4px,transparent 5px);animation:ring 1.4s ease-out infinite;display:block}
+.stage.s3d .hot.target .tip{opacity:.95}
+/* the tool that is needed now */
+.tbxBtn.need,.tool.need{box-shadow:0 0 0 4px #ffd36b,0 0 26px rgba(255,201,74,.9);animation:needPulse 1.1s ease-in-out infinite}
+.tbxBtn.need::after,.tool.need::after{content:"";position:absolute;inset-inline-start:calc(100% + 8px);top:50%;margin-top:-13px;border:13px solid transparent;border-inline-end-color:#ffd36b;filter:drop-shadow(0 0 6px rgba(255,201,74,.8));animation:needArrow .9s ease-in-out infinite}
+@keyframes needPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+@keyframes needArrow{0%,100%{translate:0 0}50%{translate:8px 0}}
+/* the tool in hand rides on the cursor */
+.curTool{position:fixed;z-index:45;pointer-events:none;transform:translate(16px,14px);display:flex;align-items:center;gap:6px;background:rgba(11,26,46,.88);border:2px solid #00aeef;border-radius:999px;padding:3px 10px 3px 4px;color:#fff;font:700 14px Assistant,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+.curTool img{width:30px;height:30px;object-fit:contain}
+@media (prefers-reduced-motion: reduce){.tbxBtn.need,.tool.need,.tbxBtn.need::after,.tool.need::after,.stage.s3d .hot.target::before{animation:none}}
+/* the map: a stop's title shows only when you point at its number (Nitzan V3, less clutter); the current stop keeps its title */
+.mapW .pin .lb{opacity:0;transition:opacity .2s}
+.mapW .pin:hover .lb,.mapW .pin:focus-visible .lb,.mapW .pin.now .lb{opacity:1}
+/* the two readings of an experiment */
+.readBox{position:fixed;z-index:19;top:calc(var(--hud, 56px) + 58px);left:50%;transform:translateX(-50%);display:flex;gap:10px;pointer-events:none}
+.readBox span{display:flex;flex-direction:column;align-items:center;min-width:120px;background:rgba(11,26,46,.88);border:2px dashed rgba(255,255,255,.35);border-radius:14px;padding:4px 14px;color:#fff}
+.readBox span.ok{border:2px solid #b0bc22;box-shadow:0 0 14px rgba(176,188,34,.5)}
+.readBox small{font:700 13px Assistant,sans-serif;opacity:.85}
+.readBox b{font:800 20px ui-monospace,Consolas,monospace;direction:ltr}
+/* brighter rings in the dark rooms */
+.stage.s3d .hot.ring::before{border-width:3px;border-color:rgba(255,236,180,.95);box-shadow:0 0 14px rgba(255,201,74,.75),0 0 0 2px rgba(11,26,46,.55)}
+/* a demo for guests: no prototype strip */
+.mockTag{display:none}
+.stage.s3d .hot.ring.target::before{width:40px;height:40px;margin:-20px;border:3px solid #00aeef;box-shadow:0 0 18px rgba(0,174,239,.9);background:radial-gradient(circle,#00aeef 0 4px,transparent 5px);animation:ring 1.4s ease-out infinite}
+/* the reading to take next glows; a click that has to wait makes it pulse */
+.readBox span.next{border:2px solid #00aeef;box-shadow:0 0 16px rgba(0,174,239,.8)}
+.readBox.pulse span.next{animation:needPulse .4s ease-in-out 3}
+.stage.s3d .hot.ring.lab .tip,.stage.s3d .hot.ring:hover .tip{font-size:15px;padding:3px 10px}
+/* a reading flies from the spot it was taken at into its box (measuring round 2026-11-17) */
+.readFly{position:fixed;z-index:46;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#b0bc22;box-shadow:0 0 16px 6px rgba(176,188,34,.75);pointer-events:none}
+.readBox span.got{animation:needPulse .3s ease-in-out 2}
+/* part 4: after the light leaves the square, each mirror to fix glows (2026-11-17) */
+.fixRing{position:absolute;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;border:3px solid #ffd36b;box-shadow:0 0 18px rgba(255,211,107,.9);pointer-events:none;animation:needPulse 1.1s ease-in-out infinite}
+/* a bigger X on cards (tester 2026-11-17: the X was small) */
+.pop .x{width:52px;height:52px;font-size:24px;border-radius:14px}
+.pop h3{padding-left:58px}
+/* the tray: pictures you can tap, and a one-time tip under it (2026-11-19) */
+.tray button.slot{padding:0;cursor:pointer;font:400 22px var(--f-title)}
+.tray button.slot:focus-visible{outline:3px solid #00aeef;outline-offset:2px}
+.trayTip{position:fixed;z-index:44;transform:translateX(-50%);max-width:min(460px,90vw);background:#fffdf5;color:#17365e;font:700 16px/1.35 Assistant,sans-serif;padding:10px 14px;border-radius:14px;box-shadow:0 10px 26px rgba(0,0,0,.35);pointer-events:none;text-align:center}
+.toast.plain{background:#17365e;color:#fff;border:2px solid rgba(255,255,255,.25)} /* a neutral notice (e.g. a locked map stop), not a green tick */
+/* round 20: what is happening up on the mountain (part 4), a caption next to the mirrors */
+.mtn4 { position: absolute; z-index: 17; max-width: 360px; background: rgba(23,54,94,.93); color: #fff; border: 2px solid #00aeef; border-radius: 14px; padding: 8px 14px; font-size: 17px; line-height: 1.35; display: grid; gap: 3px; pointer-events: none; box-shadow: 0 6px 18px rgba(0,0,0,.3); }
+.mtn4 b { display: flex; gap: 6px; align-items: center; color: #b0bc22; font-size: 15px; }
+/* round 20: bench pointers (part 3): under the kids' shelf, then over the table */
+.call3 { position: absolute; z-index: 19; max-width: 300px; background: #fffaf0; color: #17365e; border: 3px solid #00aeef; border-radius: 14px; padding: 8px 14px; font-size: 18px; font-weight: 700; line-height: 1.3; pointer-events: none; box-shadow: 0 6px 18px rgba(0,0,0,.3); animation: call3 1.4s ease-in-out infinite; }
+.call3::after { content: ''; position: absolute; left: 50%; margin-left: -12px; border: 12px solid transparent; }
+.call3.up::after { bottom: 100%; border-bottom-color: #00aeef; }
+.call3.down::after { top: 100%; border-top-color: #00aeef; }
+@keyframes call3 { 50% { transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) { .call3 { animation: none; } }
+/* round 20: the intro's last frame over the live game (flow/p1.js introFilm) */
+.intro3 { position: fixed; inset: 0; z-index: 25; pointer-events: none; }
+.intro3 .box { position: absolute; box-shadow: 0 0 0 200vmax #000; }
+.intro3 .box img { position: absolute; inset: 0; width: 100%; height: 100%; }

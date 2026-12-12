@@ -1,0 +1,16 @@
+[
+ {
+  "id": "jarframe",
+  "prompt": "an empty antique carrying frame for a specimen jar, with nothing inside and no glass: a round dark wooden base, four sturdy brass posts, a round brass top ring, and a thick rope handle arching over the top; open sides you can see through",
+  "picture": "C:\\Dev\\rjukan-v3-3d\\raw\\gen-jar\\_src\\jarframe.png",
+  "state": "done",
+  "quality": "full",
+  "glb": "C:\\Dev\\rjukan-v3-3d\\raw\\gen-jar\\jarframe.glb",
+  "backend": "hunyuan21",
+  "triangles": 40000,
+  "textures": 2,
+  "bytes": 2429740,
+  "seconds": 273,
+  "render": "ok"
+ }
+]

@@ -1,0 +1,25 @@
+{
+ "goal": "Pupils of 10 to 12 understand four ideas about light by doing, always know what to do next, and the team can see from real plays where it fails.",
+ "scores": {
+  "pedagogy": { "score": 5, "why": "Parts 1 and 2 have real predict, measure and compare loops with a journal, and the valley shows that direction matters and strength does not; but every question falls to three clicks, the mirror idea is given to her, and the idea the game exists for gets 17 seconds of arrow buttons." },
+  "design": { "score": 5, "why": "The square, the cellar, the girl's room and the journal are at a high level, but six unrelated looks, a backdrop that reads as static, placeholder props and a sunlight payoff drawn as a yellow line keep it from looking like one finished world." },
+  "ux": { "score": 6, "why": "Nine of ten fresh readers named the right next step, nothing crashed and the scripted plays never got stuck; but there are 101 seconds of film before the first deed, pins that sparkle and do nothing, layers on top of cards and several voices giving orders at once." },
+  "story": { "score": 4, "why": "A clear problem and a likeable troll, but a game-show frame that never meets the valley, a town with nobody in it, the deciding idea spoken by Thor, and a promise ('light the town') that is kept only in a painted film." }
+ },
+ "verdict": "A solid, working build with good bones (measure, predict, journal) whose best moments are small experiments in part 1 and 2, and whose weakest part is the one that matters most: the mirror, and the moment the square gets its sun. It teaches the words of all four ideas, but a pupil can finish it by elimination and never own the solution.",
+ "the three things that most make it unfinished": [
+  "The climax is missing: the mirror is found for her, aimed by trial in seconds, and the square she set out to light is still in shade at the end.",
+  "Thinking is asked for as three-option cards with unlimited tries, opened on top of the result before it can be seen, about 80 times in one play.",
+  "It does not look or read as one world: six art styles, a host and a valley that never meet, placeholder scenes (cat nook, lantern table, mirror mountain) beside finished ones."
+ ],
+ "the three things that already work": [
+  "The light meter in a gloved hand and the measured before-and-after numbers that feed a journal of findings; 'a stronger sun does not help, the problem is direction' is real reasoning by deed.",
+  "The pipes: she draws the path she expects, sees the true path beside her drawing, and tests whether a stronger torch gets round the bend.",
+  "Moments of wonder and craft: the plankton jar, the moonlight patch, the first view of the square, the map and the clean 'what we learned' page; sort feedback that points back to her own evidence."
+ ],
+ "not verified": [
+  "Sound and narration: every run was muted, so voices, music and whether the films' narration links the host to the valley were not judged.",
+  "A real child, a real lesson and a real Chromebook on a school network: all plays were scripts in headless Chrome on a strong PC.",
+  "Hover and pressed states, and the order of mixed Hebrew and number text in the tables, were not checked closely."
+ ]
+}
