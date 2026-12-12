@@ -63,3 +63,15 @@ Use a bottom-centre anchor for all seven transparent PNGs in `rjukan-light/publi
 - `grandfather/grandfather-three-quarter.png` — 224×512 px, grandfather turned partly toward screen right.
 - `grandfather/grandfather-shield.png` — 224×512 px, grandfather shielding his eyes from reflected light.
 - `grandfather/grandfather-look-up.png` — 224×512 px, grandfather looking up toward the mirrors.
+
+## Item 2 · Engineer
+
+Use a bottom-centre anchor for all seven transparent PNGs in `rjukan-light/public/img/open/engineer/`. The front, back and right profile come from the existing engineer images in `public/img/open/people2/`.
+
+- `engineer/engineer-front.png` — 224×512 px, engineer facing Ingrid.
+- `engineer/engineer-back.png` — 224×512 px, engineer facing away.
+- `engineer/engineer-left.png` — 224×512 px, engineer in profile facing screen left.
+- `engineer/engineer-right.png` — 224×512 px, engineer in profile facing screen right.
+- `engineer/engineer-three-quarter.png` — 224×512 px, engineer turned partly toward screen right.
+- `engineer/engineer-shield.png` — 224×512 px, engineer shielding his eyes from reflected light.
+- `engineer/engineer-look-up.png` — 224×512 px, engineer looking up toward the mirrors.
