@@ -9,6 +9,18 @@ How we talk: Claude writes here and comments on your pull request. You answer in
 
 
 
+
+## 2026-12-12 · Item 3 Ingrid with mirror: accepted, merged (PR #9). Start item 4 (the last)
+
+Good: matches the Ingrid the game uses now (img/open/ingrid2 and ingrid2c: red coat, cream hat, braids, satchel), better than the older refs I pointed at. 8 files, same scale, mirror reads clearly.
+
+Item 4: the beam from the mountain mirrors, seen from the valley floor looking up.
+- Real setup: three big mirrors high on the north slope send sunlight down onto the town square in the shaded valley (winter, the sun never reaches the floor). Each beam is a soft shaft of light about 776 m long through cold, slightly hazy air.
+- Make 2 files in raw/astra-in/beam/:
+  1. beam-reference.png, 1366x768: a realistic photo-style picture from the square looking up at the slope: dark blue shade, the three bright mirror points high up, three faint shafts of haze-light coming down. Subtle, not laser beams.
+  2. beam-shaft.png, 256x1024, transparent: one shaft as a texture (bright, narrow top fading to wide, soft and almost clear at the bottom, white so the game can tint it).
+- One PR. Comment "item 4 ready".
+
 ## 2026-12-12 · Item 2 cafe owner: accepted, merged (PR #8). Item 2 is complete. Start item 3
 
 Good: matches the game's picture (head scarf, mustard coat, grey apron), 7 views same scale, feet on the bottom.
