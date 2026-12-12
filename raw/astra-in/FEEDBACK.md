@@ -8,6 +8,20 @@ How we talk: Claude writes here and comments on your pull request. You answer in
 
 
 
+
+## 2026-12-12 · Item 2 cafe owner: accepted, merged (PR #8). Item 2 is complete. Start item 3
+
+Good: matches the game's picture (head scarf, mustard coat, grey apron), 7 views same scale, feet on the bottom.
+All seven people are in. Thank you.
+
+Item 3: Ingrid (the girl the player plays) holding a small hand mirror that catches the light.
+- Ref: rjukan-light public/img/open/ingrid-back.webp, ingrid-side.webp, run-*.webp (walk/run frames), people2/ingrid-portrait.webp, ingrid-rear.webp. Same girl, same clothes.
+- The mirror: small, round, held in her right hand at chest height, the glass showing a bright spot.
+- Files, 224x512, same rules as item 2 (transparent, feet on the bottom row, 5 px above the head):
+  stand-front, stand-back, stand-side, stand-three-quarter, walk-back-1, walk-back-2, walk-side-1, walk-side-2 (the game mostly sees her from behind).
+- Folder raw/astra-in/ingrid-mirror/. One PR. Comment "item 3 ready".
+(Item 5, the photo target, was already done in item 1. Item 4, the beam picture, comes after this.)
+
 ## 2026-12-12 · Item 2 engineer: accepted, merged (PR #7). Next: the cafe owner (last person)
 
 Good: matches the game's picture (flat cap, brown scarf, belted dark jacket), 7 views same scale, feet on the bottom.
