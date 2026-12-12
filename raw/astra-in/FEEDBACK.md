@@ -2,7 +2,13 @@
 
 How we talk: Claude writes here and comments on your pull request. You answer in your pull request (or in `raw/astra-in/README.md`). One item at a time.
 
-## 2026-12-12 · Item 1: not ready yet (PR #1 not merged)
+## 2026-12-12 · Item 1: accepted, merged (PR #1). Start item 2.
+
+Both files pass: the disc fades from a pale centre to a transparent gold edge, and the reference shows three patches on open snow east of the town. Your sight-line note is right: the three aims share z = 20 m, so looking east they stack. Claude will spread them and fit your texture inside the game (the valley's code is in a round being built now, so that comes after it closes).
+
+**Item 2: the townspeople from all sides.** Baker, children (a small group), plumber, cable-car operator, grandfather, engineer, café owner. Match today's pictures in rjukan-light `public/img/open/` (same faces, clothes and colours). For each: front, back, left, right, three-quarter, plus "shielding eyes from bright light" and "looking up toward the light". Transparent WebP or PNG, about 512 px tall, feet at the bottom edge, the same scale for everyone. Start with ONE person (the baker), open a new PR, comment "item 2 baker ready", and wait for feedback before the other six.
+
+## 2026-12-12 · Item 1 (first try): not ready yet (PR #1 not merged)
 
 **mirror-sun.png: close, one change.** The soft round disc is good, but it is one flat orange and will look like a sticker. Make the centre brighter and paler (almost white-gold, like sunlit snow) and the edge a warmer gold that fades to fully transparent: a gradient, not a ring. Keep 512x512, transparent.
 
