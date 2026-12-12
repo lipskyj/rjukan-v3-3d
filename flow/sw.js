@@ -12,6 +12,10 @@
 const SW = { fr: null, ready: false, out: false, phase: 'sq', then: null, map: null, el: null, base: null, blips: [], n: 0, t: 0, log: [] };
 const SW_URL = new URLSearchParams(location.search).get('world') || '../world/';
 const SW_ZONE = 18.4, SW_INLINE = 17.4, SW_FADE = 400; // metres: east of the first she is out; west of the second (on the square's ground) she is back in; ms
+// round 11 (2026-12-12, the seam at the street mouth): the way back by direction. In the valley's view, while she is in the street (z between z0 and z1) west of x metres and its camera looks west
+// (within look degrees of west) and she walks or faces west, the square takes her back, though she is still east of SW_INLINE: from the street's mouth the valley's picture is smeared (the scan was never
+// captured from there), the square's own picture is clean. guard: ms after the pictures changed over before the other line may fire (the two lines cannot ping-pong); the square puts her inside its ground (inside()).
+const SW_BACK = { on: true, x: 34, z0: 11.5, z1: 19.5, look: 80, guard: 1500, land: 16.5 }; // land: where the square puts her (metres), a little inside its ground, not out at the way-out line
 try { SW.map = JSON.parse(localStorage.getItem('rjukan-sw-map') || 'null'); } catch {}
 const swW = () => { try { return SW.fr?.contentWindow?.RJ?.open?.sq || null; } catch { return null; } };   // the world's side
 const SWK = new Set();   // the walking keys held now, whichever view has the keyboard
@@ -23,14 +27,16 @@ function swFrame() {
 }
 if (SWON) { const iv = setInterval(() => { if (document.body.classList.contains('ready3d')) { clearInterval(iv); setTimeout(swFrame, 300); } }, 300); } // loaded while the game opens, not while she walks
 function swOut(go) {
-  if (SW.phase !== 'sq' || !WALK.on || !SW.ready || !swW()) return; SW.phase = 'outFade'; SW.out = true; closePops(); thorHide(); tapMarkClear(); save(); walkLine(WALK.target); // round 6 (B): out in the valley the task line still names the door
+  if (SW.phase !== 'sq' || !WALK.on || !SW.ready || !swW()) return; SW.phase = 'outFade'; SW.out = true; SW.byDir = false; closePops(); thorHide(); tapMarkClear(); save(); walkLine(WALK.target); // round 6 (B): out in the valley the task line still names the door
   const P = WKR.P; SW.n++; SW.log.push({ out: Math.round(performance.now()), at: [P.x, P.z].map(v => +(v * 10).toFixed(1)) }); REC.ev('swOut', { go: go || '' });
   swW().enter({ x: P.x, z: P.z, heading: P.heading, yaw: WALK.keyYaw ?? W3.cam.yaw, keys: [...SWK], go: go || '', story: { finds: ['candle', 'bulbs', 'cat', 'car', 'sign', 'moon', 'plankton'].filter(i => st.done[i]).length, p1: !!st.partsDone.p1, p2: !!st.partsDone.p2, p3: !!st.partsDone.p3, p4: !!st.partsDone.p4 } }); // round 7: her progress sets the valley's clock window. she goes on walking here until the pictures have changed over
 }
 // the world has drawn her: cross-fade, then the square stands still under it and the world's camera goes behind her
 window.__swShown = () => { if (SW.phase !== 'outFade') return; SW.fr.classList.remove('pre'); document.body.classList.add('sw-out'); const l = SW.log.at(-1); l.shown = Math.round(performance.now()) - l.out;
-  setTimeout(() => { if (SW.phase !== 'outFade') return; SW.phase = 'out'; WALK.out = true; WALK.keys.clear(); walkCancel(); W3.world.renderer.setAnimationLoop(null); swW()?.glide(); l.outDone = Math.round(performance.now()) - l.out; }, SW_FADE + 30); };
-window.__swInside = (x, z) => SW.phase === 'out' && x < um(SW_INLINE) && inPoly(x, z);
+  setTimeout(() => { if (SW.phase !== 'outFade') return; SW.phase = 'out'; SW.tOut = performance.now(); WALK.out = true; WALK.keys.clear(); walkCancel(); W3.world.renderer.setAnimationLoop(null); swW()?.glide(); l.outDone = Math.round(performance.now()) - l.out; }, SW_FADE + 30); };
+const swWest = (yaw, heading) => { const d = Math.atan2(Math.sin(yaw + Math.PI / 2), Math.cos(yaw + Math.PI / 2)); return Math.abs(d) < SW_BACK.look * Math.PI / 180 && Math.sin(heading) < 0; }; // the camera looks within `look` of west and she faces west
+window.__swInside = (x, z, yaw, heading) => SW.phase === 'out' && ((x < um(SW_INLINE) && inPoly(x, z)) ? 1 :   // 1: she is on the square's ground (the world's camera glides to the square's camera point first); 2: back by direction from the street (no glide: a dissolve, see sqframe.js)
+  (SW_BACK.on && yaw != null && heading != null && x >= um(SW_INLINE) && x < um(SW_BACK.x) && z > um(SW_BACK.z0) && z < um(SW_BACK.z1) && performance.now() - (SW.tOut || 0) > SW_BACK.guard && swWest(yaw, heading)) ? 2 : 0);
 // round 7 (2026-12-11): the valley answers her. The world's side (rjukan-light src/open/sqframe.js life) asks these three.
 window.__swMeter = () => held === 'meter'; // is the meter in her hand? then a tap on the valley's ground is a reading
 window.__swHeld = () => held; // round 8: what is in her hand now (the valley mirrors v3's torch: its tool follows)
@@ -39,12 +45,12 @@ window.__swLook = id => { const r = P1.hub.roam.find(x => x.id === id); if (!r) 
   pop(`<h3>${esc(r.label)}</h3><p>${esc(r.text)}</p>` + (id === 'moon' && !st.done.moon ? `<p class="hint">${esc(IT.moon.binocHint)}</p>` : '')); };
 window.__swPose = (x, z) => { const c = W3.cam; return SW.phase === 'outFade' || SW.phase === 'inFade' ? { pos: [c.pos.x, c.pos.y, c.pos.z], yaw: c.yaw, pitch: c.pitch, fov: c.fov } : camPose(x, z); }; // while both draw: the square's camera as it is
 // back: the world's camera stands on the square's camera point; the square takes her over at her spot, and the pictures cross-fade
-window.__swIn = d => { if (SW.phase !== 'out') return; SW.phase = 'inFade'; const Wk = walker(), [x, z] = inside(d.x, d.z), c = W3.cam, p = camPose(x, z), l = SW.log.at(-1), t0 = performance.now();
+window.__swIn = d => { if (SW.phase !== 'out') return; SW.phase = 'inFade'; SW.byDir = d.x > um(SW_INLINE); const Wk = walker(), [x, z] = inside(SW.byDir ? Math.min(d.x, um(SW_BACK.land)) : d.x, d.z), c = W3.cam, p = camPose(x, z), l = SW.log.at(-1), t0 = performance.now();
   Wk.place(x, z, d.heading); WALK.door = 'out'; c.yaw = p.yaw; c.pitch = p.pitch; c.fov = p.fov; lastYaw = lastFov = null; WALK.pause = 0;
   WALK.keys.clear(); for (const k of SWK) WALK.keys.add(k); WALK.keyYaw = WALK.keys.size ? d.yaw : null; WALK.out = false; // the same keys go on the same way
   W3.world.renderer.setAnimationLoop(() => W3.world.frame());
   requestAnimationFrame(() => requestAnimationFrame(() => { SW.fr.classList.add('pre'); document.body.classList.remove('sw-out');
-    setTimeout(() => { swW()?.sleep(); SW.phase = 'sq'; SW.out = false; window.focus(); if (l) { l.back = Math.round(performance.now()); l.inMs = Math.round(performance.now() - t0 + (d.glideMs || 0)); l.backAt = [Wk.P.x, Wk.P.z].map(v => +(v * 10).toFixed(1)); } REC.ev('swIn');
+    setTimeout(() => { swW()?.sleep(); SW.phase = 'sq'; SW.tIn = performance.now(); SW.out = false; window.focus(); if (l) { l.back = Math.round(performance.now()); l.inMs = Math.round(performance.now() - t0 + (d.glideMs || 0)); l.backAt = [Wk.P.x, Wk.P.z].map(v => +(v * 10).toFixed(1)); } REC.ev('swIn');
       const t = SW.then; SW.then = null; if (t && !walkBusy()) WALK.S?.hot(t)?.click(); }, SW_FADE + 30); })); };
 addEventListener('message', e => {
   if (e.origin !== location.origin || !e.data || typeof e.data !== 'object') return; const d = e.data;
@@ -69,7 +75,7 @@ function swHub(S) {
 }
 W3.frame.push(dt => {
   const el = SW.el; if (!el) return; const on = WALK.on && !!WKR; if (el.hidden === on) { el.hidden = !on; document.body.classList.toggle('swMap', on); } if (!on) return;
-  if (SW.phase === 'sq' && SW.ready && !WALK.way?.length && WKR.P.x > um(SW_ZONE) && !walkBusy()) return swOut(); // she walked out along the road
+  if (SW.phase === 'sq' && SW.ready && !WALK.way?.length && WKR.P.x > um(SW_ZONE) && !walkBusy() && (!SW.byDir || (Math.sin(WKR.P.heading) > 0 && performance.now() - SW.tIn > SW_BACK.guard))) return swOut(); // she walked out along the road (after a hand-back by direction, only heading east and not at once)
   SW.t += dt; if (SW.t > .075) { SW.t = 0; swDraw(); }
 });
 (function swLoop() { requestAnimationFrame(swLoop); if (SW.phase !== 'out' || !SW.el || SW.el.hidden) return; const now = performance.now(); if (now - (SW.tr || 0) > 70) { SW.tr = now; swDraw(); } })(); // the map goes on while the square stands still

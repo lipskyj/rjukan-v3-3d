@@ -10,6 +10,13 @@ const HUBON = !/[?&]linear\b/.test(location.search);
 // square + world (2026-12-10, flow/sw.js): the east road leaves the square into the open world; only where the world is served beside v3 (/rjukan/v3/ + /rjukan/world/)
 const SWON = HUBON && /\/v3\//.test(location.pathname) && !/[?&]nosw\b/.test(location.search);
 const WK = C.walk;
+// round 12 (qa-fixes/sw/round12/BUILD-1.md): the cable car door and the map pin of part 4 take her out to the valley's own cable car, up to the mirror ledge.
+// The safety gate: only when the valley build has the ride (RJ.open.sq.ride, rjukan-light src/open/sqride.js) and has said it is ready; an older valley build, ?p4old=1 or no valley (?nosw, ?linear): the old way, v3's part 4 screen.
+const P4OLD = /[?&]p4old=1\b/.test(location.search);
+const swRide = () => SWON && !P4OLD && !st.partsDone.p4 && !!SW.ready && !!swW()?.ride;
+const cableUp = () => swRide() && !partsLeft().length; // the task line names the cable car until she reaches the ledge (flow/sw.js __swAt). Part B: behind the same gate as the door (an older valley build: the old line; flow/sw.js changes it when the valley says ready)
+// the map pin of part 4 (flow/run.js): in the square she goes out and rides; out in the valley the ride starts there. false: not the ride's case, the pin does what it did
+function swRideNow() { if (!swRide()) return false; if (SW.phase === 'sq' && WALK.on) { swOut('cable'); return true; } if (SW.phase === 'out') { swW().ride(); return true; } return false; }
 const um = m => m / 10; // metres → world units
 // where she may walk, in metres (x east, z south; docs/merge-square-plan_2026-12-10.svg): the open plaza in front of the houses, the bench and lamp of the panorama left out
 // playtest 1 (Jonatan 2026-12-10, "she is not coming to all places"): widened to each tag up to where she still stands on open snow (qa-fixes/merge/reach/sheet-*.jpg):
@@ -191,14 +198,14 @@ function walkOff() { walkPause(); clearInterval(WALK.iv); hubBack = null; WALK.S
 // the square, walking: called by the runner (walkHub) and when she comes back out of a part-1 place (hubBack)
 function enterHub() {
   hubMode = 'explore'; WALK.walked = 0; const S = hubScene('explore'); p1Tray(); thorHide(); WALK.S = S; WALK.on = true; document.body.classList.add('walking');
-  taskChip(P1IDS.every(id => st.done[id]) ? (partsLeft().length ? lockText() : WK.open) : (P1.mission.chip || P1.mission.title));
+  taskChip(P1IDS.every(id => st.done[id]) ? (partsLeft().length ? lockText() : cableUp() ? WK.cableUp : WK.open) : (P1.mission.chip || P1.mission.title)); // round 12: with the valley's ride, the line names the cable car
   const Wk = walker(); S.arrived.then(() => { if (SC === S) { W3.cam.ylim = { yaw: [0, 2 * Math.PI], pitch: [-.4, .6] }; lastYaw = lastFov = null; } });
   // she stands at the door she came out of, facing the plaza; the first time, in the middle
   const D = DOOR[WALK.door]; if (D) { const [x, z] = D.at.map(um); Wk.place(x, z, Math.atan2(-x, um(2) - z)); } else Wk.place(um(2), um(5), Math.PI);
   // the doors of parts 2 and 3 and the cable car beside part 1's
   const V = (x, y, z) => new W3.THREE.Vector3(x, y, z);
   if (!st.partsDone.p3) { kidsOut(); W3.outdoor.showKids?.(true); S.addHot({ id: 'kids', label: partTitle('p3'), p3: () => W3.outdoor.kidAt('cloudy'), r: .12, todo: !!st.partsDone.p2, on: () => st.partsDone.p2 ? doorEnter('kids', () => hubPick('p3')) : doorSay('kids', WK.kidsLock) }); }
-  S.addHot({ id: 'cable', label: WK.cable, p3: V(um(12), W3.H(um(12), um(11.5)) + um(1.4), um(11.5)), r: .05, todo: !partsLeft().length, on: () => (partsLeft().length ? doorGo : doorEnter)('cable', () => partsLeft().length ? (WALK.saidLock = true, thor(lockText(), { pose: 'point' })) : hubPick('p4')) });
+  S.addHot({ id: 'cable', label: WK.cable, p3: V(um(12), W3.H(um(12), um(11.5)) + um(1.4), um(11.5)), r: .05, todo: !partsLeft().length, on: () => { if (partsLeft().length) return doorGo('cable', () => (WALK.saidLock = true, thor(lockText(), { pose: 'point' }))); if (swRide()) return doorGo('cable', () => swOut('cable')); /* round 12: out to the valley's own cable car (the safety gate: swRide) */ return doorEnter('cable', () => hubPick('p4')); } });
   // part 1's doors walk first; the grocery is part 2's door now (its cellar), once part 2 is done it only tells about the shop
   for (const id of ['restaurant', 'street', 'house']) { const h = S.hot(id)?._h; if (h) { const on = h.on; h.on = (b, S2, e) => doorGo(id, () => on(b, S2, e)); } }
   { const h = S.hot('grocery')?._h; if (h) h.on = b => { if (!st.partsDone.p2) return st.partsDone.p1 ? doorEnter('grocery', () => hubPick('p2')) : doorSay('grocery', P1.hub.enter.grocery); const r = P1.hub.roam.find(x => x.id === 'grocery'); pop(`<h3>${esc(r.label)}</h3><p>${esc(r.text)}</p>`, { at: b }); }; h.todo = !!st.partsDone.p1 && !st.partsDone.p2; }
