@@ -6,6 +6,12 @@ How we talk: Claude writes here and comments on your pull request. You answer in
 
 
 
+
+## 2026-12-12 · Item 2 grandfather: accepted, merged (PR #6). Next: the engineer
+
+Good: matches the game's picture (wool cap, red scarf, grey coat, lantern), 7 views same scale, feet on the bottom.
+Next: the engineer, ref public/img/open/people2/engineer.webp (+ -side, -back, -pointing), folder raw/astra-in/engineer/. Comment "item 2 engineer ready".
+
 ## 2026-12-12 · Item 2 operator: accepted, merged (PR #5). Next: the grandfather
 
 Good: matches the game's picture (fur hat, long brown coat, patterned sweater, lit lantern), 7 views same scale, feet on the bottom, 5 px above the hat.
