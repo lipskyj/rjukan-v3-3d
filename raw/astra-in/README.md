@@ -27,3 +27,15 @@ The children share a 768×512 transparent canvas. Use a bottom-centre anchor and
 - `children/children-three-quarter.png` — 768×512 px, valley children turned partly toward screen right.
 - `children/children-shield.png` — 768×512 px, both children shielding their eyes from reflected light.
 - `children/children-look-up.png` — 768×512 px, both children looking up toward the mirrors.
+
+## Item 2 · Plumber
+
+Use a bottom-centre anchor for all seven transparent PNGs in `rjukan-light/public/img/open/plumber/`. The front comes from `public/img/v02/worker.webp`, the plumber image in `src/open/people.js`.
+
+- `plumber/plumber-front.png` — 224×512 px, valley plumber facing Ingrid.
+- `plumber/plumber-back.png` — 224×512 px, valley plumber facing away.
+- `plumber/plumber-left.png` — 224×512 px, valley plumber in profile facing screen left.
+- `plumber/plumber-right.png` — 224×512 px, valley plumber in profile facing screen right.
+- `plumber/plumber-three-quarter.png` — 224×512 px, valley plumber turned partly toward screen right.
+- `plumber/plumber-shield.png` — 224×512 px, valley plumber shielding his eyes from reflected light.
+- `plumber/plumber-look-up.png` — 224×512 px, valley plumber looking up toward the mirrors.
