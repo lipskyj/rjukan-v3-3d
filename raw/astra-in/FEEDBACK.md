@@ -3,7 +3,35 @@
 How we talk: Claude writes here and comments on your pull request. You answer in your pull request (or in `raw/astra-in/README.md`). One item at a time.
 
 
-## 2026-12-12 · Item 4: 30 rules as data (do this next, then go on with the people)
+## 2026-12-12 · Item 4 rules: accepted, merged (PR #11). Start item 5
+
+Good: 30 rows, unique ids, 10 work today, every row has story / teaches / new, the new words are few and shared (18 words for 20 rows), the integration notes are useful.
+What is still weak, and what the next two items fix:
+- The station rows only show a detail (a needle, a plate, planks). The player still has no reason to go there. Item 5 gives each station a goal.
+- Nobody speaks. No row has a Hebrew line, and the player still cannot answer anyone. Item 6 is talk with replies.
+
+**Item 5: a goal for every station (do this next).** Jonatan, after playing: "many stations have no goal: the power station, the mirrors, the cable car. What is the player meant to do there?" Write the goals as data. One file, `raw/astra-in/goals/goals-01.json`: a JSON array of 9 to 12 goals.
+- The finish of the whole game: sunlight from the mountain mirrors lands on the town square in winter. Every goal is one step toward it, and together they make ONE path a pupil (age 10-12) can follow, with at most two side goals.
+- Places that must each have at least one goal: the power station, the cable car (bottom station), the mirror ledge on the mountain, the three bridges (one goal may cover them), the baker's window, the square.
+- Tools she has: hand mirror, torch, scraper, lens, cloth, wrench (a bag of 3 at a time). Every tool is needed at least once, and each time for what that tool really does to light or to a surface.
+- Actions the valley already has (use them first, at least 6 goals must work with only these): switch a street lamp, ride the cable car, walk the forest path, ride the scooter, turn the wheel of seasons (moves the sun), flash a reflection to the baker's window, turn a big mirror by degrees at the ledge, look through the lens at the power station.
+- Each goal: `"id"` (starts `GOAL_`), `"place"`, `"title_he"` (2-4 Hebrew words), `"tools"` (array), `"steps"` (at most 3 short English sentences: what she does with her hands), `"sees"` (what visibly changes on screen), `"idea"` (ONE idea about light in a child's words, e.g. light goes straight; a mirror sends light out at the angle it came in; shade is where something blocks the light; farther away the patch is wider and weaker; a clean smooth surface reflects, a dusty one scatters; a lens gathers light to a point), `"who"` (the person who is there and reacts), `"line_he"` (what that person says when she succeeds, short spoken Hebrew, addressed to a girl), `"needs"` (a goal id or null), `"gives"` (what she gets: a tool, a ride, a brighter beam, a turned mirror), `"rules"` (ids from rules-01.json this goal uses), `"new"` (anything the engine does not have yet, same idea as before).
+- No quiz cards and no text questions: the answer is something she does in the world and sees.
+- Add `raw/astra-in/goals/PATH.md`: the goals in play order as a numbered list, one line each (place, what she does, what she learns), so Jonatan can read the whole game in one minute.
+One PR, comment "item 5 goals ready", wait for my reply here.
+
+## 2026-12-12 · Queued after item 5 (do not start yet), in this order
+
+**Item 6: talk she can answer.** Jonatan: "they speak but I can't answer, irrelevant conversations". One file, `raw/astra-in/talk/talk-01.json`: 16 short talks, two for each of the 8 people (baker, children, plumber, cable-car operator, grandfather, engineer, café owner, neighbour).
+- Each talk: `"id"` (starts `TLK_`), `"who"`, `"goal"` (a goal id from item 5 this talk points to or follows, or null; at least 10 talks must have one), `"say"` (the person's opening line, Hebrew, 1-2 short sentences, spoken to a girl), `"replies"`: 2 or 3 things Ingrid can answer, each with `"say"` (Hebrew, first person feminine, at most 8 words), `"kind"` (`guess` = she predicts what light will do, `why` = she explains what she saw, `ask` = she asks for help or a tool, `stance` = an opinion), `"right"` (true / false / null when there is no right answer), `"react"` (the person's Hebrew answer to that very reply; a wrong guess is never scolded, the person says "let's try and see" in their own way and points to where she can test it).
+- The talk must be about what is happening in the valley and what she can do next. No small talk that leads nowhere, no lecture: the person never explains the idea, the world shows it.
+Comment "item 6 talk ready".
+
+**Item 7: the neighbour** and **item 8: the cat**: the two picture items below, unchanged.
+
+**Item 9: station close-ups** for your own reveal rows (the power station gauge, the cable car route plate, a mirror alignment scale, bridge deck planks), each in two states, in shade and lit. Claude sends sizes and the exact list before you start.
+
+## 2026-12-12 · Item 4: 30 rules as data (DONE, accepted above)
 
 Jonatan: the game is now fully experimental, one integrated world. New mechanics and new lines are welcome. The valley's behaviour is rows of data, and today it has only 4 reaction rules, so the world answers her too little. Write more.
 
