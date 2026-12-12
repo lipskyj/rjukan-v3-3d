@@ -87,3 +87,16 @@ Use a bottom-centre anchor for all seven transparent PNGs in `rjukan-light/publi
 - `cafe-owner/cafe-owner-three-quarter.png` — 224×512 px, café owner turned partly toward screen right.
 - `cafe-owner/cafe-owner-shield.png` — 224×512 px, café owner shielding her eyes from reflected light.
 - `cafe-owner/cafe-owner-look-up.png` — 224×512 px, café owner looking up toward the mirrors.
+
+## Item 3 · Ingrid with the hand mirror
+
+Use the bottom centre as the anchor in `rjukan-light/public/img/open/ingrid-mirror/`. These transparent PNGs follow the red coat, braids and ivory cap in `ingrid2c` and `people2`. The round mirror stays in her right hand and the satchel on her left hip.
+
+- `ingrid-mirror/stand-front.png` — 224×512 px, stationary Ingrid facing the camera with the mirror.
+- `ingrid-mirror/stand-back.png` — 224×512 px, stationary rear view with the mirror visible beside her right shoulder.
+- `ingrid-mirror/stand-side.png` — 224×512 px, stationary profile facing screen right.
+- `ingrid-mirror/stand-three-quarter.png` — 224×512 px, stationary three-quarter view turned toward screen right.
+- `ingrid-mirror/walk-back-1.png` — 224×512 px, rear walking view with left boot raised.
+- `ingrid-mirror/walk-back-2.png` — 224×512 px, rear walking view with right boot raised.
+- `ingrid-mirror/walk-side-1.png` — 224×512 px, walking toward screen right with legs apart.
+- `ingrid-mirror/walk-side-2.png` — 224×512 px, walking toward screen right as the lifted boot passes the planted leg.
