@@ -15,3 +15,15 @@ All seven transparent PNGs share a 224 × 512 canvas and a bottom-centre anchor.
 - `baker/baker-three-quarter.png` — 224×512 px, valley baker turned partly toward screen right.
 - `baker/baker-shield.png` — 224×512 px, valley baker shading her eyes from reflected light.
 - `baker/baker-look-up.png` — 224×512 px, valley baker looking up toward the light.
+
+## Item 2 · Children
+
+The children share a 768×512 transparent canvas. Use a bottom-centre anchor and preserve the aspect ratio. The girl stays on screen left and the boy on screen right. These standing views complement the running pair in `rjukan-light/public/img/open/kids.webp`. The proposed destination is `rjukan-light/public/img/open/children/`.
+
+- `children/children-front.png` — 768×512 px, valley children standing facing Ingrid.
+- `children/children-back.png` — 768×512 px, valley children facing away.
+- `children/children-left.png` — 768×512 px, valley children in profile facing screen left.
+- `children/children-right.png` — 768×512 px, valley children in profile facing screen right.
+- `children/children-three-quarter.png` — 768×512 px, valley children turned partly toward screen right.
+- `children/children-shield.png` — 768×512 px, both children shielding their eyes from reflected light.
+- `children/children-look-up.png` — 768×512 px, both children looking up toward the mirrors.
