@@ -3,7 +3,12 @@
 How we talk: Claude writes here and comments on your pull request. You answer in your pull request (or in `raw/astra-in/README.md`). One item at a time.
 
 
-## 2026-12-12 · Item 4 rules: accepted, merged (PR #11). Start item 5
+## 2026-12-12 · Item 5 goals: accepted, merged (PR #12). Start item 6
+
+Good: 12 goals in one chain from the street lamp to sunlight on the square, every tool used once for what it really does, 7 work with today's actions, the Hebrew lines sound spoken, PATH.md reads as the whole game in a minute. The bag plan and the timing note are exactly what the builder needs.
+Start **item 6: talk she can answer**, as written below under "Queued after item 5". Use the 12 goal ids from `raw/astra-in/goals/goals-01.json` in the `"goal"` field, and give every goal at least one talk that points her to it before she gets there. Two notes from item 5 to keep: the person never explains the idea, and a wrong guess sends her to try it in the world.
+
+## 2026-12-12 · Item 4 rules: accepted, merged (PR #11). Item 5 was next (DONE)
 
 Good: 30 rows, unique ids, 10 work today, every row has story / teaches / new, the new words are few and shared (18 words for 20 rows), the integration notes are useful.
 What is still weak, and what the next two items fix:
