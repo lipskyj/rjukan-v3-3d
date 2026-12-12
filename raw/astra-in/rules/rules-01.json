@@ -1,0 +1,478 @@
+[
+  {
+    "id": "SQR_TORCH_SPACE",
+    "onTag": "ETQ_BOTHERED_BY_LIGHT",
+    "event": "EVT_LIGHT_HELD",
+    "when": "onMe",
+    "who": "ETQ_BOTHERED_BY_LIGHT",
+    "effect": "shield",
+    "kinds": [
+      "torch"
+    ],
+    "at": "her",
+    "minutes": 1,
+    "step": 0.6,
+    "story": "When I keep following the operator or neighbour with my torch, they take another small step away.",
+    "teaches": "A beam can follow a moving target.",
+    "new": []
+  },
+  {
+    "id": "SQR_TORCH_STUDY",
+    "onTag": "ETQ_SEEKS_WARMTH",
+    "event": "EVT_LIGHT_HELD",
+    "when": "onMe",
+    "who": "ETQ_SEEKS_WARMTH",
+    "effect": "look",
+    "kinds": [
+      "torch"
+    ],
+    "at": "light",
+    "minutes": 2,
+    "news": 0.45,
+    "story": "When I hold my torch steady on the baker, children or Grandfather, they turn to inspect the spot.",
+    "teaches": "Light falls where I aim the torch.",
+    "new": []
+  },
+  {
+    "id": "SQR_TORCH_CHECK",
+    "onTag": "ETQ_MOBILE",
+    "event": "EVT_LIGHT_HELD",
+    "when": "onMe",
+    "who": "ETQ_MOBILE",
+    "effect": "look",
+    "kinds": [
+      "torch"
+    ],
+    "at": "her",
+    "minutes": 2,
+    "news": 0.35,
+    "cooldown": 3,
+    "story": "When I keep my torch on the plumber, he looks back at me again.",
+    "teaches": "I can trace the beam back to its source.",
+    "new": []
+  },
+  {
+    "id": "SQR_GLARE_SPACE",
+    "onTag": "ETQ_BOTHERED_BY_LIGHT",
+    "event": "EVT_LIGHT_HELD",
+    "when": "onMe",
+    "who": "ETQ_BOTHERED_BY_LIGHT",
+    "effect": "shield",
+    "kinds": [
+      "hand"
+    ],
+    "at": "her",
+    "step": 1,
+    "minutes": 2,
+    "story": "When my mirror keeps catching the neighbour or operator, they back away again.",
+    "teaches": "Reflected light can dazzle someone.",
+    "new": []
+  },
+  {
+    "id": "SQR_GLARE_TRACE",
+    "onTag": "ETQ_SEEKS_WARMTH",
+    "event": "EVT_LIGHT_HELD",
+    "when": "onMe",
+    "who": "ETQ_SEEKS_WARMTH",
+    "effect": "look",
+    "kinds": [
+      "hand"
+    ],
+    "at": "her",
+    "minutes": 2,
+    "news": 0.7,
+    "story": "When I keep reflected light on the children, baker or Grandfather, they turn from the spot towards me.",
+    "teaches": "The spot and the mirror that sends it are in different places.",
+    "new": []
+  },
+  {
+    "id": "SQR_GLARE_INSPECT",
+    "onTag": "ETQ_MOBILE",
+    "event": "EVT_LIGHT_HELD",
+    "when": "onMe",
+    "who": "ETQ_MOBILE",
+    "effect": "look",
+    "kinds": [
+      "hand"
+    ],
+    "at": "light",
+    "minutes": 2,
+    "news": 0.6,
+    "cooldown": 4,
+    "story": "When I hold a reflection on the plumber, he turns towards the bright spot.",
+    "teaches": "A mirror can redirect sunlight onto a shaded target.",
+    "new": []
+  },
+  {
+    "id": "SQR_GLARE_RELEASE",
+    "onTag": "ETQ_BOTHERED_BY_LIGHT",
+    "event": "EVT_LIGHT_OFF_TARGET",
+    "when": "onMe",
+    "who": "ETQ_BOTHERED_BY_LIGHT",
+    "effect": "decide",
+    "story": "When I move the light off the neighbour or operator, they reconsider what to do once their shielding pause ends.",
+    "teaches": "none, life",
+    "new": []
+  },
+  {
+    "id": "SQR_LIGHT_LOST",
+    "onTag": "ETQ_SEEKS_WARMTH",
+    "event": "EVT_LIGHT_OFF_TARGET",
+    "when": "onMe",
+    "who": "ETQ_SEEKS_WARMTH",
+    "effect": "look",
+    "at": "her",
+    "minutes": 1,
+    "story": "When I sweep the light off the baker, children or Grandfather, they glance back at me.",
+    "teaches": "none, life",
+    "new": []
+  },
+  {
+    "id": "SQR_TASK_RELEASE",
+    "onTag": "ETQ_MOBILE",
+    "event": "EVT_LIGHT_OFF_TARGET",
+    "when": "onMe",
+    "who": "ETQ_MOBILE",
+    "effect": "decide",
+    "story": "When my light leaves the plumber, he reconsiders his next move.",
+    "teaches": "none, life",
+    "new": []
+  },
+  {
+    "id": "SQR_CHASE_WATCH",
+    "onTag": "ETQ_MOBILE",
+    "event": "EVT_CREATURE_STATE",
+    "when": "catChase",
+    "who": "ETQ_MOBILE",
+    "effect": "look",
+    "minutes": 1,
+    "news": 0.55,
+    "cooldown": 5,
+    "story": "When the cat starts chasing a spot nearby, people turn to watch it.",
+    "teaches": "none, life",
+    "new": []
+  },
+  {
+    "id": "SQR_POWER_DETAIL",
+    "onTag": "ETQ_POWER",
+    "event": "EVT_LIGHT_ON_TARGET",
+    "when": "onMe",
+    "who": "ETQ_POWER",
+    "effect": "reveal",
+    "story": "When a beam reaches the power station gauge, I can make out the needle against the dial.",
+    "teaches": "Light reflected by a surface makes fine details visible.",
+    "new": [
+      "ETQ_POWER",
+      "reveal"
+    ]
+  },
+  {
+    "id": "SQR_POWER_SHADE",
+    "onTag": "ETQ_POWER",
+    "event": "EVT_LIGHT_OFF_TARGET",
+    "when": "onMe",
+    "who": "ETQ_POWER",
+    "effect": "fade",
+    "story": "When the last beam leaves the power station gauge, I can no longer see the needle against the dial as clearly.",
+    "teaches": "The surface needs incident light to remain bright.",
+    "new": [
+      "ETQ_POWER",
+      "fade"
+    ]
+  },
+  {
+    "id": "SQR_CABLE_DETAIL",
+    "onTag": "ETQ_CABLE",
+    "event": "EVT_LIGHT_ON_TARGET",
+    "when": "onMe",
+    "who": "ETQ_CABLE",
+    "effect": "reveal",
+    "story": "When a beam reaches the cable car route plate, I can make out the route markings.",
+    "teaches": "I can light a shaded surface with a directed beam.",
+    "new": [
+      "ETQ_CABLE",
+      "reveal"
+    ]
+  },
+  {
+    "id": "SQR_CABLE_SHADE",
+    "onTag": "ETQ_CABLE",
+    "event": "EVT_LIGHT_OFF_TARGET",
+    "when": "onMe",
+    "who": "ETQ_CABLE",
+    "effect": "fade",
+    "story": "When the last beam leaves the cable car route plate, I can no longer see the route markings as clearly.",
+    "teaches": "The surface needs incident light to remain bright.",
+    "new": [
+      "ETQ_CABLE",
+      "fade"
+    ]
+  },
+  {
+    "id": "SQR_LEDGE_DETAIL",
+    "onTag": "ETQ_LEDGE",
+    "event": "EVT_LIGHT_ON_TARGET",
+    "when": "onMe",
+    "who": "ETQ_LEDGE",
+    "effect": "reveal",
+    "story": "When a beam reaches the alignment scale on a mountain mirror, I can make out the angle marks.",
+    "teaches": "The frame can be lit independently of where the mirror sends its beam.",
+    "new": [
+      "ETQ_LEDGE",
+      "reveal"
+    ]
+  },
+  {
+    "id": "SQR_LEDGE_SHADE",
+    "onTag": "ETQ_LEDGE",
+    "event": "EVT_LIGHT_OFF_TARGET",
+    "when": "onMe",
+    "who": "ETQ_LEDGE",
+    "effect": "fade",
+    "story": "When the last beam leaves the alignment scale on a mountain mirror, I can no longer see the angle marks as clearly.",
+    "teaches": "The surface needs incident light to remain bright.",
+    "new": [
+      "ETQ_LEDGE",
+      "fade"
+    ]
+  },
+  {
+    "id": "SQR_BRIDGE_DETAIL",
+    "onTag": "ETQ_BRIDGE",
+    "event": "EVT_LIGHT_ON_TARGET",
+    "when": "onMe",
+    "who": "ETQ_BRIDGE",
+    "effect": "reveal",
+    "story": "When a beam reaches the deck of any bridge, I can make out the grain of the planks.",
+    "teaches": "Blocking the beam changes which parts of the deck I can see clearly.",
+    "new": [
+      "ETQ_BRIDGE",
+      "reveal"
+    ]
+  },
+  {
+    "id": "SQR_BRIDGE_SHADE",
+    "onTag": "ETQ_BRIDGE",
+    "event": "EVT_LIGHT_OFF_TARGET",
+    "when": "onMe",
+    "who": "ETQ_BRIDGE",
+    "effect": "fade",
+    "story": "When the last beam leaves the deck of any bridge, I can no longer see the grain of the planks as clearly.",
+    "teaches": "The surface needs incident light to remain bright.",
+    "new": [
+      "ETQ_BRIDGE",
+      "fade"
+    ]
+  },
+  {
+    "id": "SQR_WARM_WITNESS",
+    "onTag": "ETQ_MOBILE",
+    "event": "EVT_PERSON_ACTION",
+    "when": "nearOther",
+    "who": "ETQ_HOST",
+    "effect": "look",
+    "action": "warm",
+    "minutes": 1.5,
+    "cooldown": 6,
+    "story": "When someone nearby heads for warmth, the café owner watches them go.",
+    "teaches": "none, life",
+    "new": [
+      "action",
+      "EVT_PERSON_ACTION",
+      "nearOther",
+      "ETQ_HOST"
+    ]
+  },
+  {
+    "id": "SQR_GLARE_WITNESS",
+    "onTag": "ETQ_MOBILE",
+    "event": "EVT_PERSON_ACTION",
+    "when": "nearOther",
+    "who": "ETQ_ENGINEER",
+    "effect": "look",
+    "action": "shield",
+    "minutes": 1.5,
+    "cooldown": 6,
+    "story": "When someone nearby shields their eyes, the engineer looks their way.",
+    "teaches": "none, life",
+    "new": [
+      "action",
+      "EVT_PERSON_ACTION",
+      "nearOther",
+      "ETQ_ENGINEER"
+    ]
+  },
+  {
+    "id": "SQR_FRIEND_RETURN",
+    "onTag": "ETQ_MOBILE",
+    "event": "EVT_PERSON_ACTION",
+    "when": "nearOther",
+    "who": "ETQ_SEEKS_WARMTH",
+    "effect": "look",
+    "action": "company",
+    "minutes": 1.5,
+    "cooldown": 6,
+    "story": "When someone nearby goes looking for company, the children, baker or Grandfather turn towards them.",
+    "teaches": "none, life",
+    "new": [
+      "action",
+      "EVT_PERSON_ACTION",
+      "nearOther"
+    ]
+  },
+  {
+    "id": "SQR_CURIOUS_WITNESS",
+    "onTag": "ETQ_MOBILE",
+    "event": "EVT_PERSON_ACTION",
+    "when": "nearOther",
+    "who": "ETQ_BOTHERED_BY_LIGHT",
+    "effect": "look",
+    "action": "curious",
+    "minutes": 1.5,
+    "cooldown": 6,
+    "story": "When someone nearby goes to investigate a change, the operator or neighbour turns to watch.",
+    "teaches": "none, life",
+    "new": [
+      "action",
+      "EVT_PERSON_ACTION",
+      "nearOther"
+    ]
+  },
+  {
+    "id": "SQR_WARM_WATCH",
+    "onTag": "ETQ_MOBILE",
+    "event": "EVT_PERSON_ACTION",
+    "when": "nearOther",
+    "who": "ETQ_BOTHERED_BY_LIGHT",
+    "effect": "look",
+    "action": "warm",
+    "minutes": 1.5,
+    "cooldown": 6,
+    "story": "When someone nearby heads for sunlight, the neighbour or operator turns to watch.",
+    "teaches": "none, life",
+    "new": [
+      "action",
+      "EVT_PERSON_ACTION",
+      "nearOther"
+    ]
+  },
+  {
+    "id": "SQR_GLARE_WATCH",
+    "onTag": "ETQ_MOBILE",
+    "event": "EVT_PERSON_ACTION",
+    "when": "nearOther",
+    "who": "ETQ_SEEKS_WARMTH",
+    "effect": "look",
+    "action": "shield",
+    "minutes": 1.5,
+    "cooldown": 6,
+    "story": "When someone nearby recoils from glare, the baker, children or Grandfather turn towards them.",
+    "teaches": "none, life",
+    "new": [
+      "action",
+      "EVT_PERSON_ACTION",
+      "nearOther"
+    ]
+  },
+  {
+    "id": "SQR_CAT_FOLLOW",
+    "onTag": "ETQ_REFLECTIVE",
+    "event": "EVT_SPOT_MOVED",
+    "when": "nearSpot",
+    "who": "ETQ_CAT",
+    "effect": "pursue",
+    "kinds": [
+      "hand"
+    ],
+    "story": "When I send a reflection onto the ground near the cat, it follows the spot.",
+    "teaches": "Turning the small mirror moves the reflection.",
+    "new": [
+      "nearSpot",
+      "ETQ_CAT",
+      "pursue"
+    ]
+  },
+  {
+    "id": "SQR_CAT_SUN",
+    "onTag": "ETQ_REFLECTIVE",
+    "event": "EVT_SPOT_MOVED",
+    "when": "nearSpot",
+    "who": "ETQ_CAT",
+    "effect": "bask",
+    "kinds": [
+      "mirror"
+    ],
+    "story": "When a mountain mirror lights the ground near the cat, it settles in the patch.",
+    "teaches": "The mountain mirrors bring sunlight into the valley.",
+    "new": [
+      "nearSpot",
+      "ETQ_CAT",
+      "bask"
+    ]
+  },
+  {
+    "id": "SQR_CAT_REST",
+    "onTag": "ETQ_REFLECTIVE",
+    "event": "EVT_SPOT_MOVED",
+    "when": "lostSpot",
+    "who": "ETQ_CAT",
+    "effect": "settle",
+    "story": "When the cat loses its patch of light, it stops and sits down.",
+    "teaches": "A reflected spot disappears when the light path is broken.",
+    "new": [
+      "lostSpot",
+      "ETQ_CAT",
+      "settle"
+    ]
+  },
+  {
+    "id": "SQR_GAUGE_CHECK",
+    "onTag": "ETQ_POWER",
+    "event": "EVT_LIGHT_ON_TARGET",
+    "when": "nearTarget",
+    "who": "ETQ_ENGINEER",
+    "effect": "look",
+    "minutes": 2,
+    "cooldown": 5,
+    "story": "When I light the gauge near the engineer, the engineer looks at the dial.",
+    "teaches": "A beam can draw attention to a small detail.",
+    "new": [
+      "ETQ_POWER",
+      "nearTarget",
+      "ETQ_ENGINEER"
+    ]
+  },
+  {
+    "id": "SQR_CROSSING_CHECK",
+    "onTag": "ETQ_BRIDGE",
+    "event": "EVT_LIGHT_ON_TARGET",
+    "when": "nearTarget",
+    "who": "ETQ_HOST",
+    "effect": "look",
+    "minutes": 2,
+    "cooldown": 5,
+    "story": "When I light a bridge near the café owner, the owner looks towards the crossing.",
+    "teaches": "A spot can point out a place from a distance.",
+    "new": [
+      "ETQ_BRIDGE",
+      "nearTarget",
+      "ETQ_HOST"
+    ]
+  },
+  {
+    "id": "SQR_ROUTE_CHECK",
+    "onTag": "ETQ_CABLE",
+    "event": "EVT_LIGHT_ON_TARGET",
+    "when": "nearTarget",
+    "who": "ETQ_OPAQUE",
+    "effect": "look",
+    "minutes": 2,
+    "cooldown": 5,
+    "story": "When I light the route plate, people nearby turn towards it.",
+    "teaches": "Different observers can see the same illuminated surface.",
+    "new": [
+      "ETQ_CABLE",
+      "nearTarget"
+    ]
+  }
+]
