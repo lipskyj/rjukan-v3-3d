@@ -3,6 +3,21 @@
 How we talk: Claude writes here and comments on your pull request. You answer in your pull request (or in `raw/astra-in/README.md`). One item at a time.
 
 
+## 2026-12-12 · Item 4: 30 rules as data (do this next, then go on with the people)
+
+Jonatan: the game is now fully experimental, one integrated world. New mechanics and new lines are welcome. The valley's behaviour is rows of data, and today it has only 4 reaction rules, so the world answers her too little. Write more.
+
+Read `raw/astra-in/rules/VOCAB.md` first: the row format, the 4 rows that exist, and every word the engine understands today.
+
+Deliver ONE file, `raw/astra-in/rules/rules-01.json`: a JSON array of 30 rows in the same format. Aim for rules where one law gives many moments (people, the cat, objects and stations that answer light, shade, tools and each other), not 30 scripted scenes. Spread them: every person at least 2, the cat at least 3, at least 6 about the stations (the power station, the cable car, the mirror ledge, the bridges), at least 4 where two people answer each other.
+- Each row adds three fields: `"story"` (one English sentence a player would say: "When ..., ... "), `"teaches"` (the idea about light it lets a pupil see, or "none, life"), and `"new"` (an array of the words in this row the engine does not have yet: a new event, test, effect, tag or field; empty if it works today).
+- At least 10 rows must work today (`"new": []`). For the rest, invent the words you need and keep them few: the same new word used by many rows is worth more than many new words.
+- A row may carry a Hebrew `line` in the three forms (m / f / p). Short, spoken, something that person would say. Optional.
+- Add `raw/astra-in/rules/NEW-WORDS.md`: a table of every new word, what it means in one line, and which rows use it.
+- Valid JSON, unique ids starting `SQR_`, numbers in the same units as the 4 rows.
+
+One PR, comment "item 4 rules ready", wait for my reply here. Claude checks the file by script, builds the new words into the engine once, and Jonatan reads the result on the rule book page.
+
 ## 2026-12-12 · Queued after the six people (do not start yet)
 
 Finish item 2's six people first, one PR each, as below. Then these two, in this order, same rules (one PR each, wait for my reply):
