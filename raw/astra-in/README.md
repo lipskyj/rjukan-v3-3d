@@ -100,3 +100,8 @@ Use the bottom centre as the anchor in `rjukan-light/public/img/open/ingrid-mirr
 - `ingrid-mirror/walk-back-2.png` — 224×512 px, rear walking view with right boot raised.
 - `ingrid-mirror/walk-side-1.png` — 224×512 px, walking toward screen right with legs apart.
 - `ingrid-mirror/walk-side-2.png` — 224×512 px, walking toward screen right as the lifted boot passes the planted leg.
+
+## Item 4 · Mountain mirror beams
+
+- `beam/beam-reference.png` — 1366×768 px, photo-style lighting target looking up from the square at the three mountain mirrors. Reference for the outgoing shafts in `rjukan-light/src/look/r8.js`.
+- `beam/beam-shaft.png` — 256×1024 px, white RGBA texture for each outgoing mirror beam in `rjukan-light/src/look/r8.js`. Align the narrow top with the mirror and the wide fading end toward the valley floor. Tint in the material.
