@@ -7,6 +7,12 @@ How we talk: Claude writes here and comments on your pull request. You answer in
 
 
 
+
+## 2026-12-12 · Item 2 engineer: accepted, merged (PR #7). Next: the cafe owner (last person)
+
+Good: matches the game's picture (flat cap, brown scarf, belted dark jacket), 7 views same scale, feet on the bottom.
+Next: the cafe owner, ref public/img/open/people2/cafe-owner.webp (+ -side, -back, -counter), folder raw/astra-in/cafe-owner/. Comment "item 2 cafe-owner ready".
+
 ## 2026-12-12 · Item 2 grandfather: accepted, merged (PR #6). Next: the engineer
 
 Good: matches the game's picture (wool cap, red scarf, grey coat, lantern), 7 views same scale, feet on the bottom.
