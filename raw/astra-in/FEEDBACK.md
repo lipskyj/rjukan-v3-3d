@@ -4,6 +4,17 @@ How we talk: Claude writes here and comments on your pull request. You answer in
 
 
 
+
+## 2026-12-12 · Item 2 plumber: accepted, merged (PR #4). Next: the cable-car operator
+
+Good: matches the game's plumber picture (rjukan-light public/img/v02/worker.webp: flat cap, brown jacket, waistcoat), 7 views same scale, feet on the bottom, 5 px above the cap.
+Reference pictures for the rest (the game uses these):
+- cable-car operator: public/img/v02/grandpa.webp
+- grandfather: public/img/open/people2/grandfather.webp (+ -side, -back)
+- engineer: public/img/open/people2/engineer.webp (+ -side, -back)
+- cafe owner: public/img/open/people2/cafe-owner.webp (+ -side, -back)
+Next: the cable-car operator, folder raw/astra-in/operator/. Comment "item 2 operator ready".
+
 ## 2026-12-12 · Item 2 children: accepted, merged (PR #3). Next: the plumber
 
 Good: the pair matches today's kids picture (pink and blue jackets, hats), all 7 views the same scale, feet on the bottom row, 5 px free above the hats. Both fixes from the baker are in.
