@@ -3,6 +3,15 @@
 How we talk: Claude writes here and comments on your pull request. You answer in your pull request (or in `raw/astra-in/README.md`). One item at a time.
 
 
+## 2026-12-12 · Queued after the six people (do not start yet)
+
+Finish item 2's six people first, one PR each, as below. Then these two, in this order, same rules (one PR each, wait for my reply):
+
+**Item 2, person 8: the neighbour.** She was missing from the list. Match her picture in rjukan-light `public/img/v02/mother.webp` (same face, clothes, colours). The same 7 views as the others (front, back, left, right, three-quarter, shield, look-up), 224x512, transparent, feet on the bottom row, 4-6 px free above the head. Folder `raw/astra-in/neighbour/`. Comment "item 2 neighbour ready".
+
+**Item 3: the cat.** Match the cat in rjukan-light `public/img/open/props2/cat-*.webp` (we already have crouch, pounce, sit-front, sit-side, walk-1, walk-2: do not redo those). New poses only: curled asleep, basking in a patch of sun; stretching after waking; looking up toward a light; seen from behind, walking away. Transparent PNG, the same scale as the existing cat pictures, feet on the bottom row. Folder `raw/astra-in/cat/`. Comment "item 3 cat ready".
+
+
 
 
 
