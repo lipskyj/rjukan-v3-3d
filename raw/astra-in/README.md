@@ -39,3 +39,15 @@ Use a bottom-centre anchor for all seven transparent PNGs in `rjukan-light/publi
 - `plumber/plumber-three-quarter.png` — 224×512 px, valley plumber turned partly toward screen right.
 - `plumber/plumber-shield.png` — 224×512 px, valley plumber shielding his eyes from reflected light.
 - `plumber/plumber-look-up.png` — 224×512 px, valley plumber looking up toward the mirrors.
+
+## Item 2 · Cable-car operator
+
+Use a bottom-centre anchor for all seven transparent PNGs in `rjukan-light/public/img/open/operator/`. The front comes from `public/img/v02/grandpa.webp`, the operator picture in `src/open/people.js`.
+
+- `operator/operator-front.png` — 224×512 px, cable-car operator facing Ingrid.
+- `operator/operator-back.png` — 224×512 px, cable-car operator facing away.
+- `operator/operator-left.png` — 224×512 px, cable-car operator in profile facing screen left.
+- `operator/operator-right.png` — 224×512 px, cable-car operator in profile facing screen right.
+- `operator/operator-three-quarter.png` — 224×512 px, cable-car operator turned partly toward screen right.
+- `operator/operator-shield.png` — 224×512 px, cable-car operator shielding his eyes from reflected light.
+- `operator/operator-look-up.png` — 224×512 px, cable-car operator looking up toward the mirrors.
