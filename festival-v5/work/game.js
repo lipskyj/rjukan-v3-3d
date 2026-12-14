@@ -38,6 +38,7 @@ import { practiceBonus } from './practice.mjs';
 import { lanternBody, dressStand } from './fixtures.js';
 import { dressSled, marketStall, roadCar, worktable } from './scenery.js';
 import { learningGuide } from './learning.js';
+import { chargeAnswers, revealAnswer } from './assessment.mjs';
 let guideDialog;
 import { simplifyHud } from './hud.js';
 import { objectTrail, thorHud } from './thor-guide.js';
@@ -4721,20 +4722,20 @@ const festival=(()=>{
  const footlights=[[-5.6,2],[-5.6,3.6],[5.55,1.9],[5.55,2.85]].map(([a,b])=>lantern(S,a,.02,b));
  const stain=flat(pipe,pool.clone(),0,.03,.76,1.4,2,1,plane);stain.rotation.x=-pi/2;
  const patches=mirrors.map(()=>{let m=flat(S,pool.clone(),0,.046,5,6,6,1,plane);m.rotation.x=-pi/2;return m});
- function pipeAction(){
+ function pipeAction(loss=0){
    if(f.ice){page('The grocer','The water’s running again. The ice you saved should be enough for two lanterns. Take it over to the café.');reply('Find the lantern bench',()=>follow('table'));reply('Leave',close);return}
    if(!has('torch')){page('Thor','That crack came from the grocer’s water pipe. The water froze and expanded. Which joint split? The vintage torch is on your workbench.');reply('Find the torch',()=>follow('torch'));reply('I’ll come back.',close);return}
    if(!state.kit.torch){speak('Thor','H to light your torch. Point it into the pipe with C.');return}
+   const opts=['All of it reaches the far end.','Some light escapes through the crack.','Hardly any light gets through.'];
    if(f.pipe<2&&(f.guess??={})['pipe'+f.pipe]==null){
-     const opts=['All of it reaches the far end.','Some light escapes through the crack.','Hardly any light gets through.'];
      page('Thor',f.pipe===0?'Before you shine it: a thin beam goes into the pipe. Where will the light end up?':'Now you’ll spread the beam wider. Where will the light end up this time?');
-     opts.forEach((o,n)=>reply(o,()=>{f.guess['pipe'+f.pipe]=n;log('predict',{site:'pipe',setting:f.pipe,choice:n,label:o,idea:'straight',right:n===(f.pipe===0?0:1)});close();pipeAction()}));
+     opts.forEach((o,n)=>reply(o,()=>{f.guess['pipe'+f.pipe]=n;const right=n===(f.pipe===0?0:1),loss=challenge.charge([right]);log('predict',{site:'pipe',setting:f.pipe,choice:n,label:o,idea:'straight',right});close();pipeAction(loss)}));
      reply('I’ll guess later.',close);return
    }
    if(f.pipe<2){
      yaw=Math.atan2(places.pipe[0]-x,z-places.pipe[1]);pitch=-Math.atan2(.85,Math.max(.7,hypot(x-places.pipe[0],z-places.pipe[1])));f.pipe++;log('pipe',{setting:f.pipe,end:f.pipe===1?81:63,side:f.pipe===1?0:18});
-     const g=f.guess['pipe'+(f.pipe-1)],right=f.pipe===1?0:1,mine=['all at the far end','some through the crack','hardly any'][g];
-     speak('Thor',(f.pipe===1?'A thin beam. Far end 81, crack 0.':'Far end 63, crack 18! Some rays reached the gap.')+'   You guessed: '+mine+(g===right?'  ✓':'  ↺')+'   '+(f.pipe===1?'What if you spread the beam?':'Can you hold that joint for the plumber?'),10);
+     const g=f.guess['pipe'+(f.pipe-1)],right=f.pipe===1?0:1;
+     speak('Thor',(f.pipe===1?'A thin beam. Far end 81, crack 0.':'Far end 63, crack 18! Some rays reached the gap.')+' '+revealAnswer(opts[g],opts[right],g===right,loss)+' '+(f.pipe===1?'What if you spread the beam?':'Can you hold that joint for the plumber?'),10);
      return
    }
    if(!has('clamp')){page('The plumber','That stripe of light showed me where to fit the sleeve. My clamp’s on the chest by the bridge. Bring it over and you can keep the ice.');reply('I’ll get it.',()=>follow('clamp'));reply('Leave',close);return}
@@ -4749,7 +4750,7 @@ const festival=(()=>{
    }
    if((f.guess??={}).shell==null){
      page('Lars','One candle, three shells: Solveig’s stone, my cloudy ice, Ingrid’s clear ice. Which will put the most light on the path?');
-     covers.forEach((c,n)=>reply(c.name,()=>{f.guess.shell=n;log('predict',{site:'shell',choice:n,label:c.name,idea:'material',right:n===2});close();speak('Lars','You guessed '+c.name.toLowerCase()+'. Move the candle with Z and watch the path.',8)}));
+     covers.forEach((c,n)=>reply(c.name,()=>{f.guess.shell=n;const right=n===2,loss=challenge.charge([right]);log('predict',{site:'shell',choice:n,label:c.name,idea:'material',right});page('Lars',revealAnswer(c.name,covers[2].name,right,loss)+' Clear ice lets the most light through. Move the candle with Z to compare the readings.');reply('Compare the shells',close)}));
      reply('I’ll guess later.',close);return
    }
    const c=covers[f.cover];
@@ -4911,7 +4912,7 @@ const festival=(()=>{
    watch=Math.max(0,watch-dt);
    C.position.set(2.5,8.5,13);C.lookAt(2.5,0,4);
  }
- return {key,frame,join,mirror,motor,local,menu,finish,camera,act,found,bench:tableAction,note:speak,page,reply,follow,hud,guide:id=>{f.mark=id},close:()=>close(),here:()=>!driving&&!!location()}
+ return {key,frame,join,mirror,motor,local,menu,finish,camera,act,found,bench:tableAction,note:speak,page,reply,follow,hud,guide:id=>{f.mark=id},close:()=>close(),lessonSite:location,here:()=>!driving&&!!location()}
 })();
 
 import stationData from './stations.json';
@@ -5310,20 +5311,20 @@ const challenge=(()=>{
   challengeHook=on;
   function ask(idea){
     const st=c.ideas[idea.id];
+    if(st.passed)return card(idea);
     festival.page('Thor, the mountain troll',idea.ask);
     idea.options.forEach((o,n)=>festival.reply(o,()=>{
-      if(n===idea.right){
-        st.passed=true;chime(880);festival.guide(next().place);patrol.event('challenge.idea',{id:idea.id,tries:st.tries,grade:['first','second'][st.tries]||'later'});save();
-        festival.page('Thor, the mountain troll',idea.why);
-        const p=document.createElement('p');p.className='rule';p.textContent='Idea '+(plan.ideas.indexOf(idea)+1)+' of 3  ·  '+idea.rule;panel.append(p);
-        const sw=world.swapLine();if(sw){const p2=document.createElement('p');p2.className='rule';p2.textContent=sw;panel.append(p2)}
-        const n2=next();
-        festival.reply(n2===plan.finale?'Now the mirrors!':'What’s the next idea?',()=>{festival.follow(n2.place);festival.note('Thor',n2.hints[0],14)})
-      }else{
-        st.tries++;c.misses++;patrol.event('challenge.miss',{id:idea.id,choice:n});save();
-        festival.page('Thor, the mountain troll',idea.back);
-        festival.reply('Let me try again.',()=>ask(idea));festival.reply('I’ll go and look again.',()=>festival.follow(idea.place))
-      }
+      if(st.passed)return;
+      const right=n===idea.right;
+      st.passed=true;
+      const loss=chargeAnswers(c,[right]);
+      if(right){chime(880);patrol.event('challenge.idea',{id:idea.id,tries:0,grade:'first'})}
+      else{st.tries++;patrol.event('challenge.miss',{id:idea.id,choice:n})}
+      const n2=next();festival.guide(n2.place);save();
+      festival.page('Thor, the mountain troll',revealAnswer(o,idea.options[idea.right],right,loss)+' '+idea.why.replace(/^Yes! /,''));
+      const p=document.createElement('p');p.className='rule';p.textContent='Idea '+(plan.ideas.indexOf(idea)+1)+' of 3 · '+idea.rule;panel.append(p);
+      if(!right)festival.reply('Find new evidence at the light stand',()=>festival.follow('table'));
+      festival.reply(n2===plan.finale?'Now the mirrors!':'What’s the next idea?',()=>{festival.follow(n2.place);festival.note('Thor',n2.hints[0],14)})
     }))
   }
   function card(idea){
@@ -5334,7 +5335,7 @@ const challenge=(()=>{
       festival.reply('What have I shown so far?',()=>mastery.view())
     }else{
       const st=c.ideas[idea.id],n=plan.ideas.indexOf(idea)+1;
-      if(st.passed){festival.page('Idea '+n+'  ·  '+idea.title,idea.rule+'     '+mastery.band(idea.id)+'.');festival.reply('What have I shown so far?',()=>mastery.view())}
+      if(st.passed){festival.page('Idea '+n+'  ·  '+idea.title,idea.rule+'     '+(st.tries?'Answer reviewed · ':'')+mastery.band(idea.id)+'.');festival.reply('What have I shown so far?',()=>mastery.view())}
       else if(st.ready)return ask(idea);
       else{festival.page('Idea '+n+'  ·  '+idea.title,'You haven’t found this one yet. '+idea.hints[0]);festival.reply('Show me the way.',()=>festival.follow(idea.place))}
     }
@@ -5372,7 +5373,7 @@ const challenge=(()=>{
     bar.hidden=dusk.hidden=!!modal&&modal!=='festival'||document.body.classList.contains('clearview');
     $('lhClock').textContent=c.won!=null?'✓ Lit':'◔ '+clock(c.left);
     $('lhClock').className=c.won!=null?'won':c.left<plan.warnSeconds?'warn':'';
-    bar.querySelector('small').textContent=c.won!=null?'You won · The square is lit.':passed()+' of 3 explained · Next: '+next().title;
+    bar.querySelector('small').textContent=c.won!=null?'You won · The square is lit.':passed()+' of 3 covered · Next: '+next().title;
     badges.forEach((b,n)=>{
       const idea=plan.ideas[n],st=idea&&c.ideas[idea.id];
       const state=idea?st.passed?'passed':st.ready?'ready':'todo':c.won!=null?'passed':passed()===3?'ready':'locked';
@@ -5390,6 +5391,7 @@ const challenge=(()=>{
   }
   return {
     frame,win,ask,hint,card,
+    charge:answers=>chargeAnswers(c,answers),
     open:()=>passed()===3&&plan.ideas.every(i=>mastery.shown(i.id)),pay,passed,
     pending:()=>plan.ideas.some(i=>c.ideas[i.id].ready&&!c.ideas[i.id].passed),
     hurry:()=>c.started&&c.won==null&&c.left<plan.warnSeconds,
@@ -5627,8 +5629,8 @@ const world=(()=>{
   const need=()=>objs.filter(o=>o.bench&&!has(o.id));
   // Rising challenge, in its own module: two things only share the beam after their combined
   // result is predicted. The single-object tests below stay untouched. Points already earned
-  // (challenge bonus) and the objects already tested raise the level, and in peer mode both
-  // players guess on their own first, compare and discuss, and only then does the beam answer.
+  // (challenge bonus) and the objects already tested raise the level. In peer mode
+  // both players guess privately before the beam reveals both results.
   const combo=(()=>{
     const keyOf=(a,b)=>'pair:'+a.id+'+'+b.id;
     // Level 0 names the outcome, level 1 asks for a numeric band, level 2 cannot be skipped.
@@ -5660,9 +5662,10 @@ const world=(()=>{
       w.guess[k]={picks,level:t,peer:!!w.pair};
       patrol.event('stand.pairPredict',{pair:a.id+'+'+o.id,level:t,peer:!!w.pair,choices:picks,right,screen:f.screen,back:f.back});
       if(right.some(Boolean))challenge.pay('combo:'+a.id+'+'+o.id,15,'Pair predicted  ·  '+short(a)+' + '+short(o));
+      const loss=challenge.charge(right),correct=label(truth(f,t));
       const note=w.pair
-        ?'   '+w.pair.a+' guessed: “'+label(picks[0])+'”'+(right[0]?'  ✓':'  ↺')+'   ·   '+w.pair.b+' guessed: “'+label(picks[1])+'”'+(right[1]?'  ✓':'  ↺')
-        :mark(label(picks[0]),right[0]);
+        ?'   '+w.pair.a+': '+label(picks[0])+' '+(right[0]?'✓':'✗')+' · '+w.pair.b+': '+label(picks[1])+' '+(right[1]?'✓':'✗')+' · Correct answer: '+correct+(loss?' −'+loss+' seconds of daylight.':'')+' Discuss what the beam did.'
+        :mark(label(picks[0]),correct,right[0],loss);
       save();place(o,true,note)
     }
     function ask(a,o){
@@ -5683,10 +5686,7 @@ const world=(()=>{
       opts.forEach(([id,text])=>festival.reply(text,()=>{
         festival.page('Two at the stand','Chosen. Pass the screen to '+p.b+'. '+p.a+', no hints. '+askBoth);
         opts.forEach(([id2,text2])=>festival.reply(text2,()=>{
-          const ga=opts.find(x=>x[0]===id)[1],gb=opts.find(x=>x[0]===id2)[1];
-          festival.page('Two at the stand',p.a+' guessed “'+ga+'”. '+p.b+' guessed “'+gb+'”. '+(id===id2?'You agree. Each say why in one sentence, then test the pair.':'You disagree. Take turns defending your guesses, then let the beam decide.'));
-          festival.reply('Test the pair',()=>reveal(a,o,k,f,t,[id,id2]));
-          festival.reply('Back to the stand',()=>menu())
+          reveal(a,o,k,f,t,[id,id2])
         }));
         festival.reply('Back to the stand',()=>menu())
       }));
@@ -5714,14 +5714,15 @@ const world=(()=>{
     festival.reply('Go to the lantern bench',()=>{festival.close();festival.bench()});
     festival.reply('Step away',festival.close)
   }
-  const mark=(guess,right)=>'   You guessed: “'+guess+'”'+(right?'  ✓':'  ↺');
+  const mark=(guess,correct,right,loss)=>'   '+revealAnswer(guess,correct,right,loss);
   function choose(o,add){
     if(w.guess[o.id]!=null)return place(o,add,'');
     festival.page('Light test stand','Before it goes in the beam: what will '+the(o)+' do with the light?');
     for(const tag of worldData.outcomes)festival.reply(worldData.rules[tag].outcome,()=>{
       w.guess[o.id]=tag;const right=tag===o.tag;
+      const loss=challenge.charge([right]);
       patrol.event('stand.predict',{object:o.id,kind:'tag',idea:rule(o).idea,choice:tag,right});
-      place(o,add,mark(worldData.rules[tag].outcome,right))
+      place(o,add,mark(worldData.rules[tag].outcome,rule(o).outcome,right,loss))
     });
     festival.reply('I’ll guess later.',()=>menu())
   }
@@ -5733,23 +5734,24 @@ const world=(()=>{
     menu((add?combo.explain(first,o,r):rule(o).says)+note)
   }
   function aside(){
-    const o=by(w.stand[0]),q=worldData.asidePrediction,flip=n=>{
+    const o=by(w.stand[0]),q=worldData.asidePrediction,flip=(n,loss)=>{
       w.aside=!w.aside;patrol.event('stand.aside',{on:w.aside,object:o.id});save();
-      menu(q.result[w.aside?0:1]+(n==null?'':mark(q.options[n],n===q.right)))
+      const result=w.covered?'The lamp is covered, so changing the path cannot restore its beam.':w.aside?q.result[0]:'The object is back in the beam. Compare the screen reading.';
+      menu(result+(n==null?'':mark(q.options[n],q.options[q.right],n===q.right,loss)))
     };
-    if(w.aside||w.guess.aside!=null)return flip();
+    if(w.covered||w.aside||w.guess.aside!=null)return flip();
     festival.page('Light test stand',q.ask.replace('{name}',short(o)));
-    q.options.forEach((t,n)=>festival.reply(t,()=>{w.guess.aside=n;patrol.event('stand.predict',{object:'aside',kind:'aside',idea:'straight',choice:n,right:n===q.right});flip(n)}));
+    q.options.forEach((t,n)=>festival.reply(t,()=>{w.guess.aside=n;const right=n===q.right,loss=challenge.charge([right]);patrol.event('stand.predict',{object:'aside',kind:'aside',idea:'straight',choice:n,right});flip(n,loss)}));
     festival.reply('I’ll guess later.',()=>menu())
   }
   function cover(){
-    const q=worldData.coverPrediction,o=w.stand.map(by).find(o=>['source','reflective'].includes(o.tag)),flip=(n,right)=>{
+    const q=worldData.coverPrediction,o=w.stand.map(by).find(o=>['source','reflective'].includes(o.tag)),flip=(n,right,loss)=>{
       w.covered=!w.covered;patrol.event('stand.cover',{on:w.covered,object:o?.id||null});save();
-      menu(w.covered?q.result[o?o.tag:'other']+(n==null?'':mark(q.options[n],right)):'The lamp is shining again.')
+      menu(w.covered?q.result[o?o.tag:'other']+(n==null?'':mark(q.options[n],q.options[o.tag==='source'?0:1],right,loss)):'The lamp is shining again.')
     };
     if(w.covered||!o||w.guess['cover:'+o.id]!=null)return flip();
     festival.page('Light test stand',q.ask.replace('{name}',short(o)));
-    q.options.forEach((t,n)=>festival.reply(t,()=>{const right=(n===0)===(o.tag==='source');w.guess['cover:'+o.id]=n;patrol.event('stand.predict',{object:o.id,kind:'cover',idea:'source',choice:n,right});flip(n,right)}));
+    q.options.forEach((t,n)=>festival.reply(t,()=>{const right=(n===0)===(o.tag==='source');w.guess['cover:'+o.id]=n;const loss=challenge.charge([right]);patrol.event('stand.predict',{object:o.id,kind:'cover',idea:'source',choice:n,right});flip(n,right,loss)}));
     festival.reply('I’ll guess later.',()=>menu())
   }
   // The town answers the player's progress: stalls open, neighbours come out, the square warms up.
@@ -5877,6 +5879,7 @@ const world=(()=>{
 function tick(now) {
   let dt = max(0, min(0.08, (now - last) / 1000));
   const wall=document.hidden?0:min(1,max(0,(now-last)/1000));last = now;
+  if(!guideDialog?.open)guideDialog?.update(modal?'':festival.lessonSite(),litUp);
   if(guideDialog?.open||(autoplay.watching&&autoplay.paused)){requestAnimationFrame(tick);return}
   let k = (s) => +!!keys[s];
   const steps=Math.max(1,Math.ceil(wall/.05));
@@ -5973,10 +5976,14 @@ autoplay.wire({
   get pitch() { return pitch }, set pitch(v) { pitch = v },
 });
 if(!autoplay.demo)guideDialog=learningGuide({
-  pause(){keys={};drag=false;hushVoice()},
+  pause(){if(modal)close();keys={};drag=false;hushVoice()},
+  diary:()=>({first:state.festival.idea,notes:state.diary?.notes||[],reflection:state.diary?.reflection}),
+  addNote(text){const diary=state.diary??={notes:[]};diary.notes.push(text);save()},
+  reflect(reflection){const diary=state.diary??={notes:[]};diary.reflection=reflection;save()},
   guide:place=>festival.guide(place),
   demoUrl:document.querySelector('#demoLaunch a').href,
-  progress:()=>({count:challenge.passed(),won:litUp,ideas:challenge.data.ideas,events:state.patrol.events,
+  rememberLesson(id){const lessons=state.lessons??={};if(!lessons[id]){lessons[id]=true;save()}},
+  progress:()=>({count:challenge.passed(),won:litUp,ideas:challenge.data.ideas,events:state.patrol.events,lessons:state.lessons||{},
     weak:plan.ideas.find(idea=>!mastery.shown(idea.id))}),
 });
 document.addEventListener("amit:team", () => { state.team = true; save() });

@@ -16,7 +16,7 @@ const { chromium } = require('playwright-core');
     fs.symlinkSync(path.resolve('node_modules'), path.join(work, 'node_modules'), 'junction');
     const game = path.join(work, 'game.js');
     fs.writeFileSync(game, fs.readFileSync(game, 'utf8')
-      .replace('manager.onLoad = () => requestAnimationFrame(tick);', 'manager.onLoad = () => { window.tickDemo = () => tick(last + 33); };')
+      .replace('manager.onLoad = () => requestAnimationFrame(tick);', 'manager.onLoad = () => { window.tickDemo = () => tick(last + 33); window.stageLesson = () => { x=-4.2; z=3.88; }; window.stagePaper = () => { x=4; z=2.5; world.give("candle"); world.give("paper"); world.menu(); }; };')
       .replace('  R.render(S, C);\n  requestAnimationFrame(tick);', ''));
     require('node:child_process').execFileSync(process.execPath, ['build.cjs'], { cwd: work });
     const executablePath = process.env.CHROME_PATH;
@@ -41,18 +41,41 @@ const { chromium } = require('playwright-core');
       return [before, [game.state.clock, game.challenge.data.left]];
     });
     assert.deepEqual(before[0], before[1]);
-    await page.getByRole('button', { name: 'Start with a lesson' }).click();
-    await page.getByRole('button', { name: 'Light travels in straight lines' }).click();
-    await page.waitForFunction(() => document.querySelector('#learningGuide video[src$="c1-straight-line.mp4"]')?.readyState >= 1);
+    assert.equal(await page.getByRole('button', { name: 'Traditional lessons' }).count(),0);
+    await page.getByRole('button', { name: 'Close', exact:true }).click();
+    await page.evaluate(() => { window.stageLesson(); window.tickDemo(); });
+    await page.getByRole('button', { name: 'Lesson nearby' }).click();
+    await page.waitForFunction(() => document.querySelector('#learningGuide video[src$="c3-mirror.mp4"]')?.readyState >= 1);
     assert.equal(await page.evaluate(()=>window.RJ_API.challenge.passed()),0);
     await page.getByRole('button', { name: 'Mark this on my map' }).click();
-    assert.equal(await page.evaluate(()=>window.RJ_API.state.festival.mark),'pipe');
-    await Promise.all([page.waitForEvent('load'), page.getByRole('link', { name: /Watch a demo/ }).click()]);
+    assert.equal(await page.evaluate(()=>window.RJ_API.state.festival.mark),'generator');
+    await page.evaluate(() => window.stagePaper());
+    await page.getByRole('button', { name: 'Test the baking paper' }).click();
+    await page.getByRole('button', { name: 'It lets nearly all the light through.' }).click();
+    const answer=page.getByText(/Correct answer: It lets some of the light through/);
+    await answer.waitFor();
+    assert.match(await answer.textContent(), /−10 seconds.*Screen 38/);
+    const standButton=async name=>{
+      const control=page.getByRole('button',{name});
+      for(let i=0;i<3&&!await control.isVisible();i++)await page.getByRole('link',{name:'Next replies'}).click();
+      await control.click();
+    };
+    await standButton('Clear the stand');
+    await standButton('Test the baking paper again');
+    assert.equal(await page.getByText(/Before it goes in the beam/).count(),0);
+    assert.equal(await page.evaluate(()=>window.RJ_API.challenge.data.misses),1);
+    await page.keyboard.press('Escape');
+    await page.locator('#demoLaunch').getByRole('button', { name: 'Diary', exact:true }).click();
+    await page.getByLabel(/What do I think/).fill('I think paper will soften the light.');
+    await page.getByRole('button', { name: 'Save diary note' }).click();
+    await page.getByText('Diary note saved.', { exact:true }).waitFor();
+    await page.getByRole('button', { name: 'Close', exact:true }).click();
+    await Promise.all([page.waitForEvent('load'), page.locator('#demoLaunch').getByRole('link', { name: /Watch a demo/ }).click()]);
     await page.waitForFunction(() => window.tickDemo && window.RJ_API.autoplay.watching);
     // The normal tab saves on pagehide; compare against that final snapshot.
     const seed=await page.evaluate(()=>localStorage.getItem('rjukan.festival.1'));
     assert.equal(JSON.parse(seed).cash,777);
-    assert.equal(JSON.parse(seed).festival.mark,'pipe');
+    assert.equal(JSON.parse(seed).festival.mark,'generator');
     assert.equal(new URL(page.url()).searchParams.get('demo'), '1');
     await page.getByRole('button', { name: 'Pause', exact:true }).click();
     assert(await page.evaluate(()=>window.RJ_API.autoplay.paused));
@@ -65,7 +88,8 @@ const { chromium } = require('playwright-core');
         won: a.litUp && a.challenge.data.won != null, ideas: a.challenge.passed(), aligned: a.levels.every((level,i)=>level===a.correct[i]),
         compared: a.state.patrol.events.some(event=>event.action==='stand.aside'),
         tested: a.world.data.tested, square: a.world.data.square, cash: a.state.cash, keys: Object.keys(localStorage),
-        save: localStorage.getItem('rjukan.festival.1') };
+        save: localStorage.getItem('rjukan.festival.1'),
+        finishedFixture: JSON.stringify({...a.state, pos:a.pos, litUp:a.litUp, levels:a.levels}) };
     });
     assert(result.done, JSON.stringify(result));
     assert.deepEqual(result.square, ['candle','jar']);
@@ -86,8 +110,23 @@ const { chromium } = require('playwright-core');
     await Promise.all([page.waitForEvent('load'), page.getByRole('link', { name: 'Return to my game' }).click()]);
     await page.waitForFunction(() => window.tickDemo && !window.RJ_API.autoplay.demo);
     assert.equal(await page.evaluate(() => window.RJ_API.state.cash), 777);
+    assert.equal(JSON.parse(seed).diary.notes[0], 'I think paper will soften the light.');
+    // Reuse the state obtained by a real win to test the finished player UI.
+    await page.addInitScript(save=>localStorage.setItem('rjukan.festival.1',save),result.finishedFixture);
+    await page.reload();
+    await page.waitForFunction(() => window.tickDemo);
+    await page.evaluate(() => window.tickDemo());
+    await page.locator('#demoLaunch').getByRole('button', { name: 'What we learned' }).click();
+    assert.equal(await page.locator('#learningGuide small[lang="he"]').count(),4);
+    await page.getByLabel('My first idea…').selectOption('Changed');
+    await page.getByLabel('Discovery that helped me').selectOption('Mirrors reflect light');
+    await page.getByLabel(/My evidence/).fill('The sunlight stayed on the square when the motors turned.');
+    await page.getByRole('button', { name: 'Save reflection' }).click();
+    await page.getByText('Reflection saved.', { exact:true }).waitFor();
+    assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('rjukan.festival.1')).diary.reflection),
+      {change:1,discovery:4,text:'The sunlight stayed on the square when the motors turned.'});
     assert.deepEqual(errors, []);
-    console.log('Guide: offline introduction and lesson load; clocks pause, no lesson credit is awarded, map marker works. Demo: pause/resume, test both objects, explain three ideas, align three mirrors, win, replay, and return without changing the save.');
+    console.log('Guide: offline lesson discovery, paused clocks and map marker. Baking paper: one answer, correct result and −10 seconds. Diary: saved note and four-topic final reflection. Demo: pause/resume, tests, mirrors, win and return without changing the save.');
   } finally {
     await browser?.close();
     fs.rmSync(temp, { recursive: true, force: true });

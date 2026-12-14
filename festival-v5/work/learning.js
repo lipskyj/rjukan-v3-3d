@@ -1,4 +1,5 @@
 import plan from './challenge.json';
+import { renderDiary } from './diary.js';
 
 export const lessons = {
   source: {film:'c3-mirror.mp4', title:'Sources and reflectors', explain:'A candle makes light. A mirror sends light back, but it cannot make light of its own.', try:'Switch off the generator by the bakery, or cover the lamp while testing a candle at the café. What stays lit? Then explain it to Thor.'},
@@ -11,7 +12,7 @@ const result = event => ({
   'stand.predict':event?.right?'Your prediction matched the result. Explain why it worked.':'Your prediction didn’t match. Compare it with the reading and try another idea.',
   'stand.test':`The screen measured ${event?.screen} out of 100 in the last test. Compare it with what you predicted.`,
   'challenge.idea':event?.id&&lessons[event.id]?`You explained ${lessons[event.id].title.toLowerCase()} to Thor.`:'You explained an idea to Thor.',
-  'challenge.miss':'Thor offered another try. Look at the experiment result or review the lesson first.',
+  'challenge.miss':'Thor revealed the answer. Gather new evidence to show what you understand.',
   'festival.tilt':'You tilted a mirror. Look where the patch lands; a gold light means it’s aligned.',
   'challenge.won':'The tracking mirrors sent sunlight down to the square. You won!',
 })[event?.action];
@@ -23,8 +24,11 @@ export function learningGuide(game) {
   const style=document.createElement('style');
   style.textContent=`
     #demoLaunch{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end;max-width:92vw}
-    #demoLaunch #guideOpen{width:auto;height:auto;padding:4px 10px;border-radius:999px;background:#ffdfa3;color:#16283b;border:none;font:700 12px Segoe UI,sans-serif}
+    #demoLaunch #guideOpen,#demoLaunch .guideDock{width:auto;height:auto;padding:4px 10px;border-radius:999px;background:#ffdfa3;color:#16283b;border:none;font:700 12px Segoe UI,sans-serif}
     #learningGuide{position:fixed;inset:0;margin:auto;height:fit-content;width:min(640px,calc(100dvw - 28px));max-height:90dvh;overflow:auto;scrollbar-width:thin;scrollbar-color:#6a8193 #13283a;border:1px solid #a5bfd05c;border-radius:18px;background:#13283a;color:#eff6fc;padding:20px 24px;box-shadow:0 12px 50px #0007;font:15px/1.5 Segoe UI,sans-serif;user-select:text}
+    #demoLaunch button[hidden]{display:none}
+    #learningGuide form{display:grid;gap:7px;margin-top:14px} #learningGuide form button{justify-self:start}
+    #learningGuide textarea,#learningGuide select{width:100%;padding:8px;background:#0b1925;color:#eff6fc;border:1px solid #a5bfd0;border-radius:6px;font:inherit;box-sizing:border-box}
     #learningGuide::backdrop{background:#071625b8} #learningGuide header{position:static;justify-content:space-between;align-items:start}
     #learningGuide h2{margin:0;font:28px Georgia} #learningGuide h3{margin:8px 0 4px;font-size:16px}
     #learningGuide p{margin:6px 0 12px} #learningGuide small{font:700 11px Segoe UI;letter-spacing:1.1px}
@@ -39,30 +43,45 @@ export function learningGuide(game) {
   document.body.append(dialog);
   const make=(tag,text,parent)=>{const el=document.createElement(tag);el.textContent=text;parent.append(el);return el};
   const button=(text,parent,action)=>{const b=make('button',text,parent);b.type='button';b.onclick=action;return b};
-  const open=button('Start here · Guide',dock,()=>{
-    game.pause();render('intro');dialog.showModal();
-  });open.id='guideOpen';dock.prepend(open);
-  dialog.addEventListener('close',()=>{dialog.querySelector('video')?.pause();open.focus()});
-  function render(tab) {
+  let opener;
+  function show(tab,topic){game.pause();opener=document.activeElement;render(tab,topic);dialog.showModal()}
+  const open=button('Start here · Guide',dock,()=>show('intro'));open.id='guideOpen';dock.prepend(open);
+  const diary=button('Diary',dock,()=>show(game.progress().won?'review':'diary'));diary.className='guideDock';
+  const lesson=button('Lesson nearby',dock,()=>show('lesson',nearby));lesson.className='guideDock';lesson.hidden=true;
+  const review=button('What we learned',dock,()=>show('review'));review.className='guideDock';review.hidden=true;
+  let nearby;
+  dialog.update=(site,won)=>{
+    nearby={generator:'source',pipe:'straight',table:'material'}[site];
+    lesson.hidden=!nearby;review.hidden=!won;
+  };
+  dialog.addEventListener('close',()=>{dialog.querySelector('video')?.pause();opener?.focus()});
+  function render(tab,selected) {
     dialog.querySelector('video')?.pause();dialog.replaceChildren();
     const header=make('header','',dialog),label=make('div','',header);
     make('small','RJUKAN · THE WINTER SUN',label);
-    make('h2',tab==='intro'?'Bring sunlight back':tab==='play'?'Explore and experiment':'Traditional lessons',label).id='guideTitle';
+    const titles={intro:'Bring sunlight back',play:'Explore and experiment',lesson:'Traditional lessons',diary:'My festival diary',review:'What we learned'};
+    make('h2',titles[tab],label).id='guideTitle';
     button('Close',header,()=>dialog.close());
     const nav=make('nav','',dialog);nav.setAttribute('aria-label','Guide sections');
-    for(const [key,text] of [['intro','Introduction'],['play','What can I do?'],['lesson','Traditional lessons']]){
+    const progress=game.progress();
+    const siteEvents={source:'festival.generator',straight:'festival.pipe',material:'festival.candle'};
+    if(tab==='lesson'&&selected===nearby&&nearby)game.rememberLesson(nearby);
+    const unlocked=Object.keys(lessons).filter(id=>progress.won||id===nearby||progress.lessons[id]||progress.events.some(e=>e.action===siteEvents[id]||(e.action==='stand.test'&&e.idea===id)));
+    const tabs=[['intro','Introduction'],['play','What can I do?'],['diary','Diary']];
+    if(unlocked.length)tabs.push(['lesson','Traditional lessons']);
+    if(progress.won)tabs.push(['review','What we learned']);
+    for(const [key,text] of tabs){
       const b=button(text,nav,()=>{render(key);dialog.querySelector('[aria-current=page]').focus()});
       if(tab===key)b.setAttribute('aria-current','page');
     }
-    const progress=game.progress();
-    make('p',`${progress.count} of 3 ideas explained${progress.won?' · Square lit!':' · The game clock is paused here.'}`,dialog).className='guideStatus';
+    make('p',`${progress.count} of 3 ideas covered${progress.won?' · Square lit!':' · The game clock is paused here.'}`,dialog).className='guideStatus';
     const actions=()=>{const row=make('div','',dialog);row.className='guideActions';return row};
     const mark=(place,row)=>button('Mark this on my map',row,()=>{game.guide(place);dialog.close()}).className='guidePrimary';
     if(tab==='intro'){
       make('p','It’s winter in Rjukan. The mountain blocks direct sunlight from reaching the square. Learn three ideas about light, then aim the ridge mirrors and switch on their tracking motors to bring sunlight down.',dialog);
       film('prologue.mp4','The town in shadow');
       const row=actions();button('Learn by exploring',row,()=>{render('play');dialog.querySelector('[aria-current=page]').focus()}).className='guidePrimary';
-      button('Start with a lesson',row,()=>{render('lesson');dialog.querySelector('[aria-current=page]').focus()});
+      make('p','Look for a lesson by the bakery generator, grocer’s pipe, or café bench. You can also revisit lessons after experimenting.',dialog);
       const demo=make('a','Watch a winning demo',row);demo.href=game.demoUrl;
     } else if(tab==='play'){
       const activity=progress.events.slice().reverse().map(result).find(Boolean);
@@ -79,8 +98,10 @@ export function learningGuide(game) {
         mark(progress.weak?'table':plan.finale.place,actions());
       }
       make('p','WASD: walk · drag: look · E: interact · I: talk to Thor · Steps: review the three ideas',dialog);
+    } else if(tab==='diary'||tab==='review'){
+      renderDiary(dialog,game,make,button,tab==='review');
     } else {
-      make('p','Watch a short explanation first, then use it in the valley. Watching alone doesn’t unlock the mirrors: your predictions and explanations show what you learned.',dialog);
+      make('p','Use the film to compare with what you see in the valley. Watching does not count as a scored answer.',dialog);
       const topics=actions();
       const details=make('section','',dialog);
       function topic(id){
@@ -91,8 +112,8 @@ export function learningGuide(game) {
         make('p','Try it in the game: '+lesson.try,details);
         mark(idea.place,details);
       }
-      for(const [id,lesson] of Object.entries(lessons))button(lesson.title,topics,()=>topic(id)).dataset.topic=id;
-      topic(plan.ideas.find(i=>!progress.ideas[i.id].passed)?.id||'source');
+      for(const id of unlocked)button(lessons[id].title,topics,()=>topic(id)).dataset.topic=id;
+      if(unlocked.length)topic(unlocked.includes(selected)?selected:unlocked[0]);
     }
   }
   function film(file,title,parent=dialog) {
