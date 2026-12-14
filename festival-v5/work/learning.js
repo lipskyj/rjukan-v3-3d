@@ -64,9 +64,13 @@ export function learningGuide(game) {
     button('Close',header,()=>dialog.close());
     const nav=make('nav','',dialog);nav.setAttribute('aria-label','Guide sections');
     const progress=game.progress();
-    const siteEvents={source:'festival.generator',straight:'festival.pipe',material:'festival.candle'};
-    if(tab==='lesson'&&selected===nearby&&nearby)game.rememberLesson(nearby);
-    const unlocked=Object.keys(lessons).filter(id=>progress.won||id===nearby||progress.lessons[id]||progress.events.some(e=>e.action===siteEvents[id]||(e.action==='stand.test'&&e.idea===id)));
+    // A lesson film opens after the student has run a test that shows the
+    // idea — the same qualifying evidence that marks it ready for Thor
+    // (challenge st.ready) — never because they happen to stand next to the
+    // equipment. The prologue film in the introduction stays open from the
+    // start, and a lesson already opened stays open for the rest of the game.
+    const tested=id=>!!(progress.ideas[id]&&(progress.ideas[id].ready||progress.ideas[id].insight));
+    const unlocked=Object.keys(lessons).filter(id=>progress.won||progress.lessons[id]||tested(id));
     const tabs=[['intro','Introduction'],['play','What can I do?'],['diary','Diary']];
     if(unlocked.length)tabs.push(['lesson','Traditional lessons']);
     if(progress.won)tabs.push(['review','What we learned']);
@@ -78,24 +82,28 @@ export function learningGuide(game) {
     const actions=()=>{const row=make('div','',dialog);row.className='guideActions';return row};
     const mark=(place,row)=>button('Mark this on my map',row,()=>{game.guide(place);dialog.close()}).className='guidePrimary';
     if(tab==='intro'){
-      make('p','It’s winter in Rjukan. The mountain blocks direct sunlight from reaching the square. Learn three ideas about light, then aim the ridge mirrors and switch on their tracking motors to bring sunlight down.',dialog);
+      // The opening states the problem and the goal, not the solution: the
+      // mirrors and their controls stay to be discovered on the ridge.
+      make('p','It’s winter in Rjukan. The mountain blocks direct sunlight from reaching the square. Learn three ideas about light from what you test in the valley, then see if you can bring daylight down here.',dialog);
       film('prologue.mp4','The town in shadow');
       const row=actions();button('Learn by exploring',row,()=>{render('play');dialog.querySelector('[aria-current=page]').focus()}).className='guidePrimary';
-      make('p','Look for a lesson by the bakery generator, grocer’s pipe, or café bench. You can also revisit lessons after experimenting.',dialog);
+      make('p','Test things by the bakery generator, the grocer’s pipe or the café bench. After a test, its lesson film opens here, so you can compare the film with what you saw.',dialog);
       const demo=make('a','Watch a winning demo',row);demo.href=game.demoUrl;
     } else if(tab==='play'){
       const activity=progress.events.slice().reverse().map(result).find(Boolean);
       make('h3','What you just did',dialog);
       make('p',activity||'You’re exploring the valley. Look for a gold marker or use Hint when you want a suggestion.',dialog);
-      const idea=plan.ideas.find(i=>!progress.ideas[i.id].passed);
+      const idea=plan.ideas.find(i=>!progress.ideas[i.id].insight);
       make('h3',progress.won?'You won!':'What you can do next',dialog);
       if(progress.won)make('p','Visit the square to see the sunlight, or review what you learned with Thor (I).',dialog);
       else if(idea){
         make('p',progress.ideas[idea.id].ready?`You’re ready to explain ${idea.title.toLowerCase()} to Thor. Press I and choose “I can explain idea”.`:lessons[idea.id].try,dialog);
         mark(idea.place,actions());
       } else {
-        make('p',progress.weak?`Try another example of ${lessons[progress.weak.id].title.toLowerCase()} before using the motors. ${plan.finale.showMore.replace('{idea}',progress.weak.title.toLowerCase())}`:'Go to the three mirrors on the north ridge. Press E by each mirror to aim it. When all three are gold, talk to Eirik and start the motors.',dialog);
-        mark(progress.weak?'table':plan.finale.place,actions());
+        // The mirror controls appear only after the ideas are explained and
+        // the ridge is open; until then the next step is the keeper's check.
+        make('p',progress.weak?`Try another example of ${lessons[progress.weak.id].title.toLowerCase()} before using the motors. ${plan.finale.showMore.replace('{idea}',progress.weak.title.toLowerCase())}`:progress.unlocked?'Go to the three mirrors on the north ridge. Press E by each mirror to aim it. When all three are gold, talk to Eirik and start the motors.':'All three ideas are explained. Take your diary to Eirik at the trail: he checks what you saw before the ridge opens.',dialog);
+        mark(progress.weak?'table':progress.unlocked?plan.finale.place:'keeper',actions());
       }
       make('p','WASD: walk · drag: look · E: interact · I: talk to Thor · Steps: review the three ideas',dialog);
     } else if(tab==='diary'||tab==='review'){
@@ -108,12 +116,26 @@ export function learningGuide(game) {
         details.querySelector('video')?.pause();details.replaceChildren();
         [...topics.children].forEach(b=>b.removeAttribute('aria-current'));topics.querySelector(`[data-topic="${id}"]`).setAttribute('aria-current','page');
         const lesson=lessons[id],idea=plan.ideas.find(i=>i.id===id);
-        make('h3',lesson.title,details);make('p',lesson.explain,details);film(lesson.film,lesson.title,details);
+        make('h3',lesson.title,details);
+        if(!unlocked.includes(id)){
+          // Before the qualifying test the lesson stays shut: it asks for
+          // the experiment instead of explaining its result, so the film
+          // never answers the question the student has not tested yet.
+          make('p','This lesson opens after you test it yourself. '+lesson.try,details);
+          mark(idea.place,details);
+          return
+        }
+        make('p',lesson.explain,details);film(lesson.film,lesson.title,details);
         make('p','Try it in the game: '+lesson.try,details);
         mark(idea.place,details);
+        game.rememberLesson(id);
       }
       for(const id of unlocked)button(lessons[id].title,topics,()=>topic(id)).dataset.topic=id;
+      // The lesson you are standing next to is offered as a closed card
+      // until its test has been run, so it can be found without being told.
+      if(nearby&&!unlocked.includes(nearby))button(lessons[nearby].title,topics,()=>topic(nearby)).dataset.topic=nearby;
       if(unlocked.length)topic(unlocked.includes(selected)?selected:unlocked[0]);
+      else if(nearby)topic(nearby);
     }
   }
   function film(file,title,parent=dialog) {

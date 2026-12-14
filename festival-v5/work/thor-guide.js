@@ -29,14 +29,16 @@ export function thorHud(parent) {
     #storyVoice .captionLine{max-height:23vh;pointer-events:auto}
     #storyVoice .captionActions{row-gap:5px} #storyVoice .trailButton{background:#ffdfa3;color:#182735}
     #storyVoice .trailButton[aria-pressed=true]{background:#afdbe1;color:#102333}
+    #storyVoice.thorOffer .trailButton{animation:thor-offer 1.5s ease-in-out 3}
     #hud #storyVoice.portraitOnly{pointer-events:none;grid-template-columns:56px}
     #storyVoice .trailPrize{color:#ffdfa3;font-weight:700;margin:0;animation:thor-prize .38s ease-out}
     #storyVoice [hidden],#hud #storyVoice[hidden]{display:none!important}
     @keyframes thor-talk{to{transform:scale(.82,1.9)}}
+    @keyframes thor-offer{50%{box-shadow:0 0 0 5px #ffca6250}}
     @keyframes thor-prize{from{opacity:.1;transform:translateY(5px)}to{opacity:1;transform:none}}
     @media(max-width:600px){#hud #storyVoice{grid-template-columns:44px minmax(0,1fr);max-width:min(268px,calc(100% - 112px));right:10px;bottom:88px;gap:6px}
       #hud #storyVoice.portraitOnly{grid-template-columns:44px} #storyVoice .thorPortrait{width:44px} #storyVoice .captionLine{font-size:13px}}
-    @media(prefers-reduced-motion:reduce){#storyVoice .thorMouth,#storyVoice .trailPrize{animation:none!important}}
+    @media(prefers-reduced-motion:reduce){#storyVoice .thorMouth,#storyVoice .trailPrize,#storyVoice.thorOffer .trailButton{animation:none!important}}
   `;
   document.head.append(style);
   const banner = document.createElement('div');
@@ -56,7 +58,7 @@ export function thorHud(parent) {
   prize.setAttribute('role', 'status');
   const button = document.createElement('button');
   button.className = 'trailButton';
-  let timer;
+  let timer, offering = false;
   banner.append(face, resting, prize);
   parent.append(banner);
   return {
@@ -72,6 +74,53 @@ export function thorHud(parent) {
       prize.textContent = `✦ Trail complete! You found ${name}.`;
       prize.hidden = false;
       timer = setTimeout(() => { prize.hidden = true; }, 6500);
+    },
+    // The idle nudge draws attention to the optional trail button without
+    // saying anything new. It changes nothing about what help is available.
+    offer(on) {
+      if (offering === !!on) return;
+      offering = !!on;
+      banner.classList.toggle('thorOffer', offering);
+    }
+  };
+}
+
+// The modest spotlight of the idle nudge: one soft ring of gold light placed
+// on the next place to try. It points without telling — no science, no
+// result — and it clears as soon as the student arrives, moves on or opens
+// a menu, so the optional help never becomes a second HUD to watch.
+export function spotlight(scene, height) {
+  const group = new T.Group();
+  const ring = new T.Mesh(
+    new T.RingGeometry(.55, .78, 28).rotateX(-Math.PI / 2),
+    new T.MeshBasicMaterial({color:0xffca62, transparent:true, opacity:.85, side:T.DoubleSide, depthWrite:false, polygonOffset:true, polygonOffsetFactor:-2})
+  );
+  const column = new T.Mesh(
+    new T.CylinderGeometry(.1, .42, 2.6, 10, 1, true),
+    new T.MeshBasicMaterial({color:0xffca62, transparent:true, opacity:.1, depthWrite:false, blending:T.AdditiveBlending, side:T.DoubleSide})
+  );
+  column.position.y = 1.3;
+  group.add(ring, column);
+  group.visible = false;
+  scene.add(group);
+  let at = null, age = 0;
+  return {
+    set([u, v]) {
+      at = [u, v];
+      age = 0;
+      group.position.set(u, height(v) + .14, v);
+      group.visible = true;
+    },
+    clear() { at = null; group.visible = false; },
+    frame(from, hide, dt = 1 / 60) {
+      if (!at) return false;
+      age += dt;
+      const glow = Math.sin(age * 3) * .5 + .5;
+      ring.material.opacity = .55 + .3 * glow;
+      column.material.opacity = .07 + .06 * glow;
+      const done = hide || age > 45 || (from && Math.hypot(from[0] - at[0], from[1] - at[1]) < 2.2);
+      if (done) this.clear();
+      return !done;
     }
   };
 }

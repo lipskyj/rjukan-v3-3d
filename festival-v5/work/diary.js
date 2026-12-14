@@ -12,6 +12,13 @@ export function renderDiary(parent, game, make, button, review) {
   make('h3','My first idea',parent);
   const first=make('p',data.first||data.notes[0]||'No first idea recorded yet. You can write an assumption below.',parent);
   if(!data.first&&data.notes.length)first.translate=false;
+  if(data.insights?.length){
+    make('h3','My evidence-backed insights',parent);
+    const list=make('ul','',parent);
+    for(const {title,observation} of data.insights){
+      const item=make('li','',list);make('strong',title,item);make('p',observation,item);
+    }
+  }
   if(review){
     make('h3','The solution we built',parent);
     make('p','Three mirrors on the north ridge reflect sunlight onto the square; their motors follow the sun.',parent);

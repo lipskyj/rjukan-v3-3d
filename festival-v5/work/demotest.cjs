@@ -31,6 +31,10 @@ const { chromium } = require('playwright-core');
     await page.goto(pathToFileURL(path.join(temp, 'outputs', 'Rjukan-Festival.html')).href);
     await page.getByRole('button', { name: 'English' }).click();
     await page.waitForFunction(() => window.tickDemo);
+    await page.keyboard.press('i');
+    assert.equal(await page.getByRole('button', { name: /I can explain idea/ }).count(),0);
+    assert.equal(await page.evaluate(()=>window.RJ_API.valid(0,-53)),false);
+    await page.keyboard.press('Escape');
     await page.evaluate(() => { window.RJ_API.state.cash = 777; });
     await page.getByRole('button', { name: 'Start here · Guide' }).click();
     await page.getByRole('heading', { name: 'Bring sunlight back' }).waitFor();
@@ -46,6 +50,14 @@ const { chromium } = require('playwright-core');
     await page.getByRole('button', { name: 'Close', exact:true }).click();
     await page.evaluate(() => { window.stageLesson(); window.tickDemo(); });
     await page.getByRole('button', { name: 'Lesson nearby' }).click();
+    // Standing next to the generator no longer opens the lesson: the film
+    // waits for the test that shows the idea.
+    assert.equal(await page.locator('#learningGuide video').count(),0);
+    assert.equal(await page.getByText('This lesson opens after you test it yourself.').count(),1);
+    await page.getByRole('button', { name: 'Close', exact:true }).click();
+    // The same lesson opens after the generator is actually tested.
+    await page.evaluate(() => { window.RJ_API.press('KeyC'); window.tickDemo(); });
+    await page.locator('#demoLaunch').getByRole('button', { name: 'Lesson nearby' }).click();
     await page.waitForFunction(() => document.querySelector('#learningGuide video[src$="c3-mirror.mp4"]')?.readyState >= 1);
     assert.equal(await page.evaluate(()=>window.RJ_API.challenge.passed()),0);
     await page.getByRole('button', { name: 'Mark this on my map' }).click();
@@ -88,6 +100,8 @@ const { chromium } = require('playwright-core');
       return { done: a.autoplay.done, error: a.autoplay.error, pos: a.pos, screen: a.world.reading.screen,
         won: a.litUp && a.challenge.data.won != null, ideas: a.challenge.passed(), aligned: a.levels.every((level,i)=>level===a.correct[i]),
         compared: a.state.patrol.events.some(event=>event.action==='stand.aside'),
+        milestones: a.state.patrol.events.filter(e=>['challenge.insight','challenge.transfer','challenge.ridgeUnlocked','festival.hold','festival.drift','festival.track'].includes(e.action)).map(e=>e.action),
+        turned: a.state.patrol.events.some(e=>e.action==='festival.tilt'&&e.yaw===0),
         tested: a.world.data.tested, square: a.world.data.square, cash: a.state.cash, keys: Object.keys(localStorage),
         save: localStorage.getItem('rjukan.festival.1'),
         finishedFixture: JSON.stringify({...a.state, pos:a.pos, litUp:a.litUp, levels:a.levels}) };
@@ -98,7 +112,8 @@ const { chromium } = require('playwright-core');
     assert.deepEqual(result.tested,{candle:1,jar:1});
     assert.equal(result.compared,true);
     assert.equal(result.ideas,3);
-    assert(result.aligned && result.won);
+    assert(result.aligned && result.won && result.turned);
+    assert.deepEqual(result.milestones,['challenge.insight','challenge.insight','challenge.insight','challenge.transfer','challenge.ridgeUnlocked','festival.hold','festival.drift','festival.track']);
     assert.notEqual(result.cash, 777);
     assert.deepEqual(result.keys, ['rjukan.festival.1']);
     assert.equal(result.save, seed);

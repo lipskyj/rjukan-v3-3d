@@ -1,6 +1,6 @@
 {
  "lighthouse": "Light the square before dusk",
- "plan": "Learn 3 ideas about light. Then build the mirror solution on the north ridge.",
+ "plan": "Test three ideas about light and take your diary to Eirik.",
  "minutes": 10,
  "extensionSeconds": 120,
  "idleHelpSeconds": 75,
@@ -24,7 +24,7 @@
     }
    ],
    "ready": "You saw what goes dark and what stays lit. Press I and tell me what that means.",
-   "ask": "The lantern kept burning when the generator stopped. The road sign goes dark with no beam on it. What is the difference?",
+   "ask": "Think about your test. What is the difference between a candle and a reflector?",
    "options": [
     "The candle makes light. The sign only sends light back.",
     "The sign makes light, but only at night.",
@@ -137,7 +137,7 @@
   "locked": "All three patches meet! But I can’t hand you the motors yet. Tell Thor the ideas you still need first.",
   "hints": [
    "Climb the lamp trail north to the three mirrors, or ride Krossobanen up.",
-   "Stand by each mirror and press E until its light turns gold. Then switch on the tracking motors.",
+   "Press E at each mirror. Turn and tilt it until its patch is inside the square. Then leave the mirrors still and watch what happens.",
    "A mirror sends light back. Its angle decides where the straight beam lands, and the sun keeps moving."
   ],
   "won": "The square is lit, with {time} to spare. Come down and stand in the sun.",

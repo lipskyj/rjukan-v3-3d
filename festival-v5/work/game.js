@@ -1,4 +1,7 @@
 import {localize, localizeView} from './locale.js';
+import { observationKind, ridgeRequirements, mirrorLanding, mirrorOnTarget } from './ridge-rules.mjs';
+import { pipeLab } from './pipe-lab.mjs';
+const ridgeBoundary = -52;
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 const $ = (id) => document.getElementById(id),
@@ -42,7 +45,7 @@ import { learningGuide } from './learning.js';
 import { chargeAnswers, revealAnswer } from './assessment.mjs';
 let guideDialog;
 import { simplifyHud } from './hud.js';
-import { objectTrail, thorHud } from './thor-guide.js';
+import { objectTrail, spotlight, thorHud } from './thor-guide.js';
 simplifyHud();
 let manager = new T.LoadingManager(),prop=collection(manager),
   managerLoader = new T.TextureLoader(manager);
@@ -676,6 +679,11 @@ let mirrors = [],
   angles = ["Low", "Middle", "High"],
   litUp = false,
   done = false;
+const startMirrorYaw=[1,0,-1];
+const mirrorYaw=i=>state.festival?.yaw?.[i]??(litUp?0:startMirrorYaw[i]);
+const landing=(i,drift=0)=>mirrorLanding(i,levels[i],correct[i],mirrorYaw(i),drift);
+const aligned=i=>mirrorOnTarget(landing(i));
+const allAligned=()=>mirrors.every((_,i)=>aligned(i));
 for (let i = 0; i < 3; i++) {
   let x = (i - 1) * 6,
     z = -68;
@@ -939,6 +947,7 @@ function handbookKey(e){
 }
 
 function talkTo(i) {
+  if(i===1&&!litUp){patrol.event('conversation',{local:i});return challenge.checkRidge()}
   if (driving) speed = 0;
   else {
     lookBeforeTalk = [yaw, pitch];
@@ -1325,6 +1334,7 @@ function interact() {
   }
   if (world.act()) return;
   if (near?.type === "valley") return valley.action();
+  if (near?.type === "ridgeGate") return challenge.checkRidge();
   if (near?.type === "person" && near.d > 1.7 && festival.here()) return festival.act(); // the object you stand at wins over a neighbour farther away
   if (!near) {
     if (festival.here()) return festival.act();
@@ -1353,29 +1363,17 @@ function interact() {
     );
     return;
   }
-  if(levels.every((v,j)=>v===correct[j]))return festival.motor();
-  levels[i] = (levels[i] + 1) % 3;
-  festival.mirror(i);
-  let ok = levels[i] === correct[i];
-  chime(ok ? 660 : 280);
-  notify(
-    names[i] +
-      " · " +
-      angles[levels[i]] +
-      (ok ? " · Aligned" : " · Off target"),
-  );
-  if (levels.every((v, j) => v === correct[j])) {
-    festival.motor();
-  }
+  if(!ridgeUnlocked())return challenge.checkRidge();
+  festival.aim(i);
 }
 function goalText() {
   return done
     ? "Explore Rjukan"
     : litUp
       ? "Stand in the sunlight"
-      : levels.every((v,i)=>v===correct[i]) ? "C   Follow the sun" : z < -25 || met.has(1)
+      : !ridgeUnlocked() ? "Investigate the valley · Talk to Eirik" : allAligned() ? "C   Tracking motors" : z < -25 || met.has(1)
         ? "Align the sun mirrors  ·  " +
-          levels.filter((v, i) => v === correct[i]).length +
+          mirrors.filter((_,i)=>aligned(i)).length +
           " / 3"
         : met.has(0) || z < -6
           ? "Find Eirik across the river"
@@ -1443,6 +1441,7 @@ onpointermove = (e) => {
   }
 };
 function valid(a, b) {
+  if (b < ridgeBoundary && b < z && !ridgeUnlocked()) return false;
   if (abs(a) > 19 || b > 47.5 || b < -74 || (b < -61 && abs(a) > 12))
     return false;
   if (b > 19 && b < 28.4 && abs(a + 5) > 0.6) return false;
@@ -1503,8 +1502,7 @@ function ui(fieldDt=0) {
       type: "mirror",
       action: litUp
         ? "Return to town"
-        : levels.every((v,j)=>v===correct[j]) ? "Tracking motors"
-        : names[i] + " · " + angles[levels[i]] + "  —  Tilt mirror",
+        : names[i] + " · " + localize("Aim mirror"),
       h: 1.8,
     }),
   );
@@ -1518,13 +1516,14 @@ function ui(fieldDt=0) {
     });
   for (let a of items) a.d = hypot(a.x - x, a.z - z);
   near = items.filter((a) => a.d < 3.3).sort((a, b) => a.d - b.d)[0];
+  if(!ridgeUnlocked()&&abs(z-ridgeBoundary)<2&&(!near||near.type==='mirror'))near={type:'ridgeGate',action:'Check the ridge gate',d:abs(z-ridgeBoundary)};
   if(litUp&&!done&&hypot(x,z-5)<1.55)near=items[6];
   target = done
     ? null
     : litUp
       ? items[6]
-      : z < -25 || met.has(1)
-        ? items.slice(3).find((a) => levels[a.i] !== correct[a.i])
+      : !ridgeUnlocked() ? items[1] : z < -25 || met.has(1)
+        ? items.slice(3,6).find((a) => !aligned(a.i))
         : items[met.has(0) || z < -6 ? 1 : 0];
   if (z < -22 && litUp && !done)
     target = { x: 0, z: -18, h: 1.4, d: hypot(x, z + 18) };
@@ -4559,6 +4558,7 @@ import tale from './festival.json';
 const festival=(()=>{
  const f=state.festival??={idea:'',started:false,mark:null,pipe:0,ice:false,cover:0,seen:[],steps:false,faces:false,reflection:'',motor:litUp,invited:false};
  const {places,covers}=tale;
+ places.keeper=[locals[1][0],locals[1][1],'Talk to Eirik'];
  const nearPlace=id=>hypot(x-places[id][0],z-places[id][1])<3.05;
  const has=id=>state.kit.bag.includes(id);
  const log=(kind,data={})=>{patrol.event('festival.'+kind,data);save()};
@@ -4645,11 +4645,11 @@ const festival=(()=>{
    if(!f.steps||!f.faces)reply('Where are Lars and Solveig making lanterns?',()=>follow('table'));
    if(!state.patrol.sites.return.done)reply('That sign by the bakery shines without a wire.',()=>follow('return'));
    const v=V();
-   if(!v.ride)reply('Where does the sunshine stop? I’ll ride Krossobanen.',()=>follow('lift'));
+   if(ridgeUnlocked()&&!v.ride)reply('Where does the sunshine stop? I’ll ride Krossobanen.',()=>follow('lift'));
    if(!v.solveig)reply('Solveig is on the south ridge with her stone.',()=>follow('solveig'));
    if(!v.lars)reply('Lars took his ice over the east bridge.',()=>follow('lars'));
    if(!v.power)reply('What does this valley run on?',()=>follow('power'));
-   if(!done)reply(litUp?'Come down to the square.':'I want to try something on the ridge.',()=>follow(litUp?'square':'ridge'));
+   if(!done)reply(litUp?'Come down to the square.':ridgeUnlocked()?'I want to try something on the ridge.':'What does Eirik need?',()=>follow(litUp?'square':ridgeUnlocked()?'ridge':'keeper'));
    if(litUp||state.winter.phase==='shown')reply('Show me the old photograph.',history);
    if(world.need().length&&!litUp)reply('What does the lantern bench still need?',()=>{const o=world.need()[0];follow('obj:'+o.id);speak('Thor',o.where,12)});
    reply('What have I shown so far?',()=>mastery.view());
@@ -4678,6 +4678,10 @@ const festival=(()=>{
    let g=new T.Group();S.add(g);let [u,v]=places[id];g.position.set(u,0,v);return g
  }
  const pipe=maker('pipe'),table=maker('table');
+ const trailGate=new T.Group();trailGate.position.set(0,height(ridgeBoundary),ridgeBoundary);S.add(trailGate);
+ for(const side of [-1,1])flat(trailGate,lit(0x655548),side*2.4,.7,0,.2,1.4,.2);
+ flat(trailGate,lit(0xbb8650),0,.93,0,5,.22,.18);
+ flat(trailGate,lit(0xe0edfa),0,1.08,0,5,.08,.22);
  const iceMat=new T.MeshPhongMaterial({color:0x99d5f7,transparent:true,opacity:.64,shininess:110});
  const amberMat=basic(0xffd080),snowMat=lit(0xe1ecf8);
  const cylinder=new T.CylinderGeometry(.5,.5,1,24);
@@ -4723,15 +4727,16 @@ const festival=(()=>{
  const footlights=[[-5.6,2],[-5.6,3.6],[5.55,1.9],[5.55,2.85]].map(([a,b])=>lantern(S,a,.02,b));
  const stain=flat(pipe,pool.clone(),0,.03,.76,1.4,2,1,plane);stain.rotation.x=-pi/2;
  const patches=mirrors.map(()=>{let m=flat(S,pool.clone(),0,.046,5,6,6,1,plane);m.rotation.x=-pi/2;return m});
+ const comparePipes=()=>pipeLab({page,reply,panel,answers:f.pipeAnswers??={},charge:challenge.charge,log,close})();
  function pipeAction(loss=0){
-   if(f.ice){page('The grocer','The water’s running again. The ice you saved should be enough for two lanterns. Take it over to the café.');reply('Find the lantern bench',()=>follow('table'));reply('Leave',close);return}
+   if(f.ice){page('The grocer','The water’s running again. The ice you saved should be enough for two lanterns. Take it over to the café.');reply('Find the lantern bench',()=>follow('table'));reply('Compare three pipes',comparePipes);reply('Leave',close);return}
    if(!has('torch')){page('Thor','That crack came from the grocer’s water pipe. The water froze and expanded. Which joint split? The vintage torch is on your workbench.');reply('Find the torch',()=>follow('torch'));reply('I’ll come back.',close);return}
    if(!state.kit.torch){speak('Thor','H to light your torch. Point it into the pipe with C.');return}
    const opts=['All of it reaches the far end.','Some light escapes through the crack.','Hardly any light gets through.'];
    if(f.pipe<2&&(f.guess??={})['pipe'+f.pipe]==null){
      page('Thor',f.pipe===0?'Before you shine it: a thin beam goes into the pipe. Where will the light end up?':'Now you’ll spread the beam wider. Where will the light end up this time?');
      opts.forEach((o,n)=>reply(o,()=>{f.guess['pipe'+f.pipe]=n;const right=n===(f.pipe===0?0:1),loss=challenge.charge([right]);log('predict',{site:'pipe',setting:f.pipe,choice:n,label:o,idea:'straight',right});close();pipeAction(loss)}));
-     reply('I’ll guess later.',close);return
+     reply('Compare three pipes',comparePipes);reply('I’ll guess later.',close);return
    }
    if(f.pipe<2){
      yaw=Math.atan2(places.pipe[0]-x,z-places.pipe[1]);pitch=-Math.atan2(.85,Math.max(.7,hypot(x-places.pipe[0],z-places.pipe[1])));f.pipe++;log('pipe',{setting:f.pipe,end:f.pipe===1?81:63,side:f.pipe===1?0:18});
@@ -4739,7 +4744,7 @@ const festival=(()=>{
      speak('Thor',(f.pipe===1?'A thin beam. Far end 81, crack 0.':'Far end 63, crack 18! Some rays reached the gap.')+' '+revealAnswer(opts[g],opts[right],g===right,loss)+' '+(f.pipe===1?'What if you spread the beam?':'Can you hold that joint for the plumber?'),10);
      return
    }
-   if(!has('clamp')){page('The plumber','That stripe of light showed me where to fit the sleeve. My clamp’s on the chest by the bridge. Bring it over and you can keep the ice.');reply('I’ll get it.',()=>follow('clamp'));reply('Leave',close);return}
+   if(!has('clamp')){page('The plumber','That stripe of light showed me where to fit the sleeve. My clamp’s on the chest by the bridge. Bring it over and you can keep the ice.');reply('I’ll get it.',()=>follow('clamp'));reply('Compare three pipes',comparePipes);reply('Leave',close);return}
    f.ice=true;state.patrol.track=null;f.mark='table';chime(620);log('ice');speak('The plumber','Water’s running. Here, take the ice. Lars and Solveig are waiting by the café.',10)
  }
  function tableAction(){
@@ -4751,8 +4756,13 @@ const festival=(()=>{
    }
    if((f.guess??={}).shell==null){
      page('Lars','One candle, three shells: Solveig’s stone, my cloudy ice, Ingrid’s clear ice. Which will put the most light on the path?');
-     covers.forEach((c,n)=>reply(c.name,()=>{f.guess.shell=n;const right=n===2,loss=challenge.charge([right]);log('predict',{site:'shell',choice:n,label:c.name,idea:'material',right});page('Lars',revealAnswer(c.name,covers[2].name,right,loss)+' Clear ice lets the most light through. Move the candle with Z to compare the readings.');reply('Compare the shells',close)}));
+     covers.forEach((c,n)=>reply(c.name,()=>{f.guess.shell=n;const right=n===2;f.guess.shellLoss=challenge.charge([right]);log('predict',{site:'shell',choice:n,label:c.name,idea:'material',right});tableAction()}));
      reply('I’ll guess later.',close);return
+   }
+   if(f.seen.length<3){
+     page('Lars',f.seen.length?'Keep the candle the same and compare another cover.':'Prediction saved. Move the candle between the covers and compare the light on the path.');
+     reply('Move the candle to the next shell   ·   Z',()=>{close();cycle()});
+     reply('Step away',close);return;
    }
    const c=covers[f.cover];
    page(c.maker,c.line+'   ·   '+c.reading+' light units on the path.');
@@ -4775,24 +4785,57 @@ const festival=(()=>{
  }
  function cycle(){
    if(world.need().length)return tableAction();
+   // Z must not test or log a shell reading before Lars's scored prediction.
+   if(f.guess?.shell==null)return tableAction();
    f.cover=(f.cover+1)%3;const c=covers[f.cover];
    if(!f.seen.includes(f.cover))f.seen.push(f.cover);
    log('candle',{cover:f.cover,reading:c.reading});
    if(f.seen.length===3&&!f.shellsSeen){f.shellsSeen=true;log('shells')}
-   if(f.guess?.shell!=null&&f.seen.length===3&&!f.guess.told){f.guess.told=1;const g=f.guess.shell;speak(c.maker,'Clear ice 86, cloudy ice 43, stone 0.   You guessed: '+covers[g].name.toLowerCase()+(g===2?'  ✓':'  ↺')+'   Which shell suits the steps, and which suits faces?',12)}
+   if(f.guess?.shell!=null&&f.seen.length===3&&!f.guess.told){f.guess.told=1;const g=f.guess.shell;speak(c.maker,'Clear ice 86, cloudy ice 43, stone 0. '+(f.guess.shellLoss==null?'':revealAnswer(covers[g].name,covers[2].name,g===2,f.guess.shellLoss)+' ')+'Which shell suits the steps, and which suits faces?',12)}
    else speak(c.maker,c.line+(f.guess?.shell!=null?'   ·   '+c.reading:''),6)
  }
- function mirror(i){
-   const ok=levels[i]===correct[i],where=ok?'the square':tale.landing[i][levels[i]<correct[i]?0:1];
-   const miss=(f.miss??=[0,0,0])[i]+=ok?0:1;log('tilt',{mirror:names[i],level:levels[i],where,miss});speak('Thor',names[i]+' beam on '+where+'. '+(ok?'I can see my shadow!':miss<2?'Is that above or below the square?':levels[i]<correct[i]?'Try lifting it.':'Aim a little lower.'),5)
+ function aim(i){
+   watch=0;
+   if(!ridgeUnlocked())return challenge.checkRidge();
+   festival.page('Eirik',aligned(i)?'This patch is on the square. Adjust another mirror, or compare fixed mirrors with tracking.':'Move this mirror left or right, then tilt it up or down. Bring the golden patch inside the square marker.');
+   const map=document.createElement('div');map.className='mirrorAimMap';map.setAttribute('aria-hidden','true');
+   map.style.cssText='position:relative;height:112px;background:#102f47;border:1px solid #849db1;border-radius:8px;margin:12px 0;overflow:hidden;direction:ltr';
+   const target=document.createElement('span'),spot=document.createElement('span');
+   target.style.cssText='position:absolute;left:50%;top:50%;width:30px;height:30px;border:2px solid #fff;border-radius:50%;transform:translate(-50%,-50%)';
+   spot.style.cssText='position:absolute;width:13px;height:13px;border-radius:50%;background:#ffd87b;box-shadow:0 0 9px #ffd87b;transform:translate(-50%,-50%)';
+   map.append(target,spot);panel.append(map);
+   const status=document.createElement('p');status.setAttribute('role','status');panel.append(status);
+   function refresh(){
+     const {x,z}=landing(i,f.drift||0);
+     spot.style.left=min(96,max(4,50+x*3))+'%';spot.style.top=min(92,max(8,50+(z-5)*2.4))+'%';
+     status.textContent=mirrorOnTarget({x,z})?'Patch on target.':x<-3?'Patch is left of the square.':x>3?'Patch is right of the square.':z>5?'Patch is beyond the square.':'Patch is short of the square.';
+     controls[0].disabled=mirrorYaw(i)<=-1;controls[1].disabled=mirrorYaw(i)>=1;
+     controls[2].disabled=levels[i]<=0;controls[3].disabled=levels[i]>=2;
+     compare.disabled=!allAligned();
+   }
+   function change(yaw,tilt){
+     (f.yaw??=[...startMirrorYaw])[i]+=yaw;levels[i]+=tilt;
+     f.drift=0;
+     const ok=aligned(i),miss=(f.miss??=[0,0,0])[i]+=ok?0:1;
+     log('tilt',{mirror:names[i],level:levels[i],yaw:mirrorYaw(i),where:ok?'the square':'off target',miss});
+     chime(ok?660:280);refresh();
+   }
+   const controls=[['Turn left',-1,0],['Turn right',1,0],['Tilt up',0,-1],['Tilt down',0,1]].map(([text,yaw,tilt])=>{
+     festival.reply(text,()=>change(yaw,tilt));return panel.lastElementChild;
+   });
+   festival.reply('Compare fixed mirrors with tracking',motor);const compare=panel.lastElementChild;
+   festival.reply('Step away',festival.close);refresh();
  }
  function motor(){watch=0;
-   if(!challenge.open())return challenge.locked();
-   page('Eirik','There! All three patches met. Now watch the snow. The sun keeps moving. If we leave these panels still, where will the light be when Liv gets here?');
-   reply('Leave them still and watch.',()=>{close();f.drift=1;watch=6;keys={};speed=0;log('hold');speak('Liv','Look through my camera. The sun’s moving. Will the light stay in the circle?',6)});
-   reply('Let the motors follow the sun.',track)
+   if(!ridgeUnlocked())return challenge.checkRidge();
+   if(!allAligned())return festival.note('Eirik','Aim all three patches at the square before using the motors.',12);
+   page('Eirik',f.driftObserved?'The patches drifted off the square even though the mirrors stayed still. Start the motors and see whether they hold the light in place.':'All three patches reach the square. Will they stay there if the mirrors stand still?');
+   if(!f.driftObserved)reply('Leave them still and watch.',()=>{close();f.drift=1;watch=6;keys={};speed=0;log('hold');speak('Liv','Watch the patches on the snow. Will they stay inside the square?',6)});
+   else reply('Let the motors follow the sun.',track);
+   reply('Step away',festival.close);
  }
  function track(){
+   if(!ridgeUnlocked()||!allAligned()||!f.driftObserved)return;
    f.drift=0;f.motor=true;litUp=true;f.mark='square';state.patrol.track=null;rays.visible=sunshine.visible=true;warm.intensity=78;sun.color.set(0xffd8a1);ring.material.color.set(0xffd389);log('track');close();chime(880);challenge.win();
    say('Liv   ·   From the square','Ingrid, I can see the stitching on Lars’s hat! The patch is staying on the circle. Come down. I want you in this picture too.','ride')
  }
@@ -4801,7 +4844,7 @@ const festival=(()=>{
    if(hypot(x+4.65,z-3.88)<1.85)return 'generator';
    if(nearPlace('pipe'))return 'pipe';
    if(nearPlace('table')||world.close())return 'table';
-   if(!litUp&&levels.every((a,i)=>a===correct[i])&&z< -60)return 'motor';
+   if(!litUp&&ridgeUnlocked()&&allAligned()&&z< -60)return 'motor';
    return ''
  }
  function act(){const at=location();if(at==='generator'){
@@ -4809,11 +4852,11 @@ const festival=(()=>{
    speak('Astrid',f.off?'There go the lights over the square. My lantern’s still burning. Where does its light come from?':'There they are! The generator needs fuel again. Can we bring daylight down here without those bulbs?');
  }else if(at==='pipe')pipeAction();else if(at==='table'){if(world.atStand())world.menu();else tableAction()}else if(at==='motor')motor();else menu()}
  function key(e){
-   if(watch&& !modal){if(e.code==='KeyC'||e.code==='Escape')watch=0;else if(e.code!=='KeyI'){keys={};return true}}
+   if(watch&&!modal&&['KeyW','KeyA','KeyS','KeyD','KeyC','KeyE','Escape'].includes(e.code))watch=0;
    if(modal==='festival'){
      if(['Escape','KeyI'].includes(e.code))close();
      else if(['KeyE','ArrowUp','ArrowDown'].includes(e.code)){
-       e.preventDefault();const bs=[...panel.querySelectorAll('button')],idx=bs.indexOf(document.activeElement);
+       e.preventDefault();const bs=[...panel.querySelectorAll('button:not([hidden]):not(:disabled)')],idx=bs.indexOf(document.activeElement);
        if(e.code==='KeyE')bs[max(idx,0)]?.click();else bs[(idx+(e.code==='ArrowUp'?-1:1)+bs.length)%bs.length]?.focus()
      }return true
    }
@@ -4829,20 +4872,22 @@ const festival=(()=>{
    if(!modal)clock+=dt;
    if(!intro&&!modal&&!driving&&clock>.4&&!context&&!location()){intro=1;if(!f.started&&!litUp&&!f.ice&&!f.pipe)speak('Thor',tale.opening,17)}
    const at=location();
+   trailGate.visible=!ridgeUnlocked();
    if(at)$('road').hidden=true;
    if(at!==context){
      context=at;
      if(at==='generator')speak('Thor','That yellow machine is humming. What will go dark if you stop it?',6);
      if(at==='pipe'&&!f.ice){chime(121);speak('Grocer','My water’s stopped. It froze last night. Can you find the split?',6)}
-     if(at==='table'){if(world.need().length)speak('Lars','We’re missing things for the lanterns. The light stand next to me tests anything you find.',7);else{if(!f.seen.includes(f.cover))f.seen.push(f.cover);speak('Lars','One candle, three shells. Can you light the steps and give Liv a soft glow for her portraits?',7)}}
+     if(at==='table'){if(world.need().length)speak('Lars','We’re missing things for the lanterns. The light stand next to me tests anything you find.',7);else{speak('Lars','One candle, three shells. Can you light the steps and give Liv a soft glow for her portraits?',7)}}
    }
    if(f.mark==='torch'&&has('torch')||f.mark==='clamp'&&has('clamp'))f.mark='pipe';
    if(f.mark==='return'&&state.patrol.sites.return.done)f.mark=null;
    if(f.mark==='square'&&done)f.mark=null;
+   if(f.mark==='ridge'&&!ridgeUnlocked())f.mark='keeper';
    if(!modal&&f.mark&&!job()&&!state.kit.guide&&!state.winter.mark&&!state.patrol.track&&!state.patrol.run&&state.tank&&!state.fuelRoute){
      let [u,v,name]=places[f.mark];
      if(f.mark==='ridge'){
-       let missing=levels.findIndex((n,i)=>n!==correct[i]);if(missing>=0)u=(missing-1)*6;
+       let missing=mirrors.findIndex((_,i)=>!aligned(i));if(missing>=0)u=(missing-1)*6;
        else {u=x;v=-67;name='C   Follow the sun'}
      }
      target={x:u,z:v,h:1.65,d:hypot(x-u,z-v)};
@@ -4864,20 +4909,23 @@ const festival=(()=>{
    split.visible=stain.visible=!f.ice&&f.pipe===2&&state.kit.torch&&at==='pipe';
    end.visible=!f.ice&&f.pipe>0&&state.kit.torch&&at==='pipe';collar.visible=f.ice;leak.visible=!f.ice;
    lamps.forEach((l,i)=>l(i,i===f.cover&&world.has('candle'),i===2||world.has(i?'cloudy':'stone')));footlights.forEach((l,i)=>l(i<2?2:1,i<2?f.steps:f.faces));
-   const all=levels.every((n,i)=>n===correct[i]);
-   if(f.drift&&!modal)f.drift=min(9,f.drift+dt*1.6);
-   rays.visible=litUp||levels.some((n,i)=>n===correct[i]);
+   const all=allAligned();
+   if(f.drift&&!modal&&all)f.drift=min(9,f.drift+dt*1.6);
+   rays.visible=ridgeUnlocked()&&(litUp||z<ridgeBoundary||mirrors.some((_,i)=>aligned(i)));
    patches.forEach((m,i)=>{
-     const hit=levels[i]===correct[i];m.visible=!litUp&&hit;
-     const dx=f.drift||0;
-     m.position.x=dx+(i-1)*.81;
-     const b=rays.children[i];b.visible=hit;
-     if(!litUp||b.userData.shift){
-       let a=new T.Vector3((i-1)*6,20.65,-67),v=new T.Vector3(litUp?0:m.position.x,.1,5);
-       b.position.lerpVectors(a,v,.5);b.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),a.sub(v).normalize());b.userData.shift=!litUp
-     }
+     const {x:u,z:v}=landing(i,f.drift||0);
+     m.visible=rays.visible&&!litUp;
+     m.position.set(u,height(v)+.06,v);
+     const b=rays.children[i];b.visible=true;
+     const a=mirrors[i].g.position,v3=new T.Vector3(u,m.position.y,v),direction=a.clone().sub(v3);
+     b.position.lerpVectors(a,v3,.5);
+     b.scale.y=direction.length()/b.geometry.parameters.height;
+     b.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),direction.normalize());
    });
-   if(!litUp&&all&&f.drift>6&&!f.warned){f.warned=true;speak('Liv','The light’s slipping away from my boots. Can you make the mirrors follow the sun?',12)}
+   if(!litUp&&all&&f.drift>6&&!f.driftObserved){
+     f.driftObserved=true;f.warned=true;log('drift');
+     speak('Liv','The light’s slipping away from my boots. Can you make the mirrors follow the sun?',12);
+   }
  }
  function join(i,dt,l){
    if(!litUp||i===1&&!done)return false;
@@ -4913,7 +4961,7 @@ const festival=(()=>{
    watch=Math.max(0,watch-dt);
    C.position.set(2.5,8.5,13);C.lookAt(2.5,0,4);
  }
- return {key,frame,join,mirror,motor,local,menu,finish,camera,act,found,bench:tableAction,note:speak,page,reply,follow,hud,guide:id=>{f.mark=id},close:()=>close(),lessonSite:location,here:()=>!driving&&!!location()}
+ return {key,frame,join,aim,motor,local,menu,finish,camera,act,found,bench:tableAction,note:speak,page,reply,follow,hud,guide:id=>{f.mark=id},close:()=>close(),lessonSite:location,here:()=>!driving&&!!location()}
 })();
 
 import stationData from './stations.json';
@@ -5089,6 +5137,7 @@ const valley=(()=>{
  const carAt=t=>cabin.position.set(-10,height(base.v)+.09+(height(top.v)-height(base.v))*t,base.v+(top.v-base.v)*t);
  carAt(0);
  function board(s){
+   if(s===base&&!ridgeUnlocked())return challenge.checkRidge();
    if(driving)return notify('Brake and press F to board on foot.');
    auto=false;keys={};drag=false;speed=0;mobility.reset();
    ride={from:s,up:s===base,time:0,tap:null};modal='lift';reset();yaw=ride.up?0:pi;pitch=-.13;panel.hidden=true;
@@ -5265,13 +5314,39 @@ function wake(){removeEventListener('keydown',wake,true);removeEventListener('po
 addEventListener('keydown',wake,true);addEventListener('pointerdown',wake,true);
 
 // ---- The challenge: one visible goal, a countdown to dusk, time for useful actions, help when stuck. ----
+function ridgeUnlocked(){return litUp||state.challenge?.ridgeUnlocked===true}
 const challenge=(()=>{
   const c=state.challenge??={left:plan.minutes*60,started:false,ideas:{},paid:{},arrived:{},hints:0,extensions:0,bonus:0,misses:0,won:null,idle:0,level:0};
-  plan.ideas.forEach(i=>c.ideas[i.id]??={ready:false,passed:false,tries:0});
+  const ids=plan.ideas.map(i=>i.id);
+  const observationText={
+    generator:'I switched off the generator and the lantern stayed lit.', reflector:'The sign lost its shine when its beam was switched off.',
+    cover:'I covered the test lamp and checked what happened to my object.', pipe:'I compared where a narrow and a wide beam reached in the pipe.',
+    pipeLayout:'I tested where light reached in a pipe.', corner:'I compared the beam at the corner.', aside:'I moved an object out of the beam and checked the screen.',
+    shells:'I compared all three lantern covers.', covers:'I compared how two covers changed the light.', shadow:'I used Solveig’s stone to make a shadow.',
+    ice:'I tested cloudy ice with Lars.', sample:'I tested how much light a sample let through.'
+  };
+  for(const id of ids){
+    const st=c.ideas[id]??={passed:false,tries:0};
+    st.observations??={};
+    st.explained??=!!(st.passed&&!st.tries);
+    st.ready=Object.keys(st.observations).length>0;
+  }
+  function rememberObservation(row){
+    const match=observationKind(row);
+    if(!match)return;
+    const [id,kind]=match,st=c.ideas[id];
+    st.observations[kind]??={seq:row.seq,text:observationText[kind]};
+    const first=!st.ready;st.ready=true;return first?id:null;
+  }
+  for(const row of state.patrol.events){
+    rememberObservation(row);
+    if(row.action==='challenge.transfer'&&row.right===true)c.transfer??={seq:row.seq,object:row.object};
+  }
+  const requirements=()=>ridgeRequirements(ids,c.ideas,mastery.data.score,c.transfer,model.unlock);
   if(litUp&&c.won==null)c.won=c.left;
   const places=tale.places,start=[x,z];
-  const passed=()=>plan.ideas.filter(i=>c.ideas[i.id].passed).length;
-  const next=()=>plan.ideas.find(i=>!c.ideas[i.id].passed)||plan.finale;
+  const passed=()=>ids.filter(id=>c.ideas[id].insight).length;
+  const next=()=>plan.ideas.find(i=>!c.ideas[i.id].insight)|| (ridgeUnlocked()?plan.finale:{...plan.finale,place:'keeper',hints:['Talk to Eirik at the trail to check your diary.']});
   const clock=s=>Math.floor(max(0,s)/60)+':'+String(Math.floor(max(0,s)%60)).padStart(2,'0');
   // HUD: the lighthouse bar
   const bar=document.createElement('div');bar.id='lighthouse';
@@ -5302,41 +5377,109 @@ const challenge=(()=>{
       const key=row.action+':'+(reward.per?reward.per.split('+').map(k=>row[k]).join('/'):'');
       pay(key,reward.seconds+extra,reward.label+(extra?' + practice bonus':''));
     }else if(extra)pay('practice:'+c.practice.awards,extra,'Extra daylight for experimenting');
-    for(const idea of plan.ideas){
-      const st=c.ideas[idea.id];
-      if(!st.ready&&idea.evidence.some(m=>Object.entries(m).every(([k,v])=>row[k]===v))){
-        st.ready=true;c.level=0;setTimeout(()=>{if(!st.passed&&!modal)festival.note('Thor',idea.ready,14)},1200)
-      }
+    if(row.action==='challenge.transfer'&&row.right===true)c.transfer??={seq:row.seq,object:row.object};
+    const ready=rememberObservation(row);
+    if(ready){
+      const idea=plan.ideas.find(i=>i.id===ready);
+      c.level=0;setTimeout(()=>{if(!c.ideas[ready].insight&&!modal)festival.note('Thor',idea.ready,14)},1200);
     }
   }
   challengeHook=on;
+  const recovery={
+    source:['You shine a torch on foil, then switch the torch off. Why does the foil go dark?','The foil needs light from the torch to send back.','The foil ran out of its own light.','The foil is making invisible light.'],
+    straight:['A lamp is beside a doorway, but its light does not reach behind the wall. Why?','The wall blocks the straight path from the lamp.','Light always turns at doorways.','The doorway absorbs all the light.'],
+    material:['A clear cover dazzles a reader. Why try a cloudy cover instead?','It lets some light through without the same glare.','It blocks all the light.','It makes more light than the lamp.']
+  };
+  function cite(idea){
+    const st=c.ideas[idea.id];
+    if(!st.ready||!st.explained||st.insight)return card(idea);
+    festival.page('Thor, the mountain troll','Which test did you actually see? Choose it to save your explanation in the diary.');
+    for(const row of Object.values(st.observations))festival.reply(row.text,()=>{
+      st.insight={seq:row.seq,text:row.text};
+      patrol.event('challenge.insight',{id:idea.id,observation:row.seq});save();
+      festival.page('Thor, the mountain troll','Diary insight saved. Your explanation now points to something you saw.');
+      festival.reply('Back to the valley',festival.close);
+    });
+    festival.reply('Back to the valley',festival.close);
+  }
+  function reExplain(idea){
+    const [question,right,...other]=recovery[idea.id],st=c.ideas[idea.id];
+    festival.page('Thor, the mountain troll',question);
+    for(const choice of [other[0],right,other[1]])festival.reply(choice,()=>{
+      if(choice===right){st.explained=true;save();cite(idea);return}
+      festival.page('Thor, the mountain troll','Think back to your test. What did you actually see? This practice does not cost daylight.');
+      festival.reply('Try this practice case again',()=>reExplain(idea));
+      festival.reply('Back to the valley',festival.close);
+    });
+    festival.reply('Back to the valley',festival.close);
+  }
   function ask(idea){
     const st=c.ideas[idea.id];
-    if(st.passed)return card(idea);
+    if(!st.ready||st.insight)return card(idea);
+    if(st.explained)return cite(idea);
+    if(st.passed)return reExplain(idea);
     festival.page('Thor, the mountain troll',idea.ask);
     idea.options.forEach((o,n)=>festival.reply(o,()=>{
       if(st.passed)return;
       const right=n===idea.right;
-      st.passed=true;
+      st.passed=true;st.explained=right;
       const loss=chargeAnswers(c,[right]);
       if(right){chime(880);patrol.event('challenge.idea',{id:idea.id,tries:0,grade:'first'})}
       else{st.tries++;patrol.event('challenge.miss',{id:idea.id,choice:n})}
-      const n2=next();festival.guide(n2.place);save();
+      save();
       festival.page('Thor, the mountain troll',revealAnswer(o,idea.options[idea.right],right,loss)+' '+idea.why.replace(/^Yes! /,''));
-      const p=document.createElement('p');p.className='rule';p.textContent='Idea '+(plan.ideas.indexOf(idea)+1)+' of 3 · '+idea.rule;panel.append(p);
-      if(!right)festival.reply('Find new evidence at the light stand',()=>festival.follow('table'));
-      festival.reply(n2===plan.finale?'Now the mirrors!':'What’s the next idea?',()=>{festival.follow(n2.place);festival.note('Thor',n2.hints[0],14)})
-    }))
+      if(right)festival.reply('Save this explanation with an observation',()=>cite(idea));
+      else festival.reply('Practice on a different example',()=>reExplain(idea));
+      festival.reply('Back to the valley',festival.close);
+    }));
+    festival.reply('Back to the valley',festival.close);
+  }
+  function transferTrial(){
+    festival.page('Eirik','Try a new setup: my toolbox casts a shadow over this signal. The lamp is already on. How will you get light to the signal?');
+    festival.reply('Move the toolbox into the beam',()=>{
+      festival.page('Eirik','The signal is still in shadow. Look for the path between the lamp and the signal.');
+      festival.reply('Try a different setup',transferTrial);
+      festival.reply('Back to the valley',festival.close);
+    });
+    festival.reply('Slide the toolbox clear of the beam',()=>{
+      const seq=patrol.event('challenge.transfer',{idea:'straight',object:'toolbox',right:true});
+      c.transfer??={seq,object:'toolbox'};save();
+      festival.page('Eirik','The signal lights up. The toolbox is no longer blocking the path.');
+      festival.reply('Check my diary with Eirik',checkRidge);
+    });
+    festival.reply('Back to the valley',festival.close);
+  }
+  function checkRidge(){
+    if(ridgeUnlocked()){
+      festival.page('Eirik','The trail and cable car are open. Aim the three mirrors so their patches meet in the square.');
+      festival.reply('Show me the trail',()=>festival.follow('ridge'));
+      festival.reply('Back to the valley',festival.close);return;
+    }
+    const status=requirements();
+    if(status.ready){
+      c.ridgeUnlocked=true;patrol.event('challenge.ridgeUnlocked',{});save();checkRidge();return;
+    }
+    festival.page('Eirik','How do you know? Show me a diary explanation for each idea, enough evidence, and an answer from a new setup.');
+    for(const id of status.explanations){
+      const idea=plan.ideas.find(i=>i.id===id),st=c.ideas[id];
+      festival.reply((st.ready?'Explain with Thor: ':'Find evidence: ')+idea.title,()=>{
+        if(st.ready){ask(idea);return;}
+        festival.follow(idea.place);festival.note('Eirik',idea.hints[0],14);
+      });
+    }
+    if(!status.enoughEvidence)festival.reply('Find another test at the light stand',()=>festival.follow('table'));
+    if(!status.transfer&&!status.explanations.length)festival.reply('Try Eirik’s toolbox test',transferTrial);
+    festival.reply('Back to the valley',festival.close);
   }
   function card(idea){
     if(modal&&modal!=='festival')return;
     if(idea===plan.finale){
-      festival.page(plan.lighthouse,c.won!=null?'The mirrors follow the sun and the square is lit.':passed()<3?plan.plan+' You know '+passed()+' of 3 ideas.':'You know all 3 ideas. '+plan.finale.hints[0]);
-      if(c.won==null)festival.reply(passed()<3?'Show me the next idea.':'Show me the way to the mirrors.',()=>festival.follow(next().place));
+      festival.page(plan.lighthouse,c.won!=null?'The mirrors follow the sun and the square is lit.':passed()<3?plan.plan+' You know '+passed()+' of 3 ideas.':'You know all 3 ideas. '+next().hints[0]);
+      if(c.won==null)festival.reply(passed()<3?'Show me the next idea.':ridgeUnlocked()?'Show me the way to the mirrors.':'Show me the way to Eirik.',()=>festival.follow(next().place));
       festival.reply('What have I shown so far?',()=>mastery.view())
     }else{
       const st=c.ideas[idea.id],n=plan.ideas.indexOf(idea)+1;
-      if(st.passed){festival.page('Idea '+n+'  ·  '+idea.title,idea.rule+'     '+(st.tries?'Answer reviewed · ':'')+mastery.band(idea.id)+'.');festival.reply('What have I shown so far?',()=>mastery.view())}
+      if(st.insight){festival.page('Idea '+n+'  ·  '+idea.title,idea.rule+'     '+(st.tries?'Answer reviewed · ':'')+mastery.band(idea.id)+'.');festival.reply('What have I shown so far?',()=>mastery.view())}
       else if(st.ready)return ask(idea);
       else{festival.page('Idea '+n+'  ·  '+idea.title,'You haven’t found this one yet. '+idea.hints[0]);festival.reply('Show me the way.',()=>festival.follow(idea.place))}
     }
@@ -5345,17 +5488,42 @@ const challenge=(()=>{
   function hint(auto){
     if(c.won!=null||modal)return;
     const n=next(),st=n.id&&c.ideas[n.id];
+    // A hint may say where to go and what to do there, but it never explains
+    // the science first. Until the qualifying test makes the idea "ready"
+    // (the same st.ready that invites the student to explain it to Thor),
+    // the ladder stops one step short of the explanation, so the answer is
+    // never spoken before the student has run the test that shows it.
+    const tested=!st||st.ready;
     let floor=st?(st.tries>=2?2:st.tries>=1||c.extensions&&mastery.score(n.id)<15?1:0):0;
     // The BKT estimate adapts where Thor starts: when the model reads the
     // student as unlikely to already know the idea, and it has checked
     // answers to judge by, he begins one step more supportive. Without
     // checked answers the hint ladder stays exactly as it was.
     if(n.id&&mastery.observations(n.id)>0&&mastery.pKnown(n.id)<0.35)floor=min(2,floor+1);
-    const level=min(max(c.level,floor),2);
-    const line=st&&st.ready?n.ready:n.hints[level];
-    if(!(st&&st.ready))c.level=min(2,level+1);
-    c.hints++;c.idle=0;festival.guide(n.place);
+    if(!tested)floor=min(1,floor);
+    const level=min(max(c.level,floor),tested?2:1);
+    // Some goals (Eirik's gate before the ridge) carry a single-step hint;
+    // the ladder repeats it instead of running past the end of the list.
+    const line=st&&st.ready?n.ready:n.hints[min(level,n.hints.length-1)];
+    if(!(st&&st.ready))c.level=min(tested?2:1,level+1);
+    c.hints++;c.idle=0;festival.guide(n.place);c.lastLevel=level;
     patrol.event('challenge.hint',{for:n.id||'mirrors',level,auto});festival.note('Thor',line,16);save()
+  }
+  // Help stays optional. The first nudge after a stretch of stillness does
+  // not spend a hint: Thor marks the next place with a modest gold
+  // spotlight, says one result-free line the student can dismiss (or
+  // answer with the optional trail), and leaves the text ladder where it
+  // was. Only a second stretch of stillness draws a real hint.
+  const spot=spotlight(S,height);
+  function offer(auto){
+    if(c.won!=null||modal)return;
+    c.idle=0;
+    if(c.idleOffers){hint(true);return}
+    c.idleOffers=1;
+    const n=next(),[u,v]=places[n.place];
+    spot.set([u,v]);festival.guide(n.place);festival.hud.offer(true);
+    patrol.event('challenge.hint',{for:n.id||'mirrors',level:0,auto,offer:true});
+    festival.note('Thor','Not sure where to look next? I put a gold light on the place to try. Press Hint when you want a suggestion, or keep exploring.',14);save()
   }
   function frame(dt){
     since+=dt;
@@ -5367,9 +5535,16 @@ const challenge=(()=>{
       if(!c.arrived[n.place]&&hypot(x-u,z-(n.place==='ridge'?-64:v))<4){c.arrived[n.place]=1;patrol.event('challenge.arrive',{place:n.place})}
       if(c.left<=0){
         c.left=plan.extensionSeconds;c.extensions++;c.level=max(c.level,1);patrol.event('challenge.dusk',{extensions:c.extensions});
-        hint(true);festival.note('Thor',plan.dusk+'   '+(next().hints[min(2,c.level-1)]),18)
-      }else if(c.idle>plan.idleHelpSeconds)hint(true)
+        // At dusk Thor repeats the step he just gave, never a deeper one:
+        // the level that was capped in hint(), so the science stays behind
+        // the test even when the light is running out.
+        hint(true);const dn=next();
+        festival.note('Thor',plan.dusk+'   '+dn.hints[min(c.lastLevel??c.level-1,dn.hints.length-1)],18)
+      }else if(c.idle>plan.idleHelpSeconds)offer(true)
     }
+    // The idle spotlight fades by itself; turning the highlight off here
+    // keeps the offer strictly visual and strictly optional.
+    if(!spot.frame([x,z],!running||document.body.classList.contains('clearview'),dt))festival.hud.offer(false);
     if(litUp&&c.won==null)win();
     bar.hidden=dusk.hidden=!!modal&&modal!=='festival'||document.body.classList.contains('clearview');
     $('lhClock').textContent=c.won!=null?'✓ Lit':'◔ '+clock(c.left);
@@ -5377,7 +5552,7 @@ const challenge=(()=>{
     bar.querySelector('small').textContent=c.won!=null?'You won · The square is lit.':passed()+' of 3 covered · Next: '+next().title;
     badges.forEach((b,n)=>{
       const idea=plan.ideas[n],st=idea&&c.ideas[idea.id];
-      const state=idea?st.passed?'passed':st.ready?'ready':'todo':c.won!=null?'passed':passed()===3?'ready':'locked';
+      const state=idea?st.insight?'passed':st.ready?'ready':'todo':c.won!=null?'passed':ridgeUnlocked()?'ready':'locked';
       const text=idea?(st.passed?'✓ ':'')+(n+1)+'  '+idea.short:(c.won!=null?'✓ ':'')+'◆  Mirrors';
       if(b.dataset.s!==state+text){b.dataset.s=state+text;b.className='lhIdea '+state;b.textContent=text;b.title=idea?idea.title:plan.finale.title}
     });
@@ -5393,21 +5568,12 @@ const challenge=(()=>{
   return {
     frame,win,ask,hint,card,
     charge:answers=>chargeAnswers(c,answers),
-    open:()=>passed()===3&&plan.ideas.every(i=>mastery.shown(i.id)),pay,passed,
-    pending:()=>plan.ideas.some(i=>c.ideas[i.id].ready&&!c.ideas[i.id].passed),
+    open:ridgeUnlocked,checkRidge,pay,passed,
+    pending:()=>plan.ideas.some(i=>c.ideas[i.id].ready&&!c.ideas[i.id].insight),
     hurry:()=>c.started&&c.won==null&&c.left<plan.warnSeconds,
-    locked(){
-      const weak=plan.ideas.find(i=>c.ideas[i.id].passed&&!mastery.shown(i.id));
-      if(passed()===3&&weak){
-        festival.page('Eirik',plan.finale.showMore.replace('{idea}',weak.title.toLowerCase()));
-        festival.reply('Take me to the light stand',()=>{festival.follow('table');festival.note('Thor',weak.more,14)});festival.reply('Stay by the mirrors',festival.close);return
-      }
-      festival.page('Eirik',plan.finale.locked+'   You know '+passed()+' of 3.');
-      festival.reply('What am I missing?',()=>{const n=next();festival.follow(n.place);festival.note('Thor',c.ideas[n.id].ready?n.ready:n.hints[0],14)});
-      festival.reply('Stay by the mirrors',festival.close)
-    },
+    locked:checkRidge,
     offer(){
-      for(const idea of plan.ideas){const st=c.ideas[idea.id];if(st.ready&&!st.passed)festival.reply('I can explain idea '+(plan.ideas.indexOf(idea)+1)+': '+idea.title.toLowerCase()+'.',()=>ask(idea))}
+      for(const idea of plan.ideas){const st=c.ideas[idea.id];if(st.ready&&!st.insight)festival.reply('I can explain idea '+(plan.ideas.indexOf(idea)+1)+': '+idea.title.toLowerCase()+'.',()=>ask(idea))}
       if(c.won==null)festival.reply('What should I do next?',()=>{festival.close();hint(false)})
     },
     get data(){return c}
@@ -5455,7 +5621,7 @@ const mastery=(()=>{
       if(row.right&&m.wrong[row.idea]&&!m.seen['up'+row.idea]){m.seen['up'+row.idea]=1;patrol.event('evidence.improved',{idea:row.idea})}
       if(!row.right)m.wrong[row.idea]=1
     }
-    if(row.action==='festival.tilt'&&!m.seen.mirrors&&levels.every((a,i)=>a===correct[i])){
+    if(row.action==='festival.tilt'&&!m.seen.mirrors&&allAligned()){
       m.seen.mirrors=1;const misses=(state.festival.miss||[]).reduce((a,b)=>a+b,0);
       patrol.event('evidence.mirrors',{grade:misses<=3?'converged':'wandered',misses})
     }
@@ -5718,6 +5884,15 @@ const world=(()=>{
   const mark=(guess,correct,right,loss)=>'   '+revealAnswer(guess,correct,right,loss);
   function choose(o,add){
     if(w.guess[o.id]!=null)return place(o,add,'');
+    // A scored prediction about how much light gets passed along needs a lit lamp:
+    // with the lamp covered there is no beam, so the screen answer would contradict
+    // the outcome text. Sources are their own baseline and stay testable while covered.
+    if(w.covered&&o.tag!=='source'){
+      festival.page('Light test stand','The lamp is covered, so there is no light for '+the(o)+' to pass along or send back. Uncover the lamp, then predict what it does with the beam.');
+      festival.reply('Uncover the lamp',cover);
+      festival.reply('Back to the stand',()=>menu());
+      return
+    }
     festival.page('Light test stand','Before it goes in the beam: what will '+the(o)+' do with the light?');
     for(const tag of worldData.outcomes)festival.reply(worldData.rules[tag].outcome,()=>{
       w.guess[o.id]=tag;const right=tag===o.tag;
@@ -5729,28 +5904,29 @@ const world=(()=>{
   }
   function place(o,add,note){
     const first=add?w.stand[0]:null;w.stand=add?[first,o.id]:[o.id];w.aside=false;w.tested[o.id]=1;
-    const r=reading();patrol.event('stand.test',{object:o.id,idea:rule(o).idea,tag:o.tag,screen:r.screen,back:r.back,own:r.own,behind:first});
+    const r=reading();patrol.event('stand.test',{object:o.id,idea:rule(o).idea,tag:o.tag,screen:r.screen,back:r.back,own:r.own,behind:first,lit:!!lampOn()});
     if(add)patrol.event('stand.combine',{pair:first+'+'+o.id,screen:r.screen});
     save();
     menu((add?combo.explain(first,o,r):rule(o).says)+note)
   }
   function aside(){
     const o=by(w.stand[0]),q=worldData.asidePrediction,flip=(n,loss)=>{
-      w.aside=!w.aside;patrol.event('stand.aside',{on:w.aside,object:o.id});save();
+      w.aside=!w.aside;patrol.event('stand.aside',{on:w.aside,object:o.id,lit:!!lampOn()});save();
       const result=w.covered?'The lamp is covered, so changing the path cannot restore its beam.':w.aside?q.result[0]:'The object is back in the beam. Compare the screen reading.';
       menu(result+(n==null?'':mark(q.options[n],q.options[q.right],n===q.right,loss)))
     };
-    if(w.covered||w.aside||w.guess.aside!=null)return flip();
+    if(!lampOn()||w.aside||w.guess.aside!=null)return flip();
     festival.page('Light test stand',q.ask.replace('{name}',short(o)));
     q.options.forEach((t,n)=>festival.reply(t,()=>{w.guess.aside=n;const right=n===q.right,loss=challenge.charge([right]);patrol.event('stand.predict',{object:'aside',kind:'aside',idea:'straight',choice:n,right});flip(n,loss)}));
     festival.reply('I’ll guess later.',()=>menu())
   }
   function cover(){
     const q=worldData.coverPrediction,o=w.stand.map(by).find(o=>['source','reflective'].includes(o.tag)),flip=(n,right,loss)=>{
-      w.covered=!w.covered;patrol.event('stand.cover',{on:w.covered,object:o?.id||null});save();
+      const lit=!!lampOn();
+      w.covered=!w.covered;patrol.event('stand.cover',{on:w.covered,object:w.aside?null:o?.id||null,lit});save();
       menu(w.covered?q.result[o?o.tag:'other']+(n==null?'':mark(q.options[n],q.options[o.tag==='source'?0:1],right,loss)):'The lamp is shining again.')
     };
-    if(w.covered||!o||w.guess['cover:'+o.id]!=null)return flip();
+    if(!lampOn()||!o||w.guess['cover:'+o.id]!=null)return flip();
     festival.page('Light test stand',q.ask.replace('{name}',short(o)));
     q.options.forEach((t,n)=>festival.reply(t,()=>{const right=(n===0)===(o.tag==='source');w.guess['cover:'+o.id]=n;const loss=challenge.charge([right]);patrol.event('stand.predict',{object:o.id,kind:'cover',idea:'source',choice:n,right});flip(n,right,loss)}));
     festival.reply('I’ll guess later.',()=>menu())
@@ -5926,7 +6102,8 @@ function tick(now) {
   mirrors.forEach(({ g, light, flare }, i) => {
     g.rotation.x +=
       ([0.39, 0.16, -0.14][levels[i]] - g.rotation.x) * min(1, dt * 5);
-    flare.visible = levels[i] === correct[i];
+    g.rotation.y += (.15*mirrorYaw(i)-g.rotation.y)*min(1,dt*5);
+    flare.visible = ridgeUnlocked()&&mirrorOnTarget(landing(i,state.festival?.drift||0));
     light.color.set(flare.visible ? 0xffca64 : 0x82dfff);
   });
   for (let i = 0; i < flakes.length; i += 3) {
@@ -5968,7 +6145,9 @@ autoplay.wire({
   chapter(a,b,turn,tilt) { if(autoplay.demo)window.RJ_API.go(a,b,turn,tilt) },
   get won() { return litUp&&challenge.data.won!=null },
   get ideas() { return challenge.passed() },
-  get aligned() { return levels.filter((level,i)=>level===correct[i]).length },
+  get aligned() { return mirrors.filter((_,i)=>aligned(i)).length },
+  get driftObserved() { return !!state.festival.driftObserved },
+  checkRidge() { if(autoplay.demo)challenge.checkRidge() },
   hold(code, down) { keys[code] = down },
   get modal() { return modal },
   get x() { return x },
@@ -5978,14 +6157,14 @@ autoplay.wire({
 });
 if(!autoplay.demo)guideDialog=learningGuide({
   pause(){if(modal)close();keys={};drag=false;hushVoice()},
-  diary:()=>({first:state.festival.idea,notes:state.diary?.notes||[],reflection:state.diary?.reflection}),
+  diary:()=>({first:state.festival.idea,notes:state.diary?.notes||[],reflection:state.diary?.reflection,insights:plan.ideas.flatMap(i=>{const insight=challenge.data.ideas[i.id].insight;return insight?[{title:i.title,observation:insight.text}]:[]})}),
   addNote(text){const diary=state.diary??={notes:[]};diary.notes.push(text);save()},
   reflect(reflection){const diary=state.diary??={notes:[]};diary.reflection=reflection;save()},
   guide:place=>festival.guide(place),
   demoUrl:document.querySelector('#demoLaunch a').href,
   rememberLesson(id){const lessons=state.lessons??={};if(!lessons[id]){lessons[id]=true;save()}},
   progress:()=>({count:challenge.passed(),won:litUp,ideas:challenge.data.ideas,events:state.patrol.events,lessons:state.lessons||{},
-    weak:plan.ideas.find(idea=>!mastery.shown(idea.id))}),
+    unlocked:ridgeUnlocked(),weak:plan.ideas.find(idea=>!challenge.data.ideas[idea.id].insight)}),
 });
 document.addEventListener("amit:team", () => { state.team = true; save() });
 if (window.DEV && DEV.on && DEV.on()) state.team = true;

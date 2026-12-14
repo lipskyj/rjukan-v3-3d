@@ -125,6 +125,8 @@ export const autoplay = {
       game.press('Escape');game.press('KeyI');choose('I can explain idea '+(i+1));
       yield* wait(1.6);
       choose(idea.options[idea.right]);
+      choose('Save this explanation with an observation');
+      choose(['I covered the test lamp','I moved an object out','I tested how much light'][i]);
       if(game.ideas!==i+1)throw Error('The explanation was not recorded');
       yield* wait(2.2);
       game.press('Escape');
@@ -170,18 +172,30 @@ export const autoplay = {
       yield* wait(1.8);
       yield* explain(2);
 
-      beat(5,'New scene: the north ridge','The demo skips the climb. Ingrid adjusts three mirrors and watches where each patch of light lands.', 'Once all three are gold: leave them still to test drift, or switch on tracking.');
+      game.checkRidge();
+      choose('Try Eirik’s toolbox test');
+      choose('Slide the toolbox clear of the beam');
+      choose('Check my diary with Eirik');
+      game.press('Escape');
+      beat(5,'New scene: the north ridge','The demo skips the climb. Ingrid turns and tilts three mirrors, watching where each patch lands.', 'Once all three are on target, leave them still and watch what changes.');
       for(const i of [2,0,1]){
         game.chapter((i-1)*6,-66,0,-.12);
         yield* wait(.9);
         const aligned=game.aligned;
-        for(let tries=0;game.aligned===aligned&&tries<3;tries++){
-          game.press('KeyE');yield* wait(1);
+        game.press('KeyE');
+        if(i!==1)choose(i===0?'Turn left':'Turn right');
+        for(let tries=0;game.aligned===aligned&&tries<2;tries++){
+          choose(i===1?'Tilt down':'Tilt up');yield* wait(.8);
         }
         if(game.aligned<=aligned)throw Error('Mirror did not align');
+        game.press('Escape');
       }
       game.press('KeyC');
-      yield* wait(2);
+      choose('Leave them still and watch');
+      for(let seconds=0;!game.driftObserved&&seconds<8;seconds++)yield* wait(1);
+      if(!game.driftObserved)throw Error('The fixed patches did not drift');
+      game.press('KeyC');
+      yield* wait(1);
       choose('Let the motors follow the sun');
       if(!game.won)throw Error('The tracking mirrors did not win the challenge');
       game.press('KeyE');
