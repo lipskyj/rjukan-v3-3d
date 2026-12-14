@@ -32,8 +32,11 @@ function texture(w, h, f) {
   return t;
 }
 import {collection} from "./props.js";
+// Watch mode: a scripted, non-saving demo session (see autoplay.js).
+import { autoplay } from "./autoplay.js";
 import { practiceBonus } from './practice.mjs';
 import { lanternBody, dressStand } from './fixtures.js';
+import { villagers } from './villagers.js';
 let manager = new T.LoadingManager(),prop=collection(manager),
   managerLoader = new T.TextureLoader(manager);
 function photo(src) {
@@ -1372,6 +1375,7 @@ function goalText() {
           : "Meet Astrid at the bakery";
 }
 onkeydown = (e) => {
+  autoplay.key(e);
   if (!modal && e.code === "KeyU" && !e.repeat) {
     document.body.classList.toggle("clearview");
     return;
@@ -1599,7 +1603,7 @@ let state = {
   },
   saved = true;
 try {
-  let old = JSON.parse(localStorage.getItem(saveKey));
+  let old = autoplay.demo ? null : JSON.parse(localStorage.getItem(saveKey));
   if (old) {
     Object.assign(state, old);
     levels = old.levels;
@@ -1627,6 +1631,11 @@ let driving = !!state.mounted,
   lastSave = 0;
 const job = () => cfg.jobs.find((j) => j.id === state.active?.id);
 function save() {
+  // Demo sessions keep everything in memory only.
+  if (autoplay.demo) {
+    saved = true;
+    return;
+  }
   try {
     localStorage.setItem(
       saveKey,
@@ -5765,14 +5774,12 @@ const world=(()=>{
     const goods=[-.45,0,.45].map((a,i)=>flat(g,lit([0xd9a441,0xc9553a,0xf1e3c0][i]),a,.98,.1,.22,.16,.22,sphere));
     return {s,shutter,lantern,goods,open:0}
   });
+  const resident=villagers(manager);
   const folk=worldData.neighbours.map((n,i)=>{
-    const g=new T.Group();S.add(g);g.position.set(n.pos[0],0,n.pos[1]);
-    flat(g,lit(n.coat),0,.62,0,.42,.95,.34,pole);
-    const head=new T.Group();head.position.set(0,1.27,0);g.add(head);
-    flat(head,lit(0xf0c9a8),0,0,0,.27,.29,.27,sphere);flat(head,lit(i%2?0x2f3b52:0xa33a2a),0,.16,0,.29,.14,.29,sphere);
-    flat(g,lit(0x2b2f3a),-.1,.08,0,.14,.16,.2);flat(g,lit(0x2b2f3a),.1,.08,0,.14,.16,.2);g.visible=false;
+    const actor=resident(i,n.coat),g=actor.group;
+    S.add(g);g.position.set(n.pos[0],height(n.pos[1]),n.pos[1]);g.visible=false;
     const sh=flat(S,shadowMat,n.pos[0],height(n.pos[1])+.03,n.pos[1],.6,1.4,1,plane);sh.rotation.x=-pi/2;sh.visible=false;
-    return {n,g,head,sh}
+    return {n,g,actor,sh}
   });
   const slope=flat(S,basic(0xffc98a,{transparent:true,opacity:.2,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide}),0,0,0,60,1,1,plane);
   let shown=-1,minute=99,sinceTown=0,lastScreen=-1,react=0;
@@ -5783,17 +5790,16 @@ const world=(()=>{
     if(g!==shown){if(shown>=0&&g>shown&&!muted){chime(523);setTimeout(()=>chime(784),180)}shown=g}
     for(const t of stalls){const want=g>=t.s.opensAt||(t.s.beam&&screen>=70)?1:0;t.open+=(want-t.open)*min(1,dt*1.5);t.shutter.position.y=1.35+t.open*.62;t.shutter.scale.y=.95*(1-t.open*.85);t.lantern.material.opacity=(.05+.8*t.open)*(.55+bright*.45);t.goods.forEach(m=>m.visible=t.open>.5)}
     // Townspeople come out with the light, turn to the stand when it changes, and their shadows swing with it.
-    folk.forEach(({n,g:fg,head,sh},i)=>{
+    folk.forEach(({n,g:fg,actor,sh},i)=>{
       fg.visible=g>=n.opensAt||(n.beam&&screen>=70);
       if(fg.visible){
-        fg.position.y=.03*abs(sin(sinceTown*2.2+i));
         fg.rotation.y=react>0?Math.atan2(su-fg.position.x,sv-fg.position.z):Math.atan2(x-fg.position.x,z-fg.position.z);
-        if(head)head.rotation.x=-.4*react;
+        actor.update(dt,react);
         const dx=n.pos[0]-su,dz=n.pos[1]-sv,d=hypot(dx,dz)||1,len=.35+bright*1.35,sway=sin(sinceTown*.05+i*1.7)*.45;
         sh.visible=bright>.07;
         sh.position.set(n.pos[0]+dx/d*len*.45+cos(sway)*.18,height(n.pos[1])+.03,n.pos[1]+dz/d*len*.45+sin(sway)*.18);
         sh.scale.set(.55+len*.35,len,1)
-      }else{sh.visible=false;if(head)head.rotation.x=0}
+      }else sh.visible=false;
     });
     shadowMat.opacity=.1+bright*.45;
     standLight.intensity=lampOn()?.35+screen/100*7.2:0;
@@ -5880,8 +5886,9 @@ function tick(now) {
   const steps=Math.max(1,Math.ceil(wall/.05));
   for(let frame=0;frame<steps;frame++){
     const dt=wall/steps;
+    if (autoplay.watching && dt) autoplay.frame(dt);
     updateWorld(modal ? 0 : dt);
-    if(modal) break;
+    if(modal){if(autoplay.watching)continue;break}
     yaw += (k("ArrowRight") - k("ArrowLeft")) * dt * 1.75;
     pitch += (k("ArrowUp") - k("ArrowDown")) * dt;
     pitch = min(1.48, max(-1.5, pitch));
@@ -5933,6 +5940,7 @@ function tick(now) {
   flurry.frustumCulled = false;
   dust.attributes.position.needsUpdate = true;
   ui(wall);
+  if (!autoplay.demo) autoplay.frame();
   study.frame(dt);
   equipment.frame();
   R.render(S, C);
@@ -5948,7 +5956,22 @@ window.RJ_API = {
   close() { if (modal) close() }, save() { save() },
   valid(a, b) { return valid(a, b) },
   snap(px, py, pz, tx, ty, tz) { C.position.set(px, py, pz); C.lookAt(tx, ty, tz); C.updateMatrixWorld(); R.render(S, C); return R.domElement.toDataURL("image/jpeg", 0.7) }, get world() { return world }, get mastery() { return mastery }, get challenge() { return challenge },
+  get autoplay() { return autoplay },
 };
+// The scripted demo session hooks in here: it needs the live game internals,
+// and it drives the real input path (keys, clicks, movement) instead of a mock.
+autoplay.wire({
+  valid,
+  world,
+  panel,
+  press(code) { window.RJ_API.press(code) },
+  hold(code, down) { keys[code] = down },
+  get modal() { return modal },
+  get x() { return x },
+  get z() { return z },
+  get yaw() { return yaw }, set yaw(v) { yaw = v },
+  get pitch() { return pitch }, set pitch(v) { pitch = v },
+});
 document.addEventListener("amit:team", () => { state.team = true; save() });
 if (window.DEV && DEV.on && DEV.on()) state.team = true;
 manager.onLoad = () => requestAnimationFrame(tick);

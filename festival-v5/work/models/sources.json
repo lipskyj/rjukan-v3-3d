@@ -1,4 +1,20 @@
 {
+  "villager-man": {
+    "id": "Casual_Male.glb",
+    "source": "Quaternius · Ultimate Animated Character Pack (GLB conversion via Cinevva)",
+    "url": "https://quaternius.com/packs/ultimatedanimatedcharacter.html",
+    "download": "https://cdn.cinevva.com/assets/packs/quaternius/ultimate-animated-characters/Casual_Male.glb",
+    "licence": "CC0",
+    "changes": "Kept the Idle clip and removed unused animation data."
+  },
+  "villager-woman": {
+    "id": "Casual_Female.glb",
+    "source": "Quaternius · Ultimate Animated Character Pack (GLB conversion via Cinevva)",
+    "url": "https://quaternius.com/packs/ultimatedanimatedcharacter.html",
+    "download": "https://cdn.cinevva.com/assets/packs/quaternius/ultimate-animated-characters/Casual_Female.glb",
+    "licence": "CC0",
+    "changes": "Kept the Idle clip and removed unused animation data."
+  },
   "torch": {
     "id": "3d/lighting/vintage_flashlight_01",
     "source": "Poly Haven",

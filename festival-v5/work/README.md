@@ -4,6 +4,8 @@ Open Rjukan.html in desktop Chrome or Edge with WebGL enabled. The game runs off
 
 ## Play
 
+Choose **Watch a demo** to see Ingrid collect Gran’s candle, carry it to the light stand, and test a prediction. **Stop demo** lets you explore the demo session, and **Return to my game** loads your separate saved progress. Demo sessions do not save. To check the walkthrough from source, run `node demotest.cjs` with Chrome installed.
+
 Move with WASD, hold Shift to run, and drag or use the arrow keys to look. E interacts. J opens the story journal. M toggles sound. R recalls Ingrid and her snowmobile to town.
 
 B opens Dispatch. Select a job with the mouse. Gold marks the active destination, orange marks the snowmobile and mint dots show the locals. The radar stays north up. Follow the lamps to the central bridge. The west crossing lies behind the bakery. Use E at a camera mark to capture your current view. Scroll down in Dispatch to see the latest six shots and select one to download it.
@@ -31,7 +33,7 @@ Edit world.json, rebuild and reload the HTML. The map uses metres with +x east a
 - weather sets visibility, lighting, wind and traction. Traffic uses two straight lanes on the south road. Vehicle speed is in metres per second. The town limit is in kilometres per hour.
 - Wallet and start apply to a fresh game. Change saveKey in game.js for a new save slot after incompatible changes to jobs or places.
 
-game.js contains rendering, input, simulation and story logic. template contains the HUD. The graphics use generated image backdrops and camera-facing cutouts with procedural 3D scenery. The layout is condensed and fictionalized.
+game.js contains rendering, input, simulation and story logic. template contains the HUD. The graphics use generated image backdrops and procedural 3D scenery. The reactive residents in the festival square use rigged Quaternius GLB characters with idle animation, loaded through Three.js in `villagers.js`. The GLBs are embedded in the offline build; see `models/sources.json` for credits and licenses. The layout is condensed and fictionalized.
 
 The optional smoke test uses installed Chrome and Playwright. Run node simtest.cjs from the source folder. It builds a separate instrumented check.html and writes test screenshots locally. It moves between checkpoints programmatically and exercises rewards, driving, penalties, expiry, reload and the next morning.
 
