@@ -77,9 +77,9 @@ export default {
 
   // ——— Festival story: opening, introduction and the five ideas ———
   "Psst. Ingrid. Up here in the rocks. Two months without direct sun in the square. But look at the bakery lights. Where’s their light coming from?":
-    "פסט. אינגריד. למעלה פה, בין הסלעים. חודשיים בלי שמש ישירה בכיכר. אבל תסתכלי על האורות של המאפייה. מאיפה מגיע האור שלהם?",
+    "פסְט... אינגריד! פה למעלה, בין הסלעים. כבר חודשיים אין שמש ישירה בכיכר. אבל תסתכלי על האורות במאפייה. מאיפה מגיע האור שלהם?",
   "I’m Thor, the mountain troll. From my ledge the snow’s so bright it hurts. Down here Astrid’s burning fuel to light the winter festival. Lars and Solveig want a photograph in real sunshine. Can we put daylight in this square without running electric lamps?":
-    "אני תור, הטרול מההר. מהמדף שלי השלג כל כך בהיר שכואבות העיניים. למטה אסטריד שורפת דלק כדי להאיר את פסטיבל החורף. לארס וסולוי רוצים תצלום בשמש אמיתית. האם נוכל להביא אור שמש אל הכיכר הזאת בלי להדליק מנורות חשמל?",
+    "אני תור, הטרול מההר. מכאן, על הרכס, השלג בוהק עד שכואבות העיניים. למטה, אסטריד שורפת דלק כדי להאיר את פסטיבל החורף. לארס וסולוי רוצים להצטלם בשמש אמיתית. מה את אומרת, אפשר להביא את אור השמש לכיכר בלי להדליק מנורות?",
   "I’d try the shiny sign by the bakery.": "הייתי מנסה את השלט המבריק ליד המאפייה.",
   "I thought it glowed all by itself. Can you make it shine with the snowmobile parked and the headlight off?":
     "חשבתי שהוא זוהר כולו לבד. תוכלי לגרום לו להאיר כשהמזחלת חונה והפנס שלה כבוי?",

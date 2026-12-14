@@ -1,8 +1,7 @@
 // ---- Natural spoken dialogue for the Rjukan winter festival ----
-// Browser text-to-speech only (the free Web Speech API): no keys, no paid
-// service, nothing to download. The game always shows every line as text, so
-// on a browser without any usable voice the story simply stays silent and
-// playable — nothing here may throw or block the game.
+// Hebrew story recordings are bundled; the browser reads any remaining lines.
+// Every line is captioned, so audio failure never blocks the game.
+import { hebrewRecording } from './hebrew-narration.js';
 //
 // What this module does:
 //   * voice-ready handling — voice lists load late (Chrome fires no reliable
@@ -175,17 +174,19 @@ function chunk(text, limit = 170) {
 // --- Speaking ----------------------------------------------------------------
 let token = 0; // each new line invalidates everything spoken before it
 let talking;
+let recording;
 
 function stopSpeech() {
-  if (!synth) return;
   token++;
+  recording?.pause();
+  recording = null;
   talking?.(false);
   talking = null;
-  try { synth.cancel(); } catch (e) {}
+  try { if (synth?.speaking || synth?.pending) synth.cancel(); } catch (e) {}
 }
 
 function speakLine(who, line, onTalking) {
-  if (!synth || !makeUtterance || line == null) return;
+  if (line == null) return;
   let text = "",
     part = narrator,
     parts = [];
@@ -198,11 +199,10 @@ function speakLine(who, line, onTalking) {
   }
   if (!parts[0]) return;
 
-  talking?.(false);
+  const busy = !!(synth?.speaking || synth?.pending);
+  stopSpeech();
   talking = onTalking;
-  const id = ++token;
-  const busy = !!(synth.speaking || synth.pending);
-  if (busy) try { synth.cancel(); } catch (e) {}
+  const id = token;
   // Long instructive passages get a touch more room to breathe.
   const rate = part.rate * (parts.length > 3 ? 0.96 : 1);
 
@@ -263,9 +263,32 @@ function speakLine(who, line, onTalking) {
     }, 2000);
   };
 
-  // Speaking straight after cancel() is unreliable in Chrome: give it a beat.
-  if (busy) setTimeout(() => { if (id === token) speakNext(0); }, 70);
-  else speakNext(0);
+  const speakWithBrowser = () => {
+    if (!synth || !makeUtterance || id !== token) return;
+    // Chrome needs a short gap after cancelling an utterance.
+    if (busy) setTimeout(() => speakNext(0), 70);
+    else speakNext(0);
+  };
+
+  const src = hebrew && hebrewRecording(who, line);
+  if (!src || typeof Audio === 'undefined') return speakWithBrowser();
+  const audio = recording = new Audio(src);
+  audio.volume = 0.95;
+  audio.onplaying = () => { if (recording === audio) onTalking?.(true); };
+  audio.onended = () => {
+    if (recording !== audio) return;
+    recording = null;
+    onTalking?.(false);
+  };
+  const fallback = () => {
+    if (recording !== audio) return;
+    recording = null;
+    audio.pause();
+    onTalking?.(false);
+    speakWithBrowser();
+  };
+  audio.onerror = fallback;
+  audio.play().catch(fallback);
 }
 
 const speechAvailable = () => !!synth && !!makeUtterance;
