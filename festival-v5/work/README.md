@@ -167,7 +167,8 @@ Backups of the version 4 sources sit beside the changed files (`game.v4.js`, `ch
 - **Competency model**: three light ideas (sources and reflectors, light travels straight, clear / cloudy / solid) and one inquiry skill (predicts, tests, then revises). Each has three observable levels.
 - **Task model**: every station and every found object logs actions tagged with the idea they give evidence for (`idea`, and `right` on predictions).
 - **Evidence model**: `rules` in `evidence.json` turn a logged action into points on one competency. The estimate is the clamped sum, 0 to 100. Bands: below 35 not yet, 35 to 69 emerging, 70 and up secure. Change a weight or add a rule in the JSON; no code change is needed.
-- The estimate drives the game: time earned per useful action (`timeFactor`), the hint level Thor starts from, and the mirror unlock (each idea must be explained and reach `unlock`, or be shown on a new object).
+- `bkt.js` separately estimates knowledge from checked predictions, explanations and inquiry outcomes, with an observation count. Its assumptions are not calibrated student grades. A low estimate after observed answers gives an earlier hint. Older saves start with no observations.
+- The point score drives the game: time earned per useful action (`timeFactor`), the hint level Thor starts from, and the mirror unlock (each idea must be explained and reach `unlock`, or be shown on a new object).
 - The student sees "What have I shown so far?" (Thor's menu, the goal bar cards). The same page saves `Rjukan-evidence-<name>.json`.
 - `outputs/Rjukan-Teacher-View.html` opens those files: one row per student, evidence behind each estimate, and a class board ("What our class found"). Source: `teacher-view.html`.
 
@@ -179,6 +180,8 @@ Backups of the version 4 sources sit beside the changed files (`game.v4.js`, `ch
 - `finds` are small surprises, and they carry light tags too: which five exist and what each is worth is drawn once per save, and each one can be picked up and tested at the stand like any scripted object.
 - `stalls`, `neighbours` and `moods` make the square react to progress: stalls open, neighbours come out, the locals greet you differently. The stand also lights the square directly, so an open beam brightens it and a blocked one dims it; the folk turn to the stand, their shadows swing, and one stall and one neighbour only come out while the beam is open (`beam`). The countdown shows in the world: the sky cools, the sunlit band on the north slope climbs away, a bell counts the last three minutes.
 - `pair` holds the two-player prompts (Thor's menu, "We are two players").
+- `practice.mjs` gives a 1-in-4 chance of extra daylight on a distinct experiment (up to three awards per game). Repeating an identical setting doesn't draw again. This is separate from both learning evidence and the surprise finds.
+- Narration uses the browser’s English voices, preferring natural voices when installed or available online. Device support varies; dialogue stays visible as text.
 
 ### Checks
 - `V5=1 node storytest.cjs` runs the new flows (objects, stand, gate).

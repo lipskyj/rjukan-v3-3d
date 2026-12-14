@@ -32,6 +32,8 @@ function texture(w, h, f) {
   return t;
 }
 import {collection} from "./props.js";
+import { practiceBonus } from './practice.mjs';
+import { lanternBody, dressStand } from './fixtures.js';
 let manager = new T.LoadingManager(),prop=collection(manager),
   managerLoader = new T.TextureLoader(manager);
 function photo(src) {
@@ -392,7 +394,7 @@ function lamp(x, z) {
 }
 for (let [x, z] of [
   [-4, 6],
-  [5, 4],
+  [6.35, 4.65],
   [-4.1, -7],
   [2, -7],
   [-12, -6],
@@ -4715,24 +4717,15 @@ const festival=(()=>{
  block(...places.table.slice(0,2),2.35,.87,.86);
  function lantern(parent,u,v,w){
    let g=new T.Group();parent.add(g);g.position.set(u,v,w);
-   flat(g,dark,0,.045,0,.51,.09,.51,cylinder);
-   const shell=flat(g,iceMat,0,.29,0,.46,.47,.46,cylinder);
+   const setBody=lanternBody(g,texture,scans[0]);
    const flame=flat(g,amberMat,0,.26,0,.095,.26,.095,sphere);
    const aura=new T.Sprite(new T.SpriteMaterial({map:glow,color:0xffb85e,depthWrite:false,blending:T.AdditiveBlending}));
    aura.position.y=.28;g.add(aura);
    const poolMat=pool.clone(),spot=flat(g,poolMat,0,.02,0,2,2,1,plane);spot.rotation.x=-pi/2;
-   const frost=basic(0xffd596,{map:scans[0]}),rock=lit(0x687180,{map:scans[0]});
-   const rim=flat(g,iceMat,0,.535,0,.47,.47,.055,new T.TorusGeometry(.47,.035,8,32));rim.rotation.x=-pi/2;
    const candle=flat(g,lit(0xffecbe),0,.15,0,.137,.18,.137,cylinder);
    const wick=flat(g,basic(0xff991c),0,.27,0,.05,.088,.05,sphere);
-   const bubbles=new T.Group();g.add(bubbles);
-   for(let n=0;n<36;n++){
-     const a=n*2.4,r=.008+.015*(n%6)/5;
-     flat(bubbles,snowMat,.226*cos(a),.11+(n*19%39)*.01,.226*sin(a),r,r,r,sphere)
-   }
    return (m,on,show=true)=>{
-     g.visible=show;shell.material=m===0?rock:m===1&&on?frost:iceMat;
-     rim.material=shell.material;bubbles.visible=m===1;wick.visible=candle.visible=on&&m===2;
+     g.visible=show;setBody(m,on);wick.visible=candle.visible=on&&m===2;
      flame.scale.set(.062,.16+.024*sin(clock*6),.062);flame.position.y=.33;
      flame.visible=on&&m===2;
      aura.visible=spot.visible=on&&m!==0;
@@ -4745,7 +4738,7 @@ const festival=(()=>{
    flat(table,basic(0xffffff,{map:t}),(i-1)*.73,.795,.442,.5,.124,1,plane)
  });
  const lamps=covers.map((_,i)=>lantern(table,(i-1)*.73,.86,0));
- const footlights=[[-5.6,2],[-5.6,3.6],[5.55,1.9],[5.55,3.4]].map(([a,b])=>lantern(S,a,.02,b));
+ const footlights=[[-5.6,2],[-5.6,3.6],[5.55,1.9],[5.55,2.85]].map(([a,b])=>lantern(S,a,.02,b));
  const stain=flat(pipe,pool.clone(),0,.03,.76,1.4,2,1,plane);stain.rotation.x=-pi/2;
  const patches=mirrors.map(()=>{let m=flat(S,pool.clone(),0,.046,5,6,6,1,plane);m.rotation.x=-pi/2;return m});
  function pipeAction(){
@@ -5249,18 +5242,13 @@ const valley=(()=>{
 
 import plan from './challenge.json';
 // ---- Spoken dialogue (browser text-to-speech). Every line also stays on screen as text. ----
-const voices={Thor:[.55,.9],Astrid:[1.15,1],Eirik:[.8,.95],Liv:[1.3,1.05],Lars:[1.7,1.1],Solveig:[1.8,1.08],Ingrid:[1.2,1]};
-function hushVoice(){try{speechSynthesis.cancel()}catch(e){}}
+// voice.js ranks each browser's voices, prefers the natural English ones, paces
+// lines in short sentences and stays silent without errors where no voice exists.
+import {speakLine,stopSpeech} from './voice.js';
+function hushVoice(){stopSpeech()}
 function talk(who,line){
-  if(muted||state.voiceOff||!('speechSynthesis' in window)||!line)return;
-  try{
-    speechSynthesis.cancel();
-    const u=new SpeechSynthesisUtterance(String(line).replace(/[·↺✓—]/g,', ').replace(/\s[A-Z]\s{2,}/g,' '));
-    const name=Object.keys(voices).find(n=>String(who).includes(n)),[pitch,rate]=voices[name]||[1,1];
-    const list=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
-    if(list.length)u.voice=list[(name?Object.keys(voices).indexOf(name):0)%list.length];
-    u.lang='en-GB';u.pitch=pitch;u.rate=rate;u.volume=.95;speechSynthesis.speak(u)
-  }catch(e){}
+  if(muted||state.voiceOff||!line)return;
+  try{speakLine(who,line)}catch(e){}
 }
 // ---- Background music: a slow generated winter theme, no audio files. ----
 const music=(()=>{
@@ -5321,7 +5309,12 @@ const challenge=(()=>{
   function on(row){
     if(row.action==='challenge.hint'||row.action==='challenge.dusk')return;
     if(!c.started)c.started=true;
-    for(const r of plan.rewards)if(r.action===row.action&&(!r.how||r.how===row.how))pay(r.action+':'+(r.per?r.per.split('+').map(k=>row[k]).join('/'):''),r.seconds,r.label);
+    const extra=practiceBonus(c,row);
+    const reward=plan.rewards.find(r=>r.action===row.action&&(!r.how||r.how===row.how));
+    if(reward){
+      const key=row.action+':'+(reward.per?reward.per.split('+').map(k=>row[k]).join('/'):'');
+      pay(key,reward.seconds+extra,reward.label+(extra?' + practice bonus':''));
+    }else if(extra)pay('practice:'+c.practice.awards,extra,'Extra daylight for experimenting');
     for(const idea of plan.ideas){
       const st=c.ideas[idea.id];
       if(!st.ready&&idea.evidence.some(m=>Object.entries(m).every(([k,v])=>row[k]===v))){
@@ -5364,7 +5357,14 @@ const challenge=(()=>{
   }
   function hint(auto){
     if(c.won!=null||modal)return;
-    const n=next(),st=n.id&&c.ideas[n.id],floor=st?(st.tries>=2?2:st.tries>=1||c.extensions&&mastery.score(n.id)<15?1:0):0,level=min(max(c.level,floor),2);
+    const n=next(),st=n.id&&c.ideas[n.id];
+    let floor=st?(st.tries>=2?2:st.tries>=1||c.extensions&&mastery.score(n.id)<15?1:0):0;
+    // The BKT estimate adapts where Thor starts: when the model reads the
+    // student as unlikely to already know the idea, and it has checked
+    // answers to judge by, he begins one step more supportive. Without
+    // checked answers the hint ladder stays exactly as it was.
+    if(n.id&&mastery.observations(n.id)>0&&mastery.pKnown(n.id)<0.35)floor=min(2,floor+1);
+    const level=min(max(c.level,floor),2);
     const line=st&&st.ready?n.ready:n.hints[level];
     if(!(st&&st.ready))c.level=min(2,level+1);
     c.hints++;c.idle=0;festival.guide(n.place);
@@ -5431,13 +5431,25 @@ let last = performance.now();
 // Evidence-centered design: evidence.json holds the competency model and the scoring rules.
 // Every logged action passes through here and may move one mastery estimate.
 import model from './evidence.json';
+// bkt.js holds the Bayesian knowledge tracing model. It runs beside the points:
+// same actions, separate bookkeeping, and it only moves on answers whose
+// outcome the game checked — never on passive actions.
+import {create as bktCreate, observationFromEvent as bktObservation, percent as bktPercent, PARAMS as BKT_PARAMS} from './bkt.js';
 const mastery=(()=>{
   const m=state.mastery??={score:{},levels:{},log:[],count:{},wrong:{},seen:{}};
+  m.bkt??={};
+  const bkt=bktCreate(m.bkt,BKT_PARAMS);
   for(const c of model.competencies){m.score[c.id]??=0;m.levels[c.id]??={}}
   const band=id=>[...model.bands].reverse().find(b=>m.score[id]>=b.min).label;
   const ideas=model.competencies.filter(c=>c.id!=='inquiry').map(c=>c.id);
   const average=()=>ideas.reduce((a,id)=>a+m.score[id],0)/ideas.length;
   function on(row){
+    // BKT first: one Bayesian update per checkable answer. bktObservation
+    // returns null for events without a checked outcome, so walking,
+    // collecting, testing without a prediction or asking for a hint can
+    // never move this estimate.
+    const obs=bktObservation(row);
+    if(obs)bkt.observe(obs.id,obs.correct);
     for(const r of model.rules){
       if(!Object.entries(r.when).every(([k,v])=>row[k]===v))continue;
       const id=r.idea[0]==='$'?row[r.idea.slice(1)]:r.idea;
@@ -5463,7 +5475,12 @@ const mastery=(()=>{
   evidenceHook=on;
   function report(name){
     return {version:2,product:'Rjukan Festival v5',session:state.team?'team':'student',student:name||'',pair:state.pack?.pair||null,saved:new Date().toISOString(),
-      competencies:model.competencies.map(c=>({id:c.id,name:c.name,score:m.score[c.id],band:band(c.id),levels:Object.fromEntries(Object.keys(c.levels).map(k=>[k,!!m.levels[c.id][k]])),levelNames:c.levels,evidence:m.log.filter(e=>e.idea===c.id)})),
+      competencies:model.competencies.map(c=>({id:c.id,name:c.name,score:m.score[c.id],band:band(c.id),levels:Object.fromEntries(Object.keys(c.levels).map(k=>[k,!!m.levels[c.id][k]])),levelNames:c.levels,evidence:m.log.filter(e=>e.idea===c.id),
+        // Separate from the points: a Bayesian knowledge tracing estimate of
+        // P(the student already knows it), shown with the number of checked
+        // answers behind it. estimateNote says how to read it.
+        estimate:{model:'bayesian knowledge tracing',pKnown:+bkt.pKnown(c.id).toFixed(4),likely:bktPercent(bkt.pKnown(c.id)),observations:bkt.observations(c.id)}})),
+      estimateNote:'Each competency also carries estimate.pKnown, a Bayesian knowledge tracing probability that the student already knows it. It is separate from the points: only answers with a checked outcome move it (predictions compared with the result, explanations to Thor, a revision after a wrong guess, mirror tries that converge), and it is always shown with estimate.observations, the number of such answers. With few observations it mostly reflects the model assumptions. It is a guide for conversation, not a grade.',
       challenge:state.challenge,findings:state.valley?.found||{},tested:state.pack?.tested||{},objectNames:Object.fromEntries([...worldData.objects,...worldData.finds].map(o=>[o.id,o.name])),reflection:state.festival.reflection||'',firstIdea:state.festival.idea||'',
       activeSeconds:Math.round(state.patrol.seconds),events:state.patrol.events}
   }
@@ -5474,11 +5491,16 @@ const mastery=(()=>{
   }
   const clock=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
   function view(){
-    festival.page('What you have shown','Each idea grows when you guess, test and explain. This page is also for your teacher.');
+    festival.page('What you have shown','Each idea grows when you guess, test and explain. The points show exactly what you did; the model estimate turns your checked answers into a probability. This page is also for your teacher.');
     for(const c of model.competencies){
       const box=document.createElement('div');box.className='evidence';
       const head=document.createElement('h3');head.textContent=c.name;const chip=document.createElement('span');chip.className='band b'+model.bands.findIndex(b=>b.label===band(c.id));chip.textContent=band(c.id)+'  ·  '+Math.round(m.score[c.id]);head.append(chip);box.append(head);
       const lv=document.createElement('p');lv.textContent=Object.entries(c.levels).map(([k,t])=>(m.levels[c.id][k]?'✓ ':'○ ')+t).join('     ');box.append(lv);
+      // The BKT estimate, kept visibly separate from the points and always
+      // with the number of checked answers behind it.
+      const n=bkt.observations(c.id),est=document.createElement('p');
+      est.textContent=n?'Model estimate: '+bktPercent(bkt.pKnown(c.id))+'% likely known already (Bayesian knowledge tracing) · from '+n+' checked '+(n===1?'answer':'answers')+'. Separate from the points, and still only an estimate.':'Model estimate: no checked answers yet, so none. The points above still show what you did.';
+      est.style.color='#cbb68a';est.style.fontSize='13px';est.style.margin='2px 0';box.append(est);
       const rows=m.log.filter(e=>e.idea===c.id).slice(-6);
       if(rows.length){const ul=document.createElement('ul');for(const e of rows){const li=document.createElement('li');li.textContent=(e.points>0?'+':'')+e.points+'   '+e.label+'   ·   '+clock(e.at);ul.append(li)}box.append(ul)}
       panel.append(box)
@@ -5490,6 +5512,7 @@ const mastery=(()=>{
   }
   return {
     view,report,band,average,score:id=>m.score[id]??0,
+    pKnown:id=>bkt.pKnown(id),observations:id=>bkt.observations(id),
     shown:id=>m.score[id]>=model.unlock||!!m.levels[id].transferred,
     factor:()=>model.timeFactor.find(t=>average()<t.below).times,
     get data(){return m}
@@ -5499,6 +5522,9 @@ const mastery=(()=>{
 // The world of light: world.json gives every found object one light tag, and one rule table
 // decides what light does when it meets that tag. Nothing here is scripted per object.
 import worldData from './light.json';
+// The collectibles are crafted models — painted textures, turned glass and stone, cut ice —
+// built once per object in shapes.js and shared by every copy the game keeps of each one.
+import {craft} from './shapes.js';
 const world=(()=>{
   const w=state.pack??={held:[],square:[],sent:[],where:{},tested:{},guess:{},stand:[],aside:false,covered:false,finds:{},seed:1+Math.floor(Math.random()*1e9),pair:null,told:false};
   // Surprise finds are ordinary tagged objects: which ones exist, and what each is worth, is drawn once per save.
@@ -5510,21 +5536,10 @@ const world=(()=>{
   const spot=o=>w.where[o.id]||o.pos,square=tale.places.square,bench=tale.places.table;
   const short=o=>o.name.replace(/^.*’s /,'').toLowerCase(),the=o=>/’s /.test(o.name)?o.name:'the '+o.name.toLowerCase();
   for(const o of objs)tale.places['obj:'+o.id]=[...o.pos,'Find '+o.name];
-  const ice=(c,op)=>new T.MeshPhongMaterial({color:c,transparent:true,opacity:op,shininess:90});
   function shape(o){
-    const g=new T.Group(),c=o.color||0xcccccc;
-    if(o.shape==='candle'){flat(g,lit(0xffecbe),0,.11,0,.09,.22,.09,pole);flat(g,basic(0xffb040),0,.26,0,.05,.09,.05,sphere)}
-    else if(o.shape==='pot')flat(g,lit(0x687180,{map:scans[0]}),0,.15,0,.3,.3,.3,pole);
-    else if(o.shape==='ice')flat(g,ice(c,.82),0,.15,0,.3,.3,.3,pole);
-    else if(o.shape==='jar'){flat(g,ice(0xcfeeff,.3),0,.16,0,.22,.32,.22,pole);flat(g,lit(0xb08a4a),0,.34,0,.24,.04,.24,pole)}
-    else if(o.shape==='disc'){flat(g,new T.MeshPhongMaterial({color:c,shininess:160}),0,.19,0,.28,.03,.28,pole).rotation.z=pi/2;flat(g,lit(0x333a44),0,.03,0,.05,.06,.05,pole)}
-    else if(o.shape==='sheet')flat(g,ice(0xfff6e0,.86),0,.17,0,.015,.32,.3);
-    else if(o.shape==='board')flat(g,lit(0x7a5a3a),0,.18,0,.04,.36,.3);
-    else if(o.shape==='tile')flat(g,new T.MeshPhongMaterial({color:0xdfe9f2,shininess:220,specular:0xffffff}),0,.17,0,.02,.32,.3);
-    else if(o.shape==='lamp'){flat(g,lit(0x39424d),0,.1,0,.2,.18,.2,pole);flat(g,basic(0xfff0b0),.1,.1,0,.06,.12,.12,sphere)}
-    else if(o.shape==='tin'){flat(g,new T.MeshPhongMaterial({color:c,shininess:130}),0,.12,0,.26,.17,.26,pole);flat(g,lit(0x8a929c),0,.22,0,.28,.03,.28,pole)}
-    else if(o.shape==='mitten'){flat(g,lit(c),0,.12,0,.24,.24,.32,sphere);flat(g,lit(c),.06,.2,.14,.13,.2,.13,sphere)}
-    return g
+    // candle, pot, ice, jar, disc, sheet, board, tile, lamp, tin, mitten:
+    // each is a crafted lifelike model from shapes.js, standing on the ground at y = 0.
+    return craft(o,{texture,scans,chrome})
   }
   // Things lying around the valley
   for(const o of objs){
@@ -5555,11 +5570,12 @@ const world=(()=>{
   // Everything you bring to the square waits on the delivery crate beside the stand.
   const bin=new T.Group();S.add(bin);bin.position.set(su+1.35,0,sv+.15);
   prop('crate',bin,0,0,0,[.95,.58,.72]);block(su+1.35,sv+.15,.95,.72);
+  dressStand(stand,bin,texture);
   const dropGlow=new T.Sprite(new T.SpriteMaterial({map:glow,color:0xffd9a0,depthWrite:false,blending:T.AdditiveBlending,opacity:.45}));dropGlow.position.set(0,.95,0);dropGlow.scale.setScalar(1.1);bin.add(dropGlow);
   const onCrate=Object.fromEntries(objs.map(o=>{const m=shape(o);m.scale.setScalar(.72);m.visible=false;bin.add(m);return [o.id,m]}));
   const lampOn=()=>!w.covered&&(has('candle')||has('lamp')||state.kit.torch);
-  function reading(){
-    const line=w.aside?[]:w.stand.map(by);let beam=lampOn()?100:0,back=0,self=0;
+  function reading(line=w.aside?[]:w.stand.map(by)){
+    let beam=lampOn()?100:0,back=0,self=0;
     line.forEach((o,n)=>{const r=rule(o);if(n===0)back=Math.round(beam*r.back/100);self=max(self,r.own);beam=beam*r.through/100+r.own});
     return {screen:Math.round(min(100,beam)),back,own:self}
   }
@@ -5606,6 +5622,75 @@ const world=(()=>{
     festival.reply('Close',festival.close)
   }
   const need=()=>objs.filter(o=>o.bench&&!has(o.id));
+  // Rising challenge, in its own module: two things only share the beam after their combined
+  // result is predicted. The single-object tests below stay untouched. Points already earned
+  // (challenge bonus) and the objects already tested raise the level, and in peer mode both
+  // players guess on their own first, compare and discuss, and only then does the beam answer.
+  const combo=(()=>{
+    const keyOf=(a,b)=>'pair:'+a.id+'+'+b.id;
+    // Level 0 names the outcome, level 1 asks for a numeric band, level 2 cannot be skipped.
+    const tier=()=>min(2,Math.floor((state.challenge?.bonus||0)/120)+(Object.keys(w.tested).length>=3?1:0));
+    const options=t=>t?[
+        ['bright','Bright. 70 to 100 on the screen.'],
+        ['half','Half. 30 to 69 on the screen.'],
+        ['faint','Faint. 1 to 29 on the screen.'],
+        ['dark','Dark. 0 on the screen.']
+      ]:[
+        ['bright','Bright. Nearly all the light gets through.'],
+        ['dim','A dim glow. Some light gets through.'],
+        ['dark','Dark. No light reaches the screen.']
+      ];
+    const truth=(f,t)=>f.screen===0?'dark':f.screen>=70?'bright':!t?'dim':f.screen>=30?'half':'faint';
+    // The feedback after a pair test: each thing in the line explains its share of the beam.
+    function explain(firstId,o,r){
+      const steps=[lampOn()?'the lamp sends 100':'the lamp is covered, so the beam starts dark'];
+      let beam=lampOn()?100:0;
+      for(const t of [by(firstId),o]){
+        const q=rule(t),before=Math.round(beam);
+        steps.push(q.own?'the '+short(t)+' adds its own light ('+Math.round(min(100,beam*q.through/100+q.own))+' by itself)':q.through?'the '+short(t)+' passes '+q.through+' in every hundred ('+before+' → '+Math.round(before*q.through/100)+')':'the '+short(t)+' blocks what reaches it ('+before+' → 0)');
+        beam=beam*q.through/100+q.own
+      }
+      return 'Two things in the line. '+steps.join(', then ')+'. So the screen shows '+r.screen+'.'+(r.back?' '+r.back+' bounced back toward the lamp.':' Nothing bounced back toward the lamp.')+(r.own?' Something here shines by itself.':'')+' What gets past the first must also pass the second.'
+    }
+    function reveal(a,o,k,f,t,picks){
+      const opts=options(t),label=id=>opts.find(x=>x[0]===id)[1],right=picks.map(p=>p===truth(f,t));
+      w.guess[k]={picks,level:t,peer:!!w.pair};
+      patrol.event('stand.pairPredict',{pair:a.id+'+'+o.id,level:t,peer:!!w.pair,choices:picks,right,screen:f.screen,back:f.back});
+      if(right.some(Boolean))challenge.pay('combo:'+a.id+'+'+o.id,15,'Pair predicted  ·  '+short(a)+' + '+short(o));
+      const note=w.pair
+        ?'   '+w.pair.a+' guessed: “'+label(picks[0])+'”'+(right[0]?'  ✓':'  ↺')+'   ·   '+w.pair.b+' guessed: “'+label(picks[1])+'”'+(right[1]?'  ✓':'  ↺')
+        :mark(label(picks[0]),right[0]);
+      save();place(o,true,note)
+    }
+    function ask(a,o){
+      const k=keyOf(a,o)+(w.pair?':peer':'')+(w.covered?':covered':''),t=tier();
+      if(w.guess[k]!=null)return place(o,true,'');   // this pair was already predicted
+      const f=reading([a,o]),opts=options(t);
+      const question='The lamp is '+(w.covered?'covered':'on')+'. With '+the(a)+' first and '+the(o)+' behind it, how bright will the screen be?';
+      if(!w.pair){
+        festival.page('Light test stand',question);
+        festival.reply('Two of us are playing  ·  we guess one each',()=>world.pairUp(()=>ask(a,o)));
+        opts.forEach(([id,text])=>festival.reply(text,()=>reveal(a,o,k,f,t,[id])));
+        if(t<2)festival.reply('I’ll guess later.',()=>choose(o,true));
+        festival.reply('Back to the stand',()=>menu());
+        return
+      }
+      const p=w.pair,askBoth=question;
+      festival.page('Two at the stand',p.a+' first. '+p.b+', look away. '+askBoth);
+      opts.forEach(([id,text])=>festival.reply(text,()=>{
+        festival.page('Two at the stand','Chosen. Pass the screen to '+p.b+'. '+p.a+', no hints. '+askBoth);
+        opts.forEach(([id2,text2])=>festival.reply(text2,()=>{
+          const ga=opts.find(x=>x[0]===id)[1],gb=opts.find(x=>x[0]===id2)[1];
+          festival.page('Two at the stand',p.a+' guessed “'+ga+'”. '+p.b+' guessed “'+gb+'”. '+(id===id2?'You agree. Each say why in one sentence, then test the pair.':'You disagree. Take turns defending your guesses, then let the beam decide.'));
+          festival.reply('Test the pair',()=>reveal(a,o,k,f,t,[id,id2]));
+          festival.reply('Back to the stand',()=>menu())
+        }));
+        festival.reply('Back to the stand',()=>menu())
+      }));
+      festival.reply('Back to the stand',()=>menu())
+    }
+    return {ask,explain}
+  })();
   // The stand: guess first, then the rule table answers.
   function menu(msg){
     if(!(has('candle')||has('lamp')||state.kit.torch)){
@@ -5618,7 +5703,7 @@ const world=(()=>{
     if(line.length)festival.reply(w.aside?'Slide it back into the line':'Slide it out of the line',aside);
     if(line.length)festival.reply(w.covered?'Uncover the lamp':'Cover the lamp',cover);
     for(const o of rest.filter(o=>!w.tested[o.id]))festival.reply('Test '+the(o),()=>choose(o,false));
-    if(line.length===1&&!w.aside&&rest.length)festival.reply('Add a second thing behind '+the(line[0]),()=>{festival.page('Light test stand','What goes behind '+the(line[0])+'?');for(const o of rest)festival.reply(o.name,()=>choose(o,true));festival.reply('Back',()=>menu())});
+    if(line.length===1&&!w.aside&&rest.length)festival.reply('Add a second thing behind '+the(line[0]),()=>{festival.page('Light test stand','What goes behind '+the(line[0])+'? Predict the combined beam first, then test.');for(const o of rest)festival.reply(o.name,()=>combo.ask(line[0],o));festival.reply('Back',()=>menu())});
     for(const o of rest.filter(o=>w.tested[o.id]))festival.reply('Test '+the(o)+' again',()=>choose(o,false));
     if(line.length)festival.reply('Clear the stand',()=>{w.stand=[];w.aside=false;w.covered=false;save();menu()});
     const out=objs.filter(o=>status(o.id)==='world').sort((a,b)=>a.seconds-b.seconds)[0];
@@ -5642,7 +5727,7 @@ const world=(()=>{
     const r=reading();patrol.event('stand.test',{object:o.id,idea:rule(o).idea,tag:o.tag,screen:r.screen,back:r.back,own:r.own,behind:first});
     if(add)patrol.event('stand.combine',{pair:first+'+'+o.id,screen:r.screen});
     save();
-    menu((add?'Two things in the line. What gets past the first must also pass the second.':rule(o).says)+note)
+    menu((add?combo.explain(first,o,r):rule(o).says)+note)
   }
   function aside(){
     const o=by(w.stand[0]),q=worldData.asidePrediction,flip=n=>{
@@ -5751,7 +5836,14 @@ const world=(()=>{
     for(const id in onStand)onStand[id].visible=w.stand.includes(id);
     const waiting=w.square.filter(id=>!w.stand.includes(id));
     dropGlow.visible=waiting.length>0;
-    waiting.forEach((id,n)=>{const m=onCrate[id];m.visible=true;m.position.set((n%3-1)*.34,.64,(Math.floor(n/3)-.3)*.3);m.rotation.y+=dt*1.4});
+    const columns=waiting.length<=6?3:waiting.length<=12?4:5;
+    const rows=Math.ceil(waiting.length/columns);
+    waiting.forEach((id,n)=>{
+      const m=onCrate[id],row=Math.floor(n/columns),count=min(columns,waiting.length-row*columns);
+      m.visible=true;m.scale.setScalar(min(.76,2.25/columns,1.72/rows));
+      m.position.set((n%columns-(count-1)/2)*.9/columns,.596,((rows-1)/2-row)*.64/rows);
+      m.rotation.y=-.16+.12*(n%3)
+    });
     for(const id in onCrate)if(!waiting.includes(id))onCrate[id].visible=false;
     bounce.visible=r.back>5;bounce.position.set(-.42,.9,w.aside?.34:0);bounce.scale.setScalar(.25+r.back/100*.9);
     own.visible=r.own>0&&!w.aside;own.position.set(-.22,.92,0);own.scale.setScalar(.9+.06*sin(sinceTown*7));
@@ -5768,9 +5860,9 @@ const world=(()=>{
     close:()=>hypot(x-su,z-sv)<2.3,
     mood:i=>worldData.moods[reading().screen>=70?4:min(3,level())]?.[i],
     give(id){if(!has(id))w.square.push(id)},
-    pairUp(){
+    pairUp(resume){
       const q=worldData.pair;festival.page('Two players',q.ask);
-      const one=name=>{festival.page('Two players',q.ask2);field(n2=>{w.pair={a:name,b:n2,swaps:0};patrol.event('pair',{});save();festival.close();festival.note('Thor','Welcome, '+name+' and '+n2+'. '+name+' walks. '+n2+' guesses first. I’ll tell you when to swap.',12)})};
+      const one=name=>{festival.page('Two players',q.ask2);field(n2=>{w.pair={a:name,b:n2,swaps:0};patrol.event('pair',{});save();if(resume)return resume();festival.close();festival.note('Thor','Welcome, '+name+' and '+n2+'. '+name+' walks. '+n2+' guesses first. I’ll tell you when to swap.',12)})};
       const field=fn=>{const f=document.createElement('input');f.type='text';f.maxLength=20;f.placeholder='First name  ·  Enter';f.className='evidenceName';f.onkeydown=e=>{if(e.code==='Enter'&&f.value.trim())fn(f.value.trim());if(e.code!=='Escape')e.stopPropagation()};panel.append(f);f.focus()};
       field(one);festival.reply('Not now',festival.close)
     },
