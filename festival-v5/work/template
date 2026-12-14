@@ -188,6 +188,57 @@ body.working #hud>:not(header):not(#toast){display:none!important}body.working h
 #panel .tune button{width:auto;color:#ffda97;margin:0}
 #work #take[hidden]{display:none}
 </style><nav><button id=take type=button>G　Pack spare torch</button><button id=fieldnotes>J　Journal</button><button id=leave>Esc　Step away</button></nav><div id=pins></div><div id=reading></div><div id=annotation hidden></div><div id=actions></div><div id=kitbar></div><button id=capture>Save reading</button><div id=notebook hidden></div></div><button id=access hidden>L　Light bench</button>
+<style>
+#language{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;border:0;margin:0;padding:0;background:linear-gradient(165deg,#101f36,#31536b 60%,#ecae71);color:#fff;text-align:center;overflow:auto}
+#language[open]{display:grid;place-items:center}
+#language .valley{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#language section{position:relative;width:min(430px,92vw);padding:34px 20px;border:1px solid #f8dcab55;background:#102338f5;border-radius:24px;box-shadow:0 20px 72px #06132166}
+#language h2{font:700 clamp(30px,6vw,40px)/1.15 Arial,sans-serif;margin:12px 0 5px;color:#ffdfa3}
+#language p{font:22px Georgia,serif;margin:0 0 26px}
+#language small{font:600 14px Arial,sans-serif;color:#c9dfec;letter-spacing:normal}
+#language nav{margin-top:14px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+#language button{display:block;width:145px;max-width:100%;height:50px;border:1px solid #a7c4d4;background:#243e53;border-radius:14px;color:white;font:bold 19px Arial,sans-serif;cursor:pointer}
+#language button[lang=he]{color:#102338;background:#ffdfa3;border-color:#ffdfa3}
+#language button:is(:hover,:focus-visible){outline:3px solid white;outline-offset:4px}
+html[lang=he] body :is(button,small,h1,h2,h3,p,label,select,textarea,input,summary,#storyVoice,#status,#prompt,#quest,#toast,#panel,#learningGuide,#work){font-family:Arial,sans-serif!important;letter-spacing:normal!important}
+html[lang=he] body :is(#learningGuide,#storyVoice,#panel,#stationList,#notebook,#mapCard,#demoBar) :is(button,p,li,label,textarea,select,input,a),html[lang=he] #hud #storyVoice,html[lang=he] #hud #panel,html[lang=he] #lhGoal{text-align:start}
+html[lang=he] :is(kbd,#lhClock,#compass,#valleyMap,#measure,input[type=range]){direction:ltr;unicode-bidi:isolate}
+html[lang=he] #hud footer{justify-content:flex-end}
+html[lang=he] #hud .answerNav span{direction:ltr}
+html[lang=he] #storyVoice .gotIt{margin-left:0;margin-right:auto}
+html[lang=he] #storyVoice .captionLine strong{margin:0 0 0 .35em}
+html[lang=he] #hud header small,html[lang=he] #hud #quest small{letter-spacing:normal}
+</style>
+<dialog id="language" aria-labelledby="chooseLanguage">
+<svg class="valley" viewBox="0 0 1200 740" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<circle cx="927" cy="178" r="59" fill="#ffdc99"/><circle cx="927" cy="178" r="80" fill="#ffdc9914"/>
+<path fill="#628096" d="M0 400 240 170 540 407 800 336 1040 230 1200 337V740H0Z"/>
+<path fill="#d0e3ec" d="M124 281 240 170 350 257 261 219 224 240 202 233ZM939 275 1040 230 1110 277 1041 253Z"/>
+<path fill="#254259" d="M0 336 199 413 291 379 603 580 1002 413 1200 320V740H0Z"/>
+<path fill="#102338" d="M0 451 186 504 400 595 669 626 874 578 1200 444V740H0Z"/>
+<path fill="#ffdfa3" opacity=".38" d="M924 179 246 192 611 633 643 632 256 196Z"/>
+<path stroke="#fff4dc" stroke-width="5" d="m239 182 19 18"/>
+<path fill="#38576a" d="M500 640v-31l22-19 22 19v31m19 0v-24l18-16 19 16v24m18 0v-42l25-22 25 22v42m18 0v-25l17-15 19 15v25"/>
+<path stroke="#ffdb99" stroke-width="8" d="M518 619h9m49 4h9m54-10h10m48 10h10"/>
+</svg>
+<section><small>RJUKAN &nbsp; · &nbsp; ריוקאן</small><h2 lang="he" dir="rtl">פסטיבל החורף</h2><p>The Winter Festival</p>
+<small id="chooseLanguage"><span lang="he" dir="rtl">בחרו שפה</span> &nbsp;·&nbsp; Choose a language</small>
+<nav><button lang="en">English</button><button lang="he" dir="rtl" autofocus>עברית</button></nav></section>
+</dialog>
 <script>
+function startFestival(lang){
+  document.documentElement.lang=lang;
+  document.documentElement.dir=lang==='he'?'rtl':'ltr';
+  document.getElementById('language').remove();
 GAME
+}
+{
+  const picker=document.getElementById('language'), query=new URLSearchParams(location.search);
+  const lang=query.get('lang');
+  if(window.RJ_ENTRY==='festival' && !['en','he'].includes(lang) && query.get('demo')!=='1'){
+    picker.addEventListener('cancel',e=>e.preventDefault());
+    for(const button of picker.querySelectorAll('button'))button.onclick=()=>startFestival(button.lang);
+    picker.showModal();
+  }else startFestival(lang==='he'?'he':'en');
+}
 </script></body></html>

@@ -29,6 +29,7 @@ const { chromium } = require('playwright-core');
       Uint8Array.fromBase64 ??= text => Uint8Array.from(atob(text), ch => ch.charCodeAt(0));
     });
     await page.goto(pathToFileURL(path.join(temp, 'outputs', 'Rjukan-Festival.html')).href);
+    await page.getByRole('button', { name: 'English' }).click();
     await page.waitForFunction(() => window.tickDemo);
     await page.evaluate(() => { window.RJ_API.state.cash = 777; });
     await page.getByRole('button', { name: 'Start here · Guide' }).click();

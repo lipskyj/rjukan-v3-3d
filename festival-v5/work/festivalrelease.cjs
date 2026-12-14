@@ -5,7 +5,7 @@ const fs=require('fs'),assert=require('assert');
  try{
  const p=await browser.newPage({viewport:{width:1280,height:800}});
  const errors=[];p.on('pageerror',e=>errors.push(e.message));
- await p.goto(require('url').pathToFileURL(require('path').resolve('../outputs/Rjukan-Festival.html')).href);
+ await p.goto(require('url').pathToFileURL(require('path').resolve('../outputs/Rjukan-Festival.html')).href+'?lang=en');
  const click=label=>p.getByRole('button',{name:label}).first().click({timeout:40000});
  const key=k=>p.keyboard.press(k);
  await p.locator('#storyVoice').filter({hasText:'Thor'}).waitFor();

@@ -1,3 +1,4 @@
+import {localize, localizeView} from './locale.js';
 import * as T from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 const $ = (id) => document.getElementById(id),
@@ -428,7 +429,7 @@ function label(str) {
       c.fillStyle = "#ffe4b7";
       c.font = "62px Georgia";
       c.textAlign = "center";
-      c.fillText(str, 384, 84);
+      c.fillText(localize(str), 384, 84, 740);
     }),
   });
 }
@@ -1948,7 +1949,7 @@ function positionRide() {
     c.font = "bold 74px Consolas";
     c.fillText(String(Math.round(abs(speed) * 3.6)).padStart(2, "0"), 16, 85);
     c.font = "26px Segoe UI";
-    c.fillText("KM/H", 129, 82);
+    c.fillText(localize("KM/H"), 129, 82);
     c.fillStyle = "#a2eddc";
     c.fillRect(18, 105, (220 * abs(speed)) / 13, 6);
     dialCanvas.needsUpdate = true;
@@ -2234,7 +2235,7 @@ function mapDraw() {
   if (target) icon(target.x, target.z, "#ffdb89", pi / 4);
   c.fillStyle = "white";
   c.font = "bold 22px Segoe UI";
-  c.fillText("N", -8, -131);
+  c.fillText(document.documentElement.lang==='he'?'צ':'N', -8, -131);
   c.rotate(yaw);
   c.beginPath();
   c.moveTo(0, -19);
@@ -2584,7 +2585,7 @@ const study = (() => {
         c.font = "bold 40px Georgia";
         c.textAlign = "center";
         c.fillStyle = "#ffe2af";
-        c.fillText(txt, 192, 62);
+        c.fillText(localize(txt), 192, 62, 366);
       }),
     });
   for (let [u, v, name] of [
@@ -4350,7 +4351,7 @@ const patrol = (() => {
    s.beacon.material.color.set(d.done?0x72ffe0:0x374452);
    if(d.done&&s.id==='return')r={...r,end:85,edges:'sharp'};
    c.fillStyle='#0c1821';c.fillRect(0,0,512,320);
-   c.textAlign='center';c.fillStyle=d.done?'#79ffe0':'#fac17b';c.font='bold 28px Arial';c.fillText(s.name.toUpperCase(),256,43);
+   c.textAlign='center';c.fillStyle=d.done?'#79ffe0':'#fac17b';c.font='bold 28px Arial';c.fillText(localize(s.name.toUpperCase()),256,43,490);
    const light=n=>n?'rgb(255,220,135)':'#1c2932';
    c.save();
    if(s.id==='split'){
@@ -4364,7 +4365,7 @@ const patrol = (() => {
      c.globalAlpha=min(1,r.end/78);
      c.fillStyle=light(r.end);c.beginPath();c.moveTo(130,114);for(const [a,b] of [[275,114],[275,65],[390,150],[275,232],[275,183],[130,183]])c.lineTo(a,b);c.fill();
    }
-   c.restore();c.fillStyle='#e3edf3';c.font='27px Arial';c.fillText(d.done?'✓  IN SERVICE':s.modes[d.mode],256,290);s.tex.needsUpdate=true;
+   c.restore();c.fillStyle='#e3edf3';c.font='27px Arial';c.fillText(localize(d.done?'✓  IN SERVICE':s.modes[d.mode]),256,290,490);s.tex.needsUpdate=true;
  }
  const nearest=()=>sites.filter(s=>distance(s.pos)<10&&z>s.pos[1]-.4).sort((a,b)=>(a.id===p.track&&!a.d.done?-1:b.id===p.track&&!b.d.done?1:distance(a.pos)-distance(b.pos)))[0];
  const missing=s=>s.need.filter(id=>!state.kit.bag.includes(id)).map(id=>gearData.tools.find(t=>t.id===id));
@@ -4579,7 +4580,7 @@ const festival=(()=>{
    panel.querySelector('h2').textContent=who;panel.querySelector('p').textContent=line;panel.scrollTop=0;talk(who,line);
  }
  function reply(label,fn){
-   const b=document.createElement('button');b.className='reply';b.textContent=label;b.onclick=fn;panel.append(b)
+   const b=document.createElement('button');b.className='reply';if(autoplay.demo)b.dataset.demoLabel=label;b.textContent=label;b.onclick=fn;panel.append(b)
  }
  function write(placeholder,saveText){
    const field=document.createElement('input');field.type='text';field.maxLength=200;field.placeholder=placeholder;
@@ -4715,7 +4716,7 @@ const festival=(()=>{
    }
  }
  covers.forEach((c,i)=>{
-   const t=texture(384,96,ctx=>{ctx.fillStyle='#202829';ctx.fillRect(0,0,384,96);ctx.fillStyle='#ffe4ae';ctx.textAlign='center';ctx.font='bold 44px Georgia';ctx.fillText(c.maker,192,62)});
+   const t=texture(384,96,ctx=>{ctx.fillStyle='#202829';ctx.fillRect(0,0,384,96);ctx.fillStyle='#ffe4ae';ctx.textAlign='center';ctx.font='bold 44px Georgia';ctx.fillText(localize(c.maker),192,62,366)});
    flat(table,basic(0xffffff,{map:t}),(i-1)*.73,.795,.439,.46,.1,1,plane).rotation.x=-.18
  });
  const lamps=covers.map((_,i)=>lantern(table,(i-1)*.73,.86,0));
@@ -4900,7 +4901,7 @@ const festival=(()=>{
    R.render(S,cam);
    const frame=document.createElement('canvas');frame.width=880;frame.height=600;
    const ctx=frame.getContext('2d');ctx.fillStyle='#f3eee0';ctx.fillRect(0,0,880,600);
-   ctx.drawImage(R.domElement,15,15,850,531);ctx.fillStyle='#364050';ctx.font='italic 23px Georgia';ctx.fillText('Rjukan    /    Our winter sun                                       Winter festival',28,581);
+   ctx.drawImage(R.domElement,15,15,850,531);ctx.fillStyle='#364050';ctx.font='italic 23px Georgia';ctx.fillText(localize('Rjukan    /    Our winter sun                                       Winter festival'),28,581);
    faces.forEach((a,i)=>{a.position.copy(keep[i][0]);a.rotation.y=keep[i][1]});
    bg.position.copy(backdrop);peaks.position.copy(backdrop);sled.visible=sledVisible;
    state.photos.unshift({src:frame.toDataURL('image/jpeg',.87),caption:'Winter festival · Ingrid’s friends'});state.photos.length=min(6,state.photos.length);
@@ -5234,7 +5235,7 @@ import {speakLine,stopSpeech} from './voice.js';
 function hushVoice(){stopSpeech()}
 function talk(who,line){
   if(muted||state.voiceOff||!line)return;
-  try{speakLine(who,line,who.startsWith('Thor')?festival.hud.talking:undefined)}catch(e){}
+  try{speakLine(who,localize(line),who.startsWith('Thor')?festival.hud.talking:undefined)}catch(e){}
 }
 // ---- Background music: a slow generated winter theme, no audio files. ----
 const music=(()=>{
@@ -5552,7 +5553,7 @@ const world=(()=>{
   const bounce=new T.Sprite(new T.SpriteMaterial({map:glow,color:0xffd9a0,depthWrite:false,blending:T.AdditiveBlending}));stand.add(bounce);
   const own=new T.Sprite(new T.SpriteMaterial({map:glow,color:0xfff0c0,depthWrite:false,blending:T.AdditiveBlending}));stand.add(own);
   const onStand=Object.fromEntries(objs.map(o=>{const m=shape(o);m.visible=false;stand.add(m);return [o.id,m]}));
-  const sign=texture(256,64,ctx=>{ctx.fillStyle='#202829';ctx.fillRect(0,0,256,64);ctx.fillStyle='#ffe4ae';ctx.textAlign='center';ctx.font='bold 30px Georgia';ctx.fillText('LIGHT TEST',128,42)});
+  const sign=texture(256,64,ctx=>{ctx.fillStyle='#202829';ctx.fillRect(0,0,256,64);ctx.fillStyle='#ffe4ae';ctx.textAlign='center';ctx.font='bold 30px Georgia';ctx.fillText(localize('LIGHT TEST'),128,42,246)});
   flat(stand,basic(0xffffff,{map:sign}),0,.665,.315,.44,.073,1,plane);
   // Everything you bring to the square waits on the delivery crate beside the stand.
   const bin=new T.Group();S.add(bin);bin.position.set(su+1.35,0,sv+.15);
@@ -5988,4 +5989,5 @@ if(!autoplay.demo)guideDialog=learningGuide({
 });
 document.addEventListener("amit:team", () => { state.team = true; save() });
 if (window.DEV && DEV.on && DEV.on()) state.team = true;
+localizeView();
 manager.onLoad = () => requestAnimationFrame(tick);

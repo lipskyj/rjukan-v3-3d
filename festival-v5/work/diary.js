@@ -10,7 +10,8 @@ export function renderDiary(parent, game, make, button, review) {
   const data=game.diary();
   make('p','This diary stays on this device with your game. Your notes are not scored.',parent);
   make('h3','My first idea',parent);
-  make('p',data.first||data.notes[0]||'No first idea recorded yet. You can write an assumption below.',parent);
+  const first=make('p',data.first||data.notes[0]||'No first idea recorded yet. You can write an assumption below.',parent);
+  if(!data.first&&data.notes.length)first.translate=false;
   if(review){
     make('h3','The solution we built',parent);
     make('p','Three mirrors on the north ridge reflect sunlight onto the square; their motors follow the sun.',parent);
@@ -18,7 +19,9 @@ export function renderDiary(parent, game, make, button, review) {
     topics.forEach(([title,example,hebrew])=>{
       const section=make('section','',parent);
       make('h3',title,section);
-      const original=make('small',hebrew,section);original.lang='he';original.dir='rtl';
+      if(document.documentElement.lang!=='he'){
+        const original=make('small',hebrew,section);original.lang='he';original.dir='rtl';
+      }
       make('p',example,section);
     });
   }
@@ -38,7 +41,7 @@ export function renderDiary(parent, game, make, button, review) {
   text.value=review?data.reflection?.text||'':'';
   const submit=button(review?'Save reflection':'Save diary note',form,()=>{});submit.type='submit';
   const status=make('p','',form);status.setAttribute('role','status');
-  const list=make('ul','',parent);
+  const list=make('ul','',parent);list.translate=false;
   function entries(){list.replaceChildren();for(const note of game.diary().notes.slice().reverse())make('li',note,list)}
   entries();
   form.onsubmit=e=>{

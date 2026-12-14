@@ -51,6 +51,7 @@ export const autoplay = {
     `;
     document.head.append(style);
     document.body.append(control);
+    url.searchParams.set('lang',document.documentElement.lang);
     const playUrl = new URL(url); playUrl.searchParams.delete('demo');
     const watchUrl = new URL(url); watchUrl.searchParams.set('demo', '1');
     const link = (text, href) => Object.assign(document.createElement('a'), { textContent:text, href });
@@ -115,7 +116,7 @@ export const autoplay = {
       options.textContent = alternatives;
     };
     const choose = text => {
-      const answer = [...game.panel.querySelectorAll('button')].find(b => b.textContent.includes(text));
+      const answer = [...game.panel.querySelectorAll('button')].find(b => (b.dataset.demoLabel || b.textContent).includes(text));
       if (!answer || !game.modal) throw Error(`Missing demo answer: ${text}`);
       answer.click();
     };

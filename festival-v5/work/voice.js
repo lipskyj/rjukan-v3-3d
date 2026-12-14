@@ -27,6 +27,9 @@ const makeUtterance =
     ? window.SpeechSynthesisUtterance
     : null;
 
+const hebrew = typeof document !== 'undefined' && document.documentElement.lang === 'he';
+const language = hebrew ? 'he-IL' : 'en-GB';
+const matchesLanguage = v => (hebrew ? /^(he|iw)(?:[-_]|$)/i : /^en(?:[-_]|$)/i).test(v.lang);
 const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
 
 // Delivery per character. Pitch and rate stay close to human range: the old
@@ -62,7 +65,9 @@ function scoreVoice(v) {
   if (!v || !v.lang) return -1000;
   const lang = String(v.lang).toLowerCase().replace("_", "-");
   let s = 0;
-  if (lang === "en-gb") s += 30; // the game is written in British English
+  if (!matchesLanguage(v)) return -1000;
+  if (hebrew) s += lang === 'he-il' ? 30 : 18;
+  else if (lang === "en-gb") s += 30;
   else if (lang === "en-us") s += 26;
   else if (lang === "en" || lang.indexOf("en-") === 0) s += 18;
   else return -1000; // not English: kept only as a last-resort list
@@ -78,8 +83,8 @@ function scoreVoice(v) {
   return s;
 }
 
-let pool = []; // good English voices, best first
-let spare = []; // non-English voices, only if nothing English exists
+let pool = []; // preferred-language voices, best first
+let spare = []; // other voices, including lower-ranked matches
 
 function rankAll(list) {
   const ranked = list
@@ -113,7 +118,7 @@ function refresh() {
 }
 
 function pickVoice(n) {
-  const list = pool.length ? pool : spare.filter(v => /^en(?:[-_]|$)/i.test(v.lang));
+  const list = pool.length ? pool : spare.filter(matchesLanguage);
   return list.length ? list[((n % list.length) + list.length) % list.length] : null;
 }
 
@@ -138,8 +143,8 @@ function spokenText(line) {
     .replace(/[·•]/g, ", ") // separator dots become breath pauses
     .replace(/[—–]/g, ", ") // dashes become pauses, not "dash"
     .replace(/…/g, ", ")
-    .replace(/✓/g, ". That's right.")
-    .replace(/↺/g, ". Not quite, try again.")
+    .replace(/✓/g, hebrew ? ". נכון." : ". That's right.")
+    .replace(/↺/g, hebrew ? ". לא בדיוק." : ". Not quite, try again.")
     .replace(/([.!?])\s*,\s*/g, "$1 ") // a pause after a full stop reads oddly
     .replace(/\s+/g, " ")
     .replace(/\s+([,.!?;:])/g, "$1")
@@ -215,11 +220,11 @@ function speakLine(who, line, onTalking) {
     let u;
     try {
       u = new makeUtterance(parts[i]);
-      const voice = localOnly ? [...pool, ...spare].find(v => v.localService && /^en/i.test(v.lang)) : pickVoice(part.pick);
+      const voice = localOnly ? [...pool, ...spare].find(v => v.localService && matchesLanguage(v)) : pickVoice(part.pick);
       if (voice) {
         u.voice = voice;
-        u.lang = voice.lang || "en-GB";
-      } else u.lang = "en-GB"; // let the browser pick its own default
+        u.lang = voice.lang || language;
+      } else u.lang = language; // let the browser pick its own default
       // Neural voices already provide natural intonation. Don't pitch-shift them.
       u.pitch = /natural|neural|premium|enhanced/i.test(voice?.name) ? 1 : clamp(part.pitch, .88, 1.1);
       u.rate = clamp(rate, 0.1, 3);
@@ -264,7 +269,7 @@ function speakLine(who, line, onTalking) {
 }
 
 const speechAvailable = () => !!synth && !!makeUtterance;
-const hasEnglishVoice = () => pool.length > 0;
+const hasEnglishVoice = () => !hebrew && pool.length > 0;
 
 // Internal helpers, for tests only. Not part of the game's runtime API.
 const __test = {
