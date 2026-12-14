@@ -40,6 +40,7 @@ import { dressSled, marketStall, roadCar, worktable } from './scenery.js';
 import { learningGuide } from './learning.js';
 let guideDialog;
 import { simplifyHud } from './hud.js';
+import { objectTrail, thorHud } from './thor-guide.js';
 simplifyHud();
 let manager = new T.LoadingManager(),prop=collection(manager),
   managerLoader = new T.TextureLoader(manager);
@@ -1381,6 +1382,7 @@ function goalText() {
 onkeydown = (e) => {
   if(guideDialog?.open)return; // Native film controls and Escape belong to the dialog.
   if(autoplay.watching&&!e.demo){autoplay.key(e);return}
+  if(e.target?.closest?.('#storyVoice button')&&['Enter','Space'].includes(e.code))return;
   if (!modal && e.code === "KeyU" && !e.repeat) {
     document.body.classList.toggle("clearview");
     return;
@@ -2204,6 +2206,7 @@ function mapDraw() {
   }
   for (let l of mirrors) rect(l.x - 2.5, l.z - 0.6, 5, 1.2, "#b2cbc9");
   valley.radarLayer(c);
+  world.drawTrail(c);
   c.restore();
   function icon(u, v, color, rotate) {
     let a = 6 * (u - x),
@@ -4557,19 +4560,21 @@ const festival=(()=>{
  const nearPlace=id=>hypot(x-places[id][0],z-places[id][1])<3.05;
  const has=id=>state.kit.bag.includes(id);
  const log=(kind,data={})=>{patrol.event('festival.'+kind,data);save()};
- const banner=document.createElement('div');banner.id='storyVoice';$('hud').append(banner);
+ const hud=thorHud($('hud')),{banner,face,resting,button,prize}=hud;
  const caption=document.createElement('p'),speaker=document.createElement('strong'),lineText=document.createTextNode('');
- caption.className='captionLine';caption.append(speaker,lineText);
+ caption.className='captionLine';caption.setAttribute('aria-live','polite');caption.append(speaker,lineText);
  const actions=document.createElement('div'),cueButton=document.createElement('button'),dismiss=document.createElement('button');
  actions.className='captionActions';dismiss.className='gotIt';dismiss.textContent='Got it';
- dismiss.onclick=()=>{hush();cueButton.focus()};actions.append(cueButton,dismiss);banner.append(caption,actions);
- let until=0,clock=0,context='',intro=0,watch=0,said=null,shown=0;
+ face.onclick=menu;button.onclick=()=>world.toggleTrail();hud.active(false);
+ dismiss.onclick=()=>{hush();hushVoice();face.focus()};actions.append(button,cueButton,dismiss);banner.append(caption,actions,prize);
+ let until=0,clock=0,context='',intro=0,watch=0,said=null,shown=0,thorPage=false;
  function speak(who,line,seconds=8){talk(who,line);speaker.textContent=who+' ·';lineText.textContent=line;caption.scrollTop=0;until=clock+max(seconds,600);said=[x,z];shown=clock}
  function hush(){until=0;said=null}
  function page(who,line){
    if(modal)close();keys={};speed=0;drag=false;modal='festival';
    panel.hidden=false;panel.className='conversation';
    panel.innerHTML='<small>RJUKAN　 /　 WINTER FESTIVAL</small><h2></h2><p></p>';
+   thorPage=who.startsWith('Thor');
    panel.querySelector('h2').textContent=who;panel.querySelector('p').textContent=line;panel.scrollTop=0;talk(who,line);
  }
  function reply(label,fn){
@@ -4739,7 +4744,7 @@ const festival=(()=>{
    const lack=world.need();
    if(lack.length){
      page('Lars',(lack.length===3?'We can’t start yet. ':'Nearly there. ')+'The bench still needs: '+lack.map(o=>o.name).join(', ')+'.   '+lack[0].where);
-     for(const o of lack)reply('Show me the way to '+o.name,()=>follow('obj:'+o.id));
+     for(const o of lack)reply('Show me the way to '+o.name,()=>{close();world.toggleTrail(o.id)});
      reply('Test something on the light stand',()=>world.menu());reply('Step away',close);return
    }
    if((f.guess??={}).shell==null){
@@ -4846,8 +4851,12 @@ const festival=(()=>{
    const K=near?'C   ':'E   ',cue=at==='generator'?K+'Switch generator '+(f.off?'on':'off'):at==='pipe'?(f.ice?K+'Grocer':!has('torch')?K+'Examine the pipe':!state.kit.torch?'H   Light torch':f.pipe===0?K+'Shine into pipe':f.pipe===1?K+'Spread the beam':K+'Help the plumber'):at==='table'?(world.atStand()?K+'Light test stand':world.need().length?K+'Lantern bench':'Z   Move candle    /    C   '+covers[f.cover].name+(f.guess?.shell!=null?'   ·   '+covers[f.cover].reading:'')):at==='motor'?K+'Tracking motors':'I   Talk to Thor';
    if(said&&hypot(x-said[0],z-said[1])>14)hush();
    const speaking=clock<until,late=speaking&&clock-shown>3;
-   banner.hidden=!!modal||driving||(!speaking&&!at&&clock>18);
-   caption.hidden=!speaking;dismiss.hidden=!late;
+   const portraitOnly=modal==='festival'&&thorPage;
+   banner.hidden=!!(driving||autoplay.watching||(modal&&!portraitOnly));
+   banner.classList.toggle('portraitOnly',portraitOnly);
+   face.disabled=portraitOnly;actions.hidden=portraitOnly;resting.hidden=portraitOnly||speaking;
+   caption.hidden=portraitOnly||!speaking;dismiss.hidden=!late;
+   cueButton.hidden=!at;
    if(cueButton.textContent!==cue)cueButton.textContent=cue;
    cueButton.onclick=at?act:menu;
    split.visible=stain.visible=!f.ice&&f.pipe===2&&state.kit.torch&&at==='pipe';
@@ -4902,7 +4911,7 @@ const festival=(()=>{
    watch=Math.max(0,watch-dt);
    C.position.set(2.5,8.5,13);C.lookAt(2.5,0,4);
  }
- return {key,frame,join,mirror,motor,local,menu,finish,camera,act,found,bench:tableAction,note:speak,page,reply,follow,guide:id=>{f.mark=id},close:()=>close(),here:()=>!driving&&!!location()}
+ return {key,frame,join,mirror,motor,local,menu,finish,camera,act,found,bench:tableAction,note:speak,page,reply,follow,hud,guide:id=>{f.mark=id},close:()=>close(),here:()=>!driving&&!!location()}
 })();
 
 import stationData from './stations.json';
@@ -5224,7 +5233,7 @@ import {speakLine,stopSpeech} from './voice.js';
 function hushVoice(){stopSpeech()}
 function talk(who,line){
   if(muted||state.voiceOff||!line)return;
-  try{speakLine(who,line)}catch(e){}
+  try{speakLine(who,line,who.startsWith('Thor')?festival.hud.talking:undefined)}catch(e){}
 }
 // ---- Background music: a slow generated winter theme, no audio files. ----
 const music=(()=>{
@@ -5555,6 +5564,23 @@ const world=(()=>{
     line.forEach((o,n)=>{const r=rule(o);if(n===0)back=Math.round(beam*r.back/100);self=max(self,r.own);beam=beam*r.through/100+r.own});
     return {screen:Math.round(min(100,beam)),back,own:self}
   }
+  // Requested trails are session-only and never change payouts or the saved objective.
+  const trail=objectTrail(S,height,valid);
+  let trailObject=null;
+  function stopTrail(){trailObject=null;trail.clear();festival.hud.active(false)}
+  function toggleTrail(id){
+    if(trailObject&&!id){stopTrail();return}
+    stopTrail();
+    const available=o=>status(o.id)==='world';
+    const nearest=list=>list.filter(available).sort((a,b)=>distance(a)-distance(b))[0];
+    const distance=o=>{const [u,v]=spot(o);return hypot(x-u,z-v)};
+    const o=id?by(id):nearest(need())??nearest(objs.filter(o=>!o.find));
+    if(!o||!available(o)){festival.note('Thor','There are no more marked objects to look for right now.');return}
+    if(!trail.set([x,z],spot(o))){trail.clear();festival.note('Thor','I can’t mark a walkable path from here. '+o.where);return}
+    trailObject=o;
+    festival.hud.active(true);
+    festival.note('Thor','Follow the golden dots to '+the(o)+'. '+(w.where[o.id]?'Look for it where you last set it down.':o.where));
+  }
   // Carrying
   let grip=null;
   const cue=document.createElement('div');cue.id='packCue';cue.hidden=true;$('hud').append(cue);
@@ -5565,6 +5591,7 @@ const world=(()=>{
     if(!o.find)challenge.pay('collect:'+o.id,o.seconds,(o.rare?'Rare find':'Useful find')+'  ·  '+o.name);
     if(state.festival.mark==='obj:'+o.id)festival.guide(need().length&&need()[0]?'obj:'+need()[0].id:'table');
     if(!w.told){w.told=true;festival.note('Thor',worldData.firstPickup,14)}else notify(o.name+'  ·  in your hands  '+w.held.length+' of '+worldData.slots);
+    if(trailObject===o){stopTrail();festival.hud.celebrate(the(o))}
     save()
   }
   function drop(id){w.held=w.held.filter(i=>i!==id);w.where[id]=[x+.5*sin(yaw+1),z-.5*cos(yaw+1)];patrol.event('putDown',{item:id})}
@@ -5782,6 +5809,7 @@ const world=(()=>{
     minute=mins
   }
   function frame(dt){
+    trail.frame([x,z],!!(modal||driving||document.body.classList.contains('clearview')));
     grip=null;
     if(!modal&&!driving){
       let best=1.9;for(const o of objs)if(status(o.id)==='world'){const [u,v]=spot(o),d=hypot(x-u,z-v);if(d<best){best=d;grip=o}}
@@ -5827,7 +5855,7 @@ const world=(()=>{
     if(chip.textContent!==text)chip.textContent=text
   }
   return {
-    frame,pack,menu,need,has,by,level,
+    frame,pack,menu,need,has,by,level,toggleTrail,drawTrail:trail.drawRadar,
     act(){if(!grip||modal)return false;pick(grip);return true},
     atStand:()=>hypot(x-su,z-sv)<hypot(x-bench[0],z-bench[1]),
     close:()=>hypot(x-su,z-sv)<2.3,

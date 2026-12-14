@@ -169,14 +169,17 @@ function chunk(text, limit = 170) {
 
 // --- Speaking ----------------------------------------------------------------
 let token = 0; // each new line invalidates everything spoken before it
+let talking;
 
 function stopSpeech() {
   if (!synth) return;
   token++;
+  talking?.(false);
+  talking = null;
   try { synth.cancel(); } catch (e) {}
 }
 
-function speakLine(who, line) {
+function speakLine(who, line, onTalking) {
   if (!synth || !makeUtterance || line == null) return;
   let text = "",
     part = narrator,
@@ -190,6 +193,8 @@ function speakLine(who, line) {
   }
   if (!parts[0]) return;
 
+  talking?.(false);
+  talking = onTalking;
   const id = ++token;
   const busy = !!(synth.speaking || synth.pending);
   if (busy) try { synth.cancel(); } catch (e) {}
@@ -203,7 +208,9 @@ function speakLine(who, line) {
     const advance = () => {
       if (done) return;
       done = true;
-      if (id === token && i + 1 < parts.length) setTimeout(() => speakNext(i + 1), 120);
+      if (id !== token) return;
+      onTalking?.(false);
+      if (i + 1 < parts.length) setTimeout(() => speakNext(i + 1), 120);
     };
     let u;
     try {
@@ -221,9 +228,11 @@ function speakLine(who, line) {
       advance();
       return;
     }
+    u.onstart = () => { if (id === token) onTalking?.(true); };
     u.onend = advance;
     u.onerror = event => {
       if (id !== token || done) return;
+      onTalking?.(false);
       if (!localOnly && ['network','voice-unavailable','synthesis-failed'].includes(event.error)) {
         done = true;
         speakNext(i, true);
