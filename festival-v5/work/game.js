@@ -5541,6 +5541,11 @@ const world=(()=>{
   const onStand=Object.fromEntries(objs.map(o=>{const m=shape(o);m.visible=false;stand.add(m);return [o.id,m]}));
   const sign=texture(256,64,ctx=>{ctx.fillStyle='#202829';ctx.fillRect(0,0,256,64);ctx.fillStyle='#ffe4ae';ctx.textAlign='center';ctx.font='bold 30px Georgia';ctx.fillText('LIGHT TEST',128,42)});
   flat(stand,basic(0xffffff,{map:sign}),0,.5,.315,.62,.16,1,plane);
+  // Everything you bring to the square waits on the delivery crate beside the stand.
+  const bin=new T.Group();S.add(bin);bin.position.set(su+1.35,0,sv+.15);
+  prop('crate',bin,0,0,0,[.95,.58,.72]);block(su+1.35,sv+.15,.95,.72);
+  const dropGlow=new T.Sprite(new T.SpriteMaterial({map:glow,color:0xffd9a0,depthWrite:false,blending:T.AdditiveBlending,opacity:.45}));dropGlow.position.set(0,.95,0);dropGlow.scale.setScalar(1.1);bin.add(dropGlow);
+  const onCrate=Object.fromEntries(objs.map(o=>{const m=shape(o);m.scale.setScalar(.72);m.visible=false;bin.add(m);return [o.id,m]}));
   const lampOn=()=>!w.covered&&(has('candle')||has('lamp')||state.kit.torch);
   function reading(){
     const line=w.aside?[]:w.stand.map(by);let beam=lampOn()?100:0,back=0,self=0;
@@ -5573,13 +5578,13 @@ const world=(()=>{
   function pack(){
     if(modal&&modal!=='festival')return;
     festival.page('What you carry',w.held.length?w.held.map(id=>by(id).name).join('  ·  ')+'   ('+w.held.length+' of '+worldData.slots+')':'Your hands are free. Look for things that shine, glow or cast a shadow.');
-    const far=hypot(x-square[0],z-square[1])>22;
+    const far=hypot(x-square[0],z-square[1])>8;
     for(const id of w.held){
       if(far)festival.reply('Send '+the(by(id))+' to the square by sled  ·  about a minute',()=>{w.held=w.held.filter(i=>i!==id);w.sent.push({id,at:state.patrol.seconds+worldData.sledSeconds});patrol.event('send',{item:id});festival.close();notify(by(id).name+'  ·  on its way to the square');save()});
       festival.reply('Put down '+the(by(id))+' here',()=>{drop(id);festival.close();save()})
     }
     if(w.sent.length){const p=document.createElement('p');p.textContent='On the sled: '+w.sent.map(s=>by(s.id).name).join('  ·  ');panel.append(p)}
-    if(w.square.length){const p=document.createElement('p');p.textContent='In the square: '+w.square.map(id=>by(id).name).join('  ·  ');panel.append(p)}
+    if(w.square.length){const p=document.createElement('p');p.textContent='On the crate by the light stand: '+w.square.map(id=>by(id).name).join('  ·  ');panel.append(p)}
     festival.reply('Close',festival.close)
   }
   const need=()=>objs.filter(o=>o.bench&&!has(o.id));
@@ -5696,7 +5701,7 @@ const world=(()=>{
         festival.note('Lars','You brought '+ids.map(id=>the(by(id))).join(' and ')+'! '+(need().length?'Still missing: '+need().map(o=>short(o)).join(' and ')+'.':'Now we have everything. Try each shell with the candle.'),10);save()
       }
     }
-    for(const s of [...w.sent])if(state.patrol.seconds>=s.at){deliver(s.id,'sled');notify(by(s.id).name+'  ·  arrived in the square');save()}
+    for(const s of [...w.sent])if(state.patrol.seconds>=s.at){deliver(s.id,'sled');notify(by(s.id).name+'  ·  arrived at the crate by the light stand');save()}
     for(const o of objs){
       const st=status(o.id);o.g.visible=st==='world';
       if(o.g.visible){const [u,v]=spot(o);o.g.position.set(u,height(v),v);o.model.rotation.y+=dt*.8;o.g.children[1].visible=!w.where[o.id]}
@@ -5708,6 +5713,10 @@ const world=(()=>{
     patchMat.opacity=r.screen/100*.95;
     w.stand.forEach((id,n)=>{const m=onStand[id];m.position.set(-.22+n*.34,.7,w.aside?.34:0)});
     for(const id in onStand)onStand[id].visible=w.stand.includes(id);
+    const waiting=w.square.filter(id=>!w.stand.includes(id));
+    dropGlow.visible=waiting.length>0;
+    waiting.forEach((id,n)=>{const m=onCrate[id];m.visible=true;m.position.set((n%3-1)*.34,.64,(Math.floor(n/3)-.3)*.3);m.rotation.y+=dt*1.4});
+    for(const id in onCrate)if(!waiting.includes(id))onCrate[id].visible=false;
     bounce.visible=r.back>5;bounce.position.set(-.42,.9,w.aside?.34:0);bounce.scale.setScalar(.25+r.back/100*.9);
     own.visible=r.own>0&&!w.aside;own.position.set(-.22,.92,0);own.scale.setScalar(.9+.06*sin(sinceTown*7));
     town(dt);

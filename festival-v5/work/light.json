@@ -202,7 +202,7 @@
    "other": "The screen goes dark. Nothing here makes light."
   }
  },
- "firstPickup": "Three things fit in your hands. Carry them to the light stand by the café. Far from town? Click your pack to send one down by sled.",
+ "firstPickup": "Three things fit in your hands. Carry them to the light stand by the café, or click your pack to send one down by sled. Everything you bring waits on the crate beside the stand.",
  "finds": [
   {
    "id": "wax",
