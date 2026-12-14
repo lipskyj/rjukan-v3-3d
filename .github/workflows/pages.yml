@@ -1,0 +1,48 @@
+name: Publish Winter Festival
+on:
+  push:
+    branches: [festival-v5]
+    paths:
+      - 'festival-v5/work/**'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build student game and lessons
+        working-directory: festival-v5/work
+        run: |
+          npm ci
+          node build.cjs
+          mkdir site
+          cp ../outputs/Rjukan-Festival.html site/index.html
+          cp -R ../outputs/films site/films
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: festival-v5/work/site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v5
+      - id: publish
+        uses: actions/deploy-pages@v4
