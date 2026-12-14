@@ -174,10 +174,10 @@ Backups of the version 4 sources sit beside the changed files (`game.v4.js`, `ch
 ### Light rules and found objects (`light.json`)
 - Every object has one tag: source, reflective, clear, cloudy or solid. `rules` says what light does at each tag. The light stand beside the lantern bench reads only the tags, so any object added to `objects` works without new code.
 - Nine objects are spread around the valley. Three are needed by the lantern bench (candle, stone pot, cloudy ice). Farther objects pay more daylight; two are rare.
-- Hands hold three things (`slots`). The pack button puts things down or sends them to the square by sled (offered anywhere outside the square). Whatever reaches the square waits on the delivery crate beside the light stand, so the walk ends somewhere you can see.
+- Hands hold three things (`slots`). The pack shows the three slots and what the lantern bench still needs, so the trip is planned before the walk back. It also puts things down or sends them to the square by sled (offered anywhere outside the square). Whatever reaches the square waits on the delivery crate beside the light stand.
 - At the stand: guess first, then test. Slide an object out of the line (straight lines), cover the lamp (source or reflector), or put a second object behind the first (what passes the first must pass the second).
-- `finds` are small surprises; which five exist and what each is worth is drawn once per save.
-- `stalls`, `neighbours` and `moods` make the square react to progress: stalls open, neighbours come out, the locals greet you differently. The countdown shows in the world: the sky cools, the sunlit band on the north slope climbs away, a bell counts the last three minutes.
+- `finds` are small surprises, and they carry light tags too: which five exist and what each is worth is drawn once per save, and each one can be picked up and tested at the stand like any scripted object.
+- `stalls`, `neighbours` and `moods` make the square react to progress: stalls open, neighbours come out, the locals greet you differently. The stand also lights the square directly, so an open beam brightens it and a blocked one dims it; the folk turn to the stand, their shadows swing, and one stall and one neighbour only come out while the beam is open (`beam`). The countdown shows in the world: the sky cools, the sunlit band on the north slope climbs away, a bell counts the last three minutes.
 - `pair` holds the two-player prompts (Thor's menu, "We are two players").
 
 ### Checks

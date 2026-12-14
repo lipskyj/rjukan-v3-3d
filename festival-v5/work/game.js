@@ -5464,7 +5464,7 @@ const mastery=(()=>{
   function report(name){
     return {version:2,product:'Rjukan Festival v5',session:state.team?'team':'student',student:name||'',pair:state.pack?.pair||null,saved:new Date().toISOString(),
       competencies:model.competencies.map(c=>({id:c.id,name:c.name,score:m.score[c.id],band:band(c.id),levels:Object.fromEntries(Object.keys(c.levels).map(k=>[k,!!m.levels[c.id][k]])),levelNames:c.levels,evidence:m.log.filter(e=>e.idea===c.id)})),
-      challenge:state.challenge,findings:state.valley?.found||{},tested:state.pack?.tested||{},objectNames:Object.fromEntries(worldData.objects.map(o=>[o.id,o.name])),reflection:state.festival.reflection||'',firstIdea:state.festival.idea||'',
+      challenge:state.challenge,findings:state.valley?.found||{},tested:state.pack?.tested||{},objectNames:Object.fromEntries([...worldData.objects,...worldData.finds].map(o=>[o.id,o.name])),reflection:state.festival.reflection||'',firstIdea:state.festival.idea||'',
       activeSeconds:Math.round(state.patrol.seconds),events:state.patrol.events}
   }
   function download(name){
@@ -5501,8 +5501,12 @@ const mastery=(()=>{
 import worldData from './light.json';
 const world=(()=>{
   const w=state.pack??={held:[],square:[],sent:[],where:{},tested:{},guess:{},stand:[],aside:false,covered:false,finds:{},seed:1+Math.floor(Math.random()*1e9),pair:null,told:false};
-  const objs=worldData.objects,by=id=>objs.find(o=>o.id===id),rule=o=>({...worldData.rules[o.tag],...(o.rule||{})});
-  const has=id=>w.square.includes(id),status=id=>w.held.includes(id)?'held':has(id)?'square':w.sent.some(s=>s.id===id)?'sent':'world';
+  // Surprise finds are ordinary tagged objects: which ones exist, and what each is worth, is drawn once per save.
+  let seed=w.seed;const rnd=()=>{seed=(seed*1664525+1013904223)%4294967296;return seed/4294967296};
+  const pool5=[...worldData.finds];for(let i=pool5.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[pool5[i],pool5[j]]=[pool5[j],pool5[i]]}
+  const finds=pool5.slice(0,worldData.findsActive).map(f=>({...f,find:true,seconds:worldData.findSeconds[Math.floor(rnd()*worldData.findSeconds.length)]}));
+  const objs=[...worldData.objects,...finds],by=id=>objs.find(o=>o.id===id),rule=o=>({...worldData.rules[o.tag],...(o.rule||{})});
+  const has=id=>w.square.includes(id),status=id=>w.held.includes(id)?'held':has(id)?'square':w.sent.some(s=>s.id===id)?'sent':(by(id)?.find&&!w.finds[id])?'hidden':'world';
   const spot=o=>w.where[o.id]||o.pos,square=tale.places.square,bench=tale.places.table;
   const short=o=>o.name.replace(/^.*’s /,'').toLowerCase(),the=o=>/’s /.test(o.name)?o.name:'the '+o.name.toLowerCase();
   for(const o of objs)tale.places['obj:'+o.id]=[...o.pos,'Find '+o.name];
@@ -5518,6 +5522,8 @@ const world=(()=>{
     else if(o.shape==='board')flat(g,lit(0x7a5a3a),0,.18,0,.04,.36,.3);
     else if(o.shape==='tile')flat(g,new T.MeshPhongMaterial({color:0xdfe9f2,shininess:220,specular:0xffffff}),0,.17,0,.02,.32,.3);
     else if(o.shape==='lamp'){flat(g,lit(0x39424d),0,.1,0,.2,.18,.2,pole);flat(g,basic(0xfff0b0),.1,.1,0,.06,.12,.12,sphere)}
+    else if(o.shape==='tin'){flat(g,new T.MeshPhongMaterial({color:c,shininess:130}),0,.12,0,.26,.17,.26,pole);flat(g,lit(0x8a929c),0,.22,0,.28,.03,.28,pole)}
+    else if(o.shape==='mitten'){flat(g,lit(c),0,.12,0,.24,.24,.32,sphere);flat(g,lit(c),.06,.2,.14,.13,.2,.13,sphere)}
     return g
   }
   // Things lying around the valley
@@ -5527,6 +5533,11 @@ const world=(()=>{
     prop('crate',g,0,0,0,[.6,.34,.44]);
     o.spark=new T.Sprite(new T.SpriteMaterial({map:glow,depthWrite:false,blending:T.AdditiveBlending,opacity:o.rare?.9:.6}));o.spark.scale.setScalar(o.rare?1.5:1);o.spark.position.y=.62;g.add(o.spark);
     o.inHand=shape(o);C.add(o.inHand);o.inHand.position.set(-.3,-.36,-.6);o.inHand.scale.setScalar(.62);o.inHand.visible=false
+  }
+  // A find only shows a glimmer until the player walks up to it.
+  for(const o of objs)if(o.find){
+    o.beacon=new T.Sprite(new T.SpriteMaterial({map:glow,color:0xfff2c0,depthWrite:false,blending:T.AdditiveBlending,opacity:.75}));
+    o.beacon.position.set(o.pos[0],height(o.pos[1])+.25,o.pos[1]);o.beacon.scale.setScalar(.55);S.add(o.beacon)
   }
   // The light stand beside the lantern bench
   const [su,sv]=worldData.standAt,stand=new T.Group();S.add(stand);stand.position.set(su,0,sv);
@@ -5558,8 +5569,8 @@ const world=(()=>{
   const chip=document.createElement('button');chip.id='packHud';chip.hidden=true;$('hud').append(chip);chip.onclick=()=>pack();
   function take(o){
     w.held.push(o.id);delete w.where[o.id];chime(700);
-    patrol.event('collect',{item:o.id,rare:!!o.rare,far:Math.round(hypot(o.pos[0]-square[0],o.pos[1]-square[1]))});
-    challenge.pay('collect:'+o.id,o.seconds,(o.rare?'Rare find':'Useful find')+'  ·  '+o.name);
+    patrol.event('collect',{item:o.id,rare:!!o.rare,find:!!o.find,far:Math.round(hypot(o.pos[0]-square[0],o.pos[1]-square[1]))});
+    if(!o.find)challenge.pay('collect:'+o.id,o.seconds,(o.rare?'Rare find':'Useful find')+'  ·  '+o.name);
     if(state.festival.mark==='obj:'+o.id)festival.guide(need().length&&need()[0]?'obj:'+need()[0].id:'table');
     if(!w.told){w.told=true;festival.note('Thor',worldData.firstPickup,14)}else notify(o.name+'  ·  in your hands  '+w.held.length+' of '+worldData.slots);
     save()
@@ -5578,6 +5589,13 @@ const world=(()=>{
   function pack(){
     if(modal&&modal!=='festival')return;
     festival.page('What you carry',w.held.length?w.held.map(id=>by(id).name).join('  ·  ')+'   ('+w.held.length+' of '+worldData.slots+')':'Your hands are free. Look for things that shine, glow or cast a shadow.');
+    // Pre-action loadout: the hand limit is visible, so the trip is planned before the walk back.
+    const loadout=document.createElement('div');loadout.className='loadout';
+    for(let i=0;i<worldData.slots;i++){const s=document.createElement('div');s.className='slot'+(w.held[i]?' filled':'');s.textContent=w.held[i]?by(w.held[i]).name:'empty';loadout.append(s)}
+    panel.append(loadout);
+    const plan=document.createElement('p');plan.className='loadoutPlan';
+    plan.textContent=need().length?'The lantern bench still needs '+need().map(o=>short(o)).join(' and ')+'. Choose which '+worldData.slots+' things the next test needs before you walk back.':'Everything the bench needs is on the crate. Plan the beam before you set out again.';
+    panel.append(plan);
     const far=hypot(x-square[0],z-square[1])>8;
     for(const id of w.held){
       if(far)festival.reply('Send '+the(by(id))+' to the square by sled  ·  about a minute',()=>{w.held=w.held.filter(i=>i!==id);w.sent.push({id,at:state.patrol.seconds+worldData.sledSeconds});patrol.event('send',{item:id});festival.close();notify(by(id).name+'  ·  on its way to the square');save()});
@@ -5646,17 +5664,13 @@ const world=(()=>{
     q.options.forEach((t,n)=>festival.reply(t,()=>{const right=(n===0)===(o.tag==='source');w.guess['cover:'+o.id]=n;patrol.event('stand.predict',{object:o.id,kind:'cover',idea:'source',choice:n,right});flip(n,right)}));
     festival.reply('I’ll guess later.',()=>menu())
   }
-  // Surprise finds: which ones exist, and what each is worth, is drawn once per save.
-  let seed=w.seed;const rnd=()=>{seed=(seed*1664525+1013904223)%4294967296;return seed/4294967296};
-  const pool5=[...worldData.finds];for(let i=pool5.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[pool5[i],pool5[j]]=[pool5[j],pool5[i]]}
-  const finds=pool5.slice(0,worldData.findsActive).map(f=>{
-    const seconds=worldData.findSeconds[Math.floor(rnd()*worldData.findSeconds.length)];
-    const s=new T.Sprite(new T.SpriteMaterial({map:glow,color:0xfff2c0,depthWrite:false,blending:T.AdditiveBlending,opacity:.75}));
-    s.position.set(f.pos[0],height(f.pos[1])+.25,f.pos[1]);s.scale.setScalar(.55);S.add(s);return {...f,seconds,s}
-  });
   // The town answers the player's progress: stalls open, neighbours come out, the square warms up.
+  // The stand's beam adds its own light on top, so a test is felt in the square immediately.
   const level=()=>min(3,challenge.passed())+(litUp?1:0);
   const hearth=new T.PointLight(0xffc27a,0,18);hearth.position.set(0,3.2,6);S.add(hearth);
+  // The stand lights the square itself: the beam is the feedback, not a message.
+  const standLight=new T.PointLight(0xffd9a0,0,17);standLight.position.set(su-.3,1.6,sv);S.add(standLight);
+  const shadowMat=basic(0xffffff,{map:radial("6,12,22"),transparent:true,depthWrite:false,opacity:.4});
   const stalls=worldData.stalls.map(s=>{
     const g=new T.Group();S.add(g);g.position.set(s.pos[0],0,s.pos[1]);block(s.pos[0],s.pos[1],1.5,.8);
     flat(g,lit(0x6b4a2e),0,.45,0,1.5,.9,.8);for(const a of [-.7,.7])flat(g,lit(0x4a3423),a,1.2,-.35,.07,2.4,.07);
@@ -5668,17 +5682,37 @@ const world=(()=>{
   });
   const folk=worldData.neighbours.map((n,i)=>{
     const g=new T.Group();S.add(g);g.position.set(n.pos[0],0,n.pos[1]);
-    flat(g,lit(n.coat),0,.62,0,.42,.95,.34,pole);flat(g,lit(0xf0c9a8),0,1.27,0,.27,.29,.27,sphere);flat(g,lit(i%2?0x2f3b52:0xa33a2a),0,1.43,0,.29,.14,.29,sphere);
-    flat(g,lit(0x2b2f3a),-.1,.08,0,.14,.16,.2);flat(g,lit(0x2b2f3a),.1,.08,0,.14,.16,.2);g.visible=false;return {n,g}
+    flat(g,lit(n.coat),0,.62,0,.42,.95,.34,pole);
+    const head=new T.Group();head.position.set(0,1.27,0);g.add(head);
+    flat(head,lit(0xf0c9a8),0,0,0,.27,.29,.27,sphere);flat(head,lit(i%2?0x2f3b52:0xa33a2a),0,.16,0,.29,.14,.29,sphere);
+    flat(g,lit(0x2b2f3a),-.1,.08,0,.14,.16,.2);flat(g,lit(0x2b2f3a),.1,.08,0,.14,.16,.2);g.visible=false;
+    const sh=flat(S,shadowMat,n.pos[0],height(n.pos[1])+.03,n.pos[1],.6,1.4,1,plane);sh.rotation.x=-pi/2;sh.visible=false;
+    return {n,g,head,sh}
   });
   const slope=flat(S,basic(0xffc98a,{transparent:true,opacity:.2,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide}),0,0,0,60,1,1,plane);
-  let shown=-1,minute=99,sinceTown=0;
+  let shown=-1,minute=99,sinceTown=0,lastScreen=-1,react=0;
   function town(dt){
-    const g=level(),c=challenge.data;sinceTown+=dt;
+    const g=level(),c=challenge.data,screen=reading().screen,bright=min(1,g/4*.8+screen/100*.45);sinceTown+=dt;
+    if(screen!==lastScreen){if(lastScreen>=0&&abs(screen-lastScreen)>=20)react=1.1;lastScreen=screen}
+    react=max(0,react-dt);
     if(g!==shown){if(shown>=0&&g>shown&&!muted){chime(523);setTimeout(()=>chime(784),180)}shown=g}
-    for(const t of stalls){const want=g>=t.s.opensAt?1:0;t.open+=(want-t.open)*min(1,dt*1.5);t.shutter.position.y=1.35+t.open*.62;t.shutter.scale.y=.95*(1-t.open*.85);t.lantern.material.opacity=.05+.8*t.open;t.goods.forEach(m=>m.visible=t.open>.5)}
-    folk.forEach(({n,g:fg},i)=>{fg.visible=g>=n.opensAt;if(fg.visible){fg.position.y=.03*abs(sin(sinceTown*2.2+i));fg.rotation.y=Math.atan2(x-fg.position.x,z-fg.position.z)}});
-    hearth.intensity=litUp?0:g*7;
+    for(const t of stalls){const want=g>=t.s.opensAt||(t.s.beam&&screen>=70)?1:0;t.open+=(want-t.open)*min(1,dt*1.5);t.shutter.position.y=1.35+t.open*.62;t.shutter.scale.y=.95*(1-t.open*.85);t.lantern.material.opacity=(.05+.8*t.open)*(.55+bright*.45);t.goods.forEach(m=>m.visible=t.open>.5)}
+    // Townspeople come out with the light, turn to the stand when it changes, and their shadows swing with it.
+    folk.forEach(({n,g:fg,head,sh},i)=>{
+      fg.visible=g>=n.opensAt||(n.beam&&screen>=70);
+      if(fg.visible){
+        fg.position.y=.03*abs(sin(sinceTown*2.2+i));
+        fg.rotation.y=react>0?Math.atan2(su-fg.position.x,sv-fg.position.z):Math.atan2(x-fg.position.x,z-fg.position.z);
+        if(head)head.rotation.x=-.4*react;
+        const dx=n.pos[0]-su,dz=n.pos[1]-sv,d=hypot(dx,dz)||1,len=.35+bright*1.35,sway=sin(sinceTown*.05+i*1.7)*.45;
+        sh.visible=bright>.07;
+        sh.position.set(n.pos[0]+dx/d*len*.45+cos(sway)*.18,height(n.pos[1])+.03,n.pos[1]+dz/d*len*.45+sin(sway)*.18);
+        sh.scale.set(.55+len*.35,len,1)
+      }else{sh.visible=false;if(head)head.rotation.x=0}
+    });
+    shadowMat.opacity=.1+bright*.45;
+    standLight.intensity=lampOn()?.35+screen/100*7.2:0;
+    hearth.intensity=litUp?0:g*5;
     // The clock is in the world: the band of sunlight on the north slope climbs away, the sky cools, the bell counts the last minutes.
     const left=c.won!=null?999:c.left,late=max(0,min(1,(200-left)/200)),top=-61,edge=-24-36*min(1,max(0,1-left/(plan.minutes*60)));
     slope.visible=c.won==null&&edge>top+1;
@@ -5693,8 +5727,9 @@ const world=(()=>{
     grip=null;
     if(!modal&&!driving){
       let best=1.9;for(const o of objs)if(status(o.id)==='world'){const [u,v]=spot(o),d=hypot(x-u,z-v);if(d<best){best=d;grip=o}}
-      for(const f of finds)if(!w.finds[f.id]&&hypot(x-f.pos[0],z-f.pos[1])<1.5){
-        w.finds[f.id]=f.seconds;patrol.event('find',{item:f.id,seconds:f.seconds});challenge.pay('find:'+f.id,f.seconds,f.name);notify(f.name+'  ·  '+f.line);chime(1175);save()
+      for(const f of finds)if(status(f.id)==='hidden'&&hypot(x-f.pos[0],z-f.pos[1])<1.5){
+        w.finds[f.id]=f.seconds;patrol.event('find',{item:f.id,seconds:f.seconds});challenge.pay('find:'+f.id,f.seconds,f.name);
+        notify(f.name+'  ·  '+f.line+'  ·  E to pick it up');chime(1175);save()
       }
       if(w.held.length&&(hypot(x-bench[0],z-bench[1])<3.6||hypot(x-su,z-sv)<2.3)){
         const ids=[...w.held];ids.forEach(id=>deliver(id,'carried'));
@@ -5705,6 +5740,7 @@ const world=(()=>{
     for(const o of objs){
       const st=status(o.id);o.g.visible=st==='world';
       if(o.g.visible){const [u,v]=spot(o);o.g.position.set(u,height(v),v);o.model.rotation.y+=dt*.8;o.g.children[1].visible=!w.where[o.id]}
+      if(o.beacon)o.beacon.visible=st==='hidden';
       o.inHand.visible=!modal&&!driving&&!state.kit.hand&&w.held.at(-1)===o.id
     }
     // stand visuals come straight from the reading
@@ -5730,7 +5766,7 @@ const world=(()=>{
     act(){if(!grip||modal)return false;pick(grip);return true},
     atStand:()=>hypot(x-su,z-sv)<hypot(x-bench[0],z-bench[1]),
     close:()=>hypot(x-su,z-sv)<2.3,
-    mood:i=>worldData.moods[min(3,level())]?.[i],
+    mood:i=>worldData.moods[reading().screen>=70?4:min(3,level())]?.[i],
     give(id){if(!has(id))w.square.push(id)},
     pairUp(){
       const q=worldData.pair;festival.page('Two players',q.ask);
@@ -5739,7 +5775,9 @@ const world=(()=>{
       field(one);festival.reply('Not now',festival.close)
     },
     swapLine(){if(!w.pair)return '';[w.pair.a,w.pair.b]=[w.pair.b,w.pair.a];w.pair.swaps++;return worldData.pair.swap.replace('{a}',w.pair.b).replace('{b}',w.pair.a)},
-    get data(){return w},get reading(){return reading()}
+    get data(){return w},get reading(){return reading()},
+    light:()=>({screen:reading().screen,level:level(),lamp:lampOn(),covered:w.covered}),
+    spots:()=>finds.map(f=>({id:f.id,name:f.name,tag:f.tag,pos:f.pos,found:!!w.finds[f.id],status:status(f.id)}))
   }
 })();
 

@@ -202,7 +202,7 @@
    "other": "The screen goes dark. Nothing here makes light."
   }
  },
- "firstPickup": "Three things fit in your hands. Carry them to the light stand by the café, or click your pack to send one down by sled. Everything you bring waits on the crate beside the stand.",
+ "firstPickup": "Three things fit in your hands, so plan the trip: the light stand only needs the objects your test will use. Carry them to the stand by the café, or send one down by sled from your pack. Everything you bring waits on the crate beside the stand.",
  "finds": [
   {
    "id": "wax",
@@ -211,7 +211,14 @@
     -3.5
    ],
    "name": "Old ski wax tin",
-   "line": "1928. The year Krossobanen opened."
+   "line": "1928. The year Krossobanen opened.",
+   "tag": "reflective",
+   "shape": "tin",
+   "color": 12109008,
+   "rule": {
+    "back": 60
+   },
+   "where": "An old ski wax tin sits by the west bridge."
   },
   {
    "id": "ticket",
@@ -220,7 +227,11 @@
     -22.6
    ],
    "name": "Cable car ticket",
-   "line": "A ride up to the winter sun."
+   "line": "A ride up to the winter sun.",
+   "tag": "solid",
+   "shape": "sheet",
+   "color": 15261376,
+   "where": "A cable car ticket lies at the base station."
   },
   {
    "id": "bolt",
@@ -229,7 +240,11 @@
     -60.5
    ],
    "name": "Mirror bolt",
-   "line": "Left over from 2013, when the mirrors went up."
+   "line": "Left over from 2013, when the mirrors went up.",
+   "tag": "reflective",
+   "shape": "disc",
+   "color": 11187910,
+   "where": "A spare mirror bolt lies near the summit."
   },
   {
    "id": "coin",
@@ -238,7 +253,11 @@
     -20.3
    ],
    "name": "Krone in the snow",
-   "line": "Someone dropped it on the east bank."
+   "line": "Someone dropped it on the east bank.",
+   "tag": "reflective",
+   "shape": "disc",
+   "color": 14267482,
+   "where": "A krone glints on the east bank."
   },
   {
    "id": "feather",
@@ -247,7 +266,14 @@
     45.2
    ],
    "name": "Ptarmigan feather",
-   "line": "White in winter, to hide on the snow."
+   "line": "White in winter, to hide on the snow.",
+   "tag": "cloudy",
+   "shape": "sheet",
+   "color": 15921900,
+   "rule": {
+    "through": 55
+   },
+   "where": "A ptarmigan feather rests on the south ridge."
   },
   {
    "id": "plate",
@@ -256,7 +282,11 @@
     -18.2
    ],
    "name": "Vemork name plate",
-   "line": "1911. The biggest power station in the world."
+   "line": "1911. The biggest power station in the world.",
+   "tag": "solid",
+   "shape": "tile",
+   "color": 13220234,
+   "where": "The Vemork name plate is by the power hall."
   },
   {
    "id": "mitten",
@@ -265,7 +295,14 @@
     -40.5
    ],
    "name": "Lost red mitten",
-   "line": "Lars has been looking for this."
+   "line": "Lars has been looking for this.",
+   "tag": "cloudy",
+   "shape": "mitten",
+   "color": 11549234,
+   "rule": {
+    "through": 35
+   },
+   "where": "A red mitten lies at the lookout."
   },
   {
    "id": "glass",
@@ -274,7 +311,14 @@
     6.5
    ],
    "name": "Sea-green bottle glass",
-   "line": "Hold it up. What does it do to the light?"
+   "line": "Hold it up. What does it do to the light?",
+   "tag": "clear",
+   "shape": "jar",
+   "color": 10475712,
+   "rule": {
+    "through": 78
+   },
+   "where": "Bottle glass catches the light by the bakery."
   }
  ],
  "findsActive": 5,
@@ -308,7 +352,8 @@
     13.4
    ],
    "opensAt": 3,
-   "color": 13205580
+   "color": 13205580,
+   "beam": true
   }
  ],
  "neighbours": [
@@ -351,6 +396,15 @@
    ],
    "opensAt": 4,
    "coat": 10040115
+  },
+  {
+   "pos": [
+    1.6,
+    10.4
+   ],
+   "opensAt": 9,
+   "beam": true,
+   "coat": 7044938
   }
  ],
  "moods": [
@@ -369,6 +423,11 @@
    "The whole square is out. All we’re missing is the sun itself. Go to the mirrors!",
    "Everyone’s down there waiting. The mirrors are yours.",
    "The square is full. I’m saving my last plate for the sunlight."
+  ],
+  [
+   "The light stand is pouring daylight across the square. I can see faces again.",
+   "That beam reaches the bakery steps. Everyone turned to look.",
+   "One candle lit the whole square. Keep that beam open."
   ]
  ],
  "pair": {
