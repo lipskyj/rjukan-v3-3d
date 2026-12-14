@@ -1,0 +1,27 @@
+{
+ "route":[[0,-6],[0,-17],[1.6,-34],[-1.65,-48],[0,-62]],
+ "limit":24,
+ "stations":[
+ {"id":"return","name":"Bakery turn","npc":0,"pos":[2.1,-1.9],"need":[],"pay":35,
+ "story":"My first delivery leaves before dawn. The arrow looks bright from the sled. Will it still guide someone walking without a lamp? Test the return inside the black hood.",
+ "question":"Switch off the beam. What will the sensor see?",
+ "ideas":["The arrow stays bright","A faint stored glow","No returned light"],
+ "modes":["Reflective tape"],"goal":0,"answer":2,
+ "tip":"Park facing the arrow. Take a reading with H on and another with H off, from the same spot.",
+ "result":"The tape sends some incoming light back. A walker without a beam needs a powered marker. I’ve sent a battery beacon with you."},
+ {"id":"split","name":"Måna crossing","npc":1,"pos":[-2.05,-7.25],"need":["clamp","mirror"],"pay":60,
+ "story":"The crossing has a straight light tube with a narrow side opening. The river crew only sees the side port. Can we signal them without another lamp?",
+ "question":"With a narrow centered beam and no mirror, which port lights up?",
+ "ideas":["Both, as light fills the pipe","The far end only","Only the side opening"],
+ "modes":["Open tube","Double power","45° mirror"],"goal":2,"answer":1,
+ "tip":"Use Z to change the tube. Compare the bare tube with the mirror at the same power. Fit the mirror with the clamp.",
+ "result":"The centered beam missed the opening. More power followed the same path. The tilted mirror redirected it toward the crew."},
+ {"id":"cover","name":"North fork","npc":2,"pos":[2.15,-24],"need":["lens"],"pay":45,
+ "story":"Visitors keep taking the wrong trail to my exhibition. I can see a glow from the fork, but I can’t read the arrow. Can you keep the snow out and the edges sharp?",
+ "question":"Behind frosted glass, what will a lit arrow look like?",
+ "ideas":["Sharp and dim","A blurred glow","Completely dark"],
+ "modes":["Frosted glass","Stone shutter","Clear glass"],"goal":2,"answer":1,
+ "tip":"Compare frosted and clear glass without moving. Watch both the light reading and the edges. Bring the clear lens from the north bank.",
+ "result":"Frosted glass passes light in many directions. Clear glass keeps the edges distinct. Now they can see which way to turn."}
+ ]
+}

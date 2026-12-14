@@ -1,0 +1,175 @@
+{
+ "opening": "Psst. Ingrid. Up here in the rocks. Two months without direct sun in the square. But look at the bakery lights. Where’s their light coming from?",
+ "introduction": "I’m Thor, the mountain troll. From my ledge the snow’s so bright it hurts. Down here Astrid’s burning fuel to light the winter festival. Lars and Solveig want a photograph in real sunshine. Can we put daylight in this square without running electric lamps?",
+ "ideas": [
+  [
+   "I’d try the shiny sign by the bakery.",
+   "I thought it glowed all by itself. Can you make it shine with the snowmobile parked and the headlight off?",
+   "return"
+  ],
+  [
+   "Could we send sunshine through a pipe?",
+   "A pipe would reach all the way down here. Hang on. Did you hear that crack by the grocer’s?",
+   "pipe"
+  ],
+  [
+   "I’d make ice lanterns with Lars and Solveig.",
+   "Your clear ice, Lars’s cloudy ice and Solveig’s stone pot. One candle to share. Who gets the steps?",
+   "table"
+  ],
+  [
+   "I’d borrow the light up on your mountain.",
+   "I’ll watch the square. You turn those big mirrors. If you light my boots instead of the snow, I’ll shout.",
+   "ridge"
+  ],
+  [
+   "I’d ride up to where the sun still shines.",
+   "Krossobanen! The old cable car climbs right out of my shadow. Watch the window and tell me when the light comes in.",
+   "lift"
+  ]
+ ],
+ "places": {
+  "pipe": [
+   -5.05,
+   -3.45,
+   "Grocer’s broken water pipe"
+  ],
+  "table": [
+   3.95,
+   5.55,
+   "Festival lantern bench"
+  ],
+  "torch": [
+   -0.74,
+   9.34,
+   "Vintage torch at the light bench"
+  ],
+  "clamp": [
+   -2.95,
+   -6.45,
+   "Clamp by the bridge"
+  ],
+  "ridge": [
+   0,
+   -66,
+   "North ridge mirrors"
+  ],
+  "square": [
+   0,
+   5,
+   "Meet in the sun"
+  ],
+  "return": [
+   2.1,
+   -1.9,
+   "Bakery reflector"
+  ],
+  "lift": [
+   -10,
+   -20.5,
+   "Krossobanen cable car"
+  ],
+  "lars": [
+   11,
+   -21.5,
+   "Lars on the east bank"
+  ],
+  "solveig": [
+   -1.5,
+   41,
+   "Solveig on the south ridge"
+  ],
+  "power": [
+   -14,
+   -19,
+   "Vemork power hall"
+  ],
+  "lookout": [
+   0,
+   -43,
+   "Lookout over the town"
+  ],
+  "generator": [
+   -4.65,
+   3.88,
+   "Yellow generator by the bakery"
+  ]
+ },
+ "covers": [
+  {
+   "maker": "Solveig",
+   "name": "Stone",
+   "reading": 0,
+   "line": "I picked stone because it lasts. Oh. The snow behind it’s still dark. Could we use it as a base?"
+  },
+  {
+   "maker": "Lars",
+   "name": "Cloudy ice",
+   "reading": 43,
+   "line": "Those tiny bubbles hide the flame. Can you still see my mitten? That’s the light I want on faces."
+  },
+  {
+   "maker": "Ingrid",
+   "name": "Clear ice",
+   "reading": 86,
+   "line": "I can see the wick through mine. And every ridge in the steps. Gran could walk down these."
+  }
+ ],
+ "locals": [
+  [
+   "Ingrid, I promised Lars and Solveig a festival picture in sunshine. Now the generator’s rattling, the grocer’s pipe has burst and the sun’s up there without us.",
+   "What’s the pipe got to do with the festival?",
+   "The grocer’s got a whole pipe full of ice. Find where it split and we can save some for your lanterns. Take that vintage torch off the workbench."
+  ],
+  [
+   "Ingrid, can you see my shadow? I get one up the slope. Down there I lose it. Same morning. Same sun.",
+   "Could we bring that sunlight down?",
+   "People here had that idea in 1913. In 1928 they built Krossobanen to carry people up to the sun. We can do the journey backwards. Turn a mirror and listen for where the light lands."
+  ],
+  [
+   "Lars won’t smile for my camera. Says he’ll do it when I can get his shadow into the picture with him.",
+   "Would a lantern help with the picture?",
+   "Try a candle inside the three shells by the café. I need light on faces without a bright flame in their eyes. Astrid wants to see the steps. We might need two different lanterns."
+  ]
+ ],
+ "landing": [
+  [
+   "the bakery wall",
+   "the bridge rail"
+  ],
+  [
+   "the riverbank",
+   "the café roof"
+  ],
+  [
+   "the lamp trail",
+   "the empty road"
+  ]
+ ],
+ "valley": {
+  "ride": "You rode out of my shadow! The sun never left Rjukan. It’s just sitting on top of my mountain.",
+  "shade": "Still shade? Ride again and watch the window near the top.",
+  "solveig": "A little stone throws a shadow on the snow. My mountain throws one on your whole town.",
+  "lars": "Thick ice spreads the light but dims it. Remember that when you choose shells for the festival.",
+  "power": "The same steep mountains that drop the water for Vemork also hide the winter sun.",
+  "lookout": "See how my ridge stands between the sun and the square? Now look up at the mirror ledge."
+ },
+ "reflect": {
+  "ride": [
+   "From the cable car I saw the shadow end. The sun was above us all along.",
+   "The sun was there all along. The mountain hides it."
+  ],
+  "solveig": [
+   "Moving Solveig’s stone moved its shadow. The mountain is our stone.",
+   "The mountain casts a shadow on the town like Solveig’s stone."
+  ],
+  "lars": [
+   "Lars’s thick ice spread the light but made it dimmer.",
+   "Spreading light out made it dimmer."
+  ],
+  "power": [
+   "The steep mountains give us power and take our sun.",
+   "The valley that powers Vemork is too steep for winter sun."
+  ]
+ }
+}

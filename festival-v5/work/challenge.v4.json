@@ -1,0 +1,217 @@
+{
+ "lighthouse": "Light the square before dusk",
+ "plan": "Learn 3 ideas about light. Then build the mirror solution on the north ridge.",
+ "minutes": 10,
+ "extensionSeconds": 120,
+ "idleHelpSeconds": 75,
+ "warnSeconds": 90,
+ "ideas": [
+  {
+   "id": "source",
+   "title": "Sources and reflectors",
+   "rule": "Some things make light. Others only send light back.",
+   "place": "generator",
+   "evidence": [
+    {
+     "action": "festival.generator"
+    },
+    {
+     "action": "compare",
+     "site": "return"
+    }
+   ],
+   "ready": "You saw what goes dark and what stays lit. Press I and tell me what that means.",
+   "ask": "The lantern kept burning when the generator stopped. The road sign goes dark with no beam on it. What is the difference?",
+   "options": [
+    "The candle makes light. The sign only sends light back.",
+    "The sign makes light, but only at night.",
+    "Both make their own light."
+   ],
+   "right": 0,
+   "why": "Yes! A candle is a light source. A sign, the moon and a mirror only return light that reaches them.",
+   "back": "Not quite. Stop the yellow generator by the bakery and watch what stays lit.",
+   "hints": [
+    "Go to the yellow generator by the bakery.",
+    "Stand next to it and press E to switch it off. Watch the string lights and the lantern.",
+    "Things that stay lit make their own light. Things that go dark were only being lit."
+   ],
+   "short": "Sources"
+  },
+  {
+   "id": "straight",
+   "title": "Light travels straight",
+   "rule": "Light travels in straight lines. It does not bend around things.",
+   "place": "pipe",
+   "evidence": [
+    {
+     "action": "festival.pipe",
+     "setting": 2
+    },
+    {
+     "action": "festival.valley",
+     "key": "ride",
+     "value": true
+    },
+    {
+     "action": "festival.valley",
+     "key": "lookout"
+    },
+    {
+     "action": "compare",
+     "site": "split"
+    }
+   ],
+   "ready": "You watched where the light went. Press I and tell me how light travels.",
+   "ask": "The sun is shining on my ridge right now. Why doesn’t that light reach the square?",
+   "options": [
+    "Light travels straight, and the mountain is in its way.",
+    "The sun is too weak in winter.",
+    "Light bends up and over the town."
+   ],
+   "right": 0,
+   "why": "Yes! Light goes straight. A stronger sun would not help. The problem is the direction.",
+   "back": "Not quite. Shine the torch into the grocer’s pipe, or ride the cable car out of the shadow.",
+   "hints": [
+    "Go to the grocer’s broken pipe, west of the square. Bring the torch from the workbench.",
+    "Press H to light the torch. At the pipe press E, guess, and test a thin beam and a wide beam.",
+    "Light only comes out where a straight path is open. It cannot turn a corner by itself."
+   ],
+   "short": "Straight lines"
+  },
+  {
+   "id": "material",
+   "title": "Clear, cloudy, solid",
+   "rule": "Clear things let light through. Cloudy things let some through. Solid things block it and cast a shadow.",
+   "place": "table",
+   "evidence": [
+    {
+     "action": "festival.shells"
+    },
+    {
+     "action": "festival.valley",
+     "key": "solveig"
+    },
+    {
+     "action": "festival.valley",
+     "key": "lars"
+    },
+    {
+     "action": "compare",
+     "site": "cover"
+    }
+   ],
+   "ready": "Stone, cloudy ice, clear ice. Press I and tell me what each one does to light.",
+   "ask": "Solveig’s stone left the snow behind it dark. What is the mountain doing to the town?",
+   "options": [
+    "It blocks the light like the stone, so the town is in its shadow.",
+    "It lets some light through, like cloudy ice.",
+    "It lets all the light through, like clear ice."
+   ],
+   "right": 0,
+   "why": "Yes! The mountain is a giant solid stone. Light cannot pass through it, so Rjukan sits in its shadow.",
+   "back": "Not quite. Move the candle through all three shells at the lantern bench by the café.",
+   "hints": [
+    "Go to the lantern bench by the café.",
+    "Press E and guess. Then press Z to move the candle into each of the three shells.",
+    "Clear ice passes light, cloudy ice passes some, stone passes none and makes a shadow."
+   ],
+   "short": "Materials"
+  }
+ ],
+ "finale": {
+  "title": "Build the mirror solution",
+  "place": "ridge",
+  "locked": "All three patches meet! But I can’t hand you the motors yet. Tell Thor the ideas you still need first.",
+  "hints": [
+   "Climb the lamp trail north to the three mirrors, or ride Krossobanen up.",
+   "Stand by each mirror and press E until its light turns gold. Then switch on the tracking motors.",
+   "A mirror sends light back. Its angle decides where the straight beam lands, and the sun keeps moving."
+  ],
+  "won": "The square is lit, with {time} to spare. Come down and stand in the sun."
+ },
+ "dusk": "Dusk is falling on the square. I’ll hold it back a little longer. Here is your next step.",
+ "rewards": [
+  {
+   "action": "pickup",
+   "per": "item",
+   "seconds": 20,
+   "label": "Useful tool"
+  },
+  {
+   "action": "conversation",
+   "per": "local",
+   "seconds": 15,
+   "label": "Asked a neighbour"
+  },
+  {
+   "action": "festival.idea",
+   "seconds": 30,
+   "label": "Shared an idea with Thor"
+  },
+  {
+   "action": "festival.predict",
+   "per": "site+setting",
+   "seconds": 20,
+   "label": "Made a prediction"
+  },
+  {
+   "action": "predict",
+   "per": "site",
+   "seconds": 20,
+   "label": "Made a prediction"
+  },
+  {
+   "action": "festival.pipe",
+   "per": "setting",
+   "seconds": 25,
+   "label": "Tested the beam"
+  },
+  {
+   "action": "festival.candle",
+   "per": "cover",
+   "seconds": 15,
+   "label": "Tested a shell"
+  },
+  {
+   "action": "festival.generator",
+   "seconds": 25,
+   "label": "Tested the generator"
+  },
+  {
+   "action": "festival.place",
+   "per": "key",
+   "seconds": 30,
+   "label": "Lit the way"
+  },
+  {
+   "action": "festival.valley",
+   "per": "key",
+   "seconds": 30,
+   "label": "Valley finding"
+  },
+  {
+   "action": "compare",
+   "per": "site",
+   "seconds": 30,
+   "label": "Compared two readings"
+  },
+  {
+   "action": "festival.tilt",
+   "per": "mirror",
+   "seconds": 10,
+   "label": "Aimed a mirror"
+  },
+  {
+   "action": "challenge.arrive",
+   "per": "place",
+   "seconds": 10,
+   "label": "On the right track"
+  },
+  {
+   "action": "challenge.idea",
+   "per": "id",
+   "seconds": 90,
+   "label": "Idea learned"
+  }
+ ]
+}

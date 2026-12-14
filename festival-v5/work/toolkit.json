@@ -1,0 +1,89 @@
+{
+  "tools": [
+    {
+      "id": "torch",
+      "name": "Vintage torch",
+      "spot": "at the front right of the light bench",
+      "pos": [-0.74, 9.34, 0.954],
+      "use": "Carry a beam into the shade."
+    },
+    {
+      "id": "mirror",
+      "name": "Pocket mirror",
+      "spot": "on the bench outside the bakery",
+      "pos": [-4.7, 1.26, 0.54],
+      "use": "Redirect a beam around a corner."
+    },
+    {
+      "id": "clamp",
+      "name": "Mounting clamp",
+      "spot": "on a tool chest by the near end of the main bridge",
+      "pos": [-2.95, -6.45],
+      "use": "Hold a reflector or lens steady."
+    },
+    {
+      "id": "lens",
+      "name": "Clear lens",
+      "spot": "on the far bank, to the left of the main bridge",
+      "pos": [-2.5, -18.6],
+      "use": "Focus light onto a distant mark."
+    },
+    {
+      "id": "frost",
+      "name": "Frosted glass",
+      "spot": "on the bench outside the café",
+      "pos": [4.7, 1.26, 0.54],
+      "use": "Spread a bright spot into a softer glow."
+    }
+  ],
+  "requests": [
+    {
+      "title": "Bakery steps",
+      "pos": [-5.85, -1.6],
+      "need": ["torch", "mirror", "clamp"],
+      "question": "Why are the bakery steps so dark?",
+      "problem": "The lamp points straight into the wall. I need a beam around the corner, down on the steps. Could you help?",
+      "thanks": "Look at those steps! I can carry a tray outside without missing the last one.",
+      "next": 1,
+      "adjust": {
+        "name": "Reflector angle",
+        "tip": "Turn the beam onto the brass circle on the bakery steps.",
+        "target": 62,
+        "reading": "On target",
+        "hint": "Centre the spot in the ring."
+      }
+    },
+    {
+      "title": "Bridge signal",
+      "pos": [3.25, -18.65],
+      "need": ["torch", "lens", "clamp"],
+      "question": "What happened to the bridge signal?",
+      "problem": "The signal spreads across the snow. We need a bright point a walker can pick out from the other bank.",
+      "thanks": "That little beacon is visible all the way across the bridge. You can see where the trail starts.",
+      "next": 2,
+      "adjust": {
+        "name": "Lens focus",
+        "tip": "Shrink the pool of light until the signal is brightest.",
+        "target": 73,
+        "reading": "Focus",
+        "hint": "Turn the lens until the spot is tight."
+      }
+    },
+    {
+      "title": "Portrait lamp",
+      "pos": [5.65, -1.55],
+      "need": ["torch", "frost", "clamp"],
+      "question": "Can I help with your portraits?",
+      "problem": "My lamp leaves a hard spot on every face. The café owner is squinting in all the pictures. Can we soften it?",
+      "thanks": "That’s a much softer light. Look, you can see the detail in the shadows under the awning.",
+      "next": 0,
+      "adjust": {
+        "name": "Frosted glass",
+        "tip": "Slide the glass across the lamp. Cover the circle evenly without blocking the lamp.",
+        "target": 55,
+        "reading": "Softness",
+        "hint": "Find the widest glow before it starts to fade."
+      }
+    }
+  ]
+}

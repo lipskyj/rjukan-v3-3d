@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rjukan Festival · Teacher view</title>
+<style>
+:root{--ink:#14263a;--soft:#5b6b7c;--line:#dfe6ee;--blue:#1f5fd0;--b0:#e9edf2;--b0t:#3a4656;--b1:#ffe2a8;--b1t:#5a3d00;--b2:#bfe8d8;--b2t:#0d4a39}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 Heebo,"Segoe UI",Arial,sans-serif}
+header{padding:28px 5vw 12px;border-bottom:1px solid var(--line)}
+h1{margin:0;font:700 30px/1.2 "Frank Ruhl Libre",Georgia,serif}
+header p{margin:6px 0 0;color:var(--soft);max-width:70ch}
+main{padding:20px 5vw 60px;max-width:1280px}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:8px 0 22px}
+button{font:600 16px Heebo,"Segoe UI",Arial,sans-serif;border-radius:10px;padding:12px 20px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+button.main{background:var(--blue);border-color:var(--blue);color:#fff}
+button:focus-visible,tr:focus-visible{outline:3px solid #9bbcf5;outline-offset:2px}
+#drop{border:2px dashed #b9c6d6;border-radius:14px;padding:26px;text-align:center;color:var(--soft);margin-bottom:22px}
+#drop.over{border-color:var(--blue);background:#f2f6fd}
+h2{font:700 22px/1.3 "Frank Ruhl Libre",Georgia,serif;margin:30px 0 10px}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--soft);font-size:14px}
+tbody tr{cursor:pointer}tbody tr:hover{background:#f6f9fc}
+.band{display:inline-block;font-weight:600;font-size:13px;padding:3px 10px;border-radius:20px;white-space:nowrap}
+.b0{background:var(--b0);color:var(--b0t)}.b1{background:var(--b1);color:var(--b1t)}.b2{background:var(--b2);color:var(--b2t)}
+.tag{font-size:12px;color:var(--soft);border:1px solid var(--line);border-radius:6px;padding:1px 6px;margin-left:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.card{border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.card h3{margin:0 0 8px;font-size:17px}
+.stack{display:flex;height:30px;border-radius:8px;overflow:hidden;border:1px solid var(--line)}
+.stack span{display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;min-width:0}
+.legend{font-size:13px;color:var(--soft);margin-top:6px}
+ul{margin:6px 0 0;padding-left:20px}
+blockquote{margin:8px 0;padding:8px 14px;border-left:4px solid var(--blue);background:#f6f9fc;border-radius:0 8px 8px 0}
+blockquote small{color:var(--soft)}
+#detail{border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-top:16px}
+#detail h3{margin:0 0 4px}
+.lv{color:var(--soft);font-size:14px;margin:2px 0 6px}
+.ev{font-size:14px;margin:0;padding-left:20px}
+.note{color:var(--soft);font-size:14px}
+[hidden]{display:none!important}
+@media print{.bar,#drop{display:none}}
+</style>
+</head>
+<body>
+<header>
+<h1>Rjukan Festival · Teacher view</h1>
+<p>Open the evidence files your students saved at the end of the game. Each idea shows as not yet, emerging or secure, with the actions behind it. Everything stays on this computer.</p>
+</header>
+<main>
+<div id="drop">Drag the students’ <b>Rjukan-evidence</b> files here, or choose them below.</div>
+<div class="bar">
+<button class="main" id="pick">Choose evidence files</button>
+<input id="files" type="file" accept=".json,application/json" multiple hidden>
+<button id="sample">Show 3 sample students</button>
+<button id="clear" hidden>Clear the list</button>
+<button id="print" hidden>Print</button>
+<span class="note" id="count"></span>
+</div>
+
+<section id="classSection" hidden>
+<h2>What our class found</h2>
+<p class="note">Made for the classroom screen. Team test sessions are left out.</p>
+<div class="grid" id="board"></div>
+</section>
+
+<section id="tableSection" hidden>
+<h2>Each student</h2>
+<p class="note">Select a row to see the evidence behind each estimate.</p>
+<table><thead><tr id="head"></tr></thead><tbody id="rows"></tbody></table>
+<div id="detail" hidden></div>
+</section>
+
+<section id="how">
+<h2>How the estimate works</h2>
+<p>The game logs what the student does. Scoring rules give points on one idea for each meaningful action: a correct guess before a test, a test at a station, an explanation to Thor, a correct guess on a new object. A wrong first explanation and a full-answer hint take a few points off. The estimate is the sum, from 0 to 100. Below 35 is <span class="band b0">Not yet</span>, 35 to 69 is <span class="band b1">Emerging</span>, 70 and up is <span class="band b2">Secure</span>. It is a guide for your conversation with the student, not a grade.</p>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id),students=[];
+const bandIndex=s=>s>=70?2:s>=35?1:0,bandName=['Not yet','Emerging','Secure'];
+const clock=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
+const findingNames={ride:'Rode the cable car out of the shadow',solveig:'Solveig’s shadow clock',lars:'Lars’s ice lantern',power:'Vemork power hall',lookout:'The lookout',ridge:'The south ridge'};
+function add(report,file){
+  if(!report||!Array.isArray(report.competencies))return false;
+  report.label=report.student||(report.pair?report.pair.a+' and '+report.pair.b:'')||file.replace(/^Rjukan-evidence-?|\.json$/g,'')||'Student '+(students.length+1);
+  students.push(report);return true
+}
+async function load(list){
+  let bad=0;
+  for(const f of list){try{if(!add(JSON.parse(await f.text()),f.name))bad++}catch(e){bad++}}
+  render(bad?bad+' file'+(bad>1?'s were':' was')+' not a Rjukan evidence file.':'')
+}
+function render(msg=''){
+  const has=students.length>0;
+  $('classSection').hidden=$('tableSection').hidden=$('clear').hidden=$('print').hidden=!has;
+  $('count').textContent=(has?students.length+' student file'+(students.length>1?'s':'')+' open. ':'')+msg;
+  $('detail').hidden=true;
+  if(!has)return;
+  const comps=students[0].competencies;
+  $('head').replaceChildren(el('th','Student'),...comps.map(c=>el('th',c.name)),el('th','Square lit'),el('th','Hints'),el('th','Play time'));
+  $('rows').replaceChildren(...students.map((s,i)=>{
+    const tr=el('tr');tr.tabIndex=0;
+    const name=el('td',s.label);if(s.session==='team')name.append(el('span','team test','tag'));if(s.pair)name.append(el('span','pair','tag'));
+    tr.append(name);
+    for(const c of comps){const mine=s.competencies.find(k=>k.id===c.id)||{score:0};const td=el('td');td.append(el('span',bandName[bandIndex(mine.score)]+' · '+Math.round(mine.score),'band b'+bandIndex(mine.score)));tr.append(td)}
+    const ch=s.challenge||{};
+    tr.append(el('td',ch.won!=null?'Yes':'Not yet'),el('td',String(ch.hints??0)),el('td',clock(s.activeSeconds||0)));
+    tr.onclick=()=>detail(i);tr.onkeydown=e=>{if(e.key==='Enter')detail(i)};
+    return tr
+  }));
+  board(students.filter(s=>s.session!=='team'),comps)
+}
+function detail(i){
+  const s=students[i],d=$('detail');d.hidden=false;d.replaceChildren(el('h3',s.label));
+  if(s.firstIdea)d.append(el('p','First idea: “'+s.firstIdea+'”','note'));
+  for(const c of s.competencies){
+    const h=el('p');h.style.margin='14px 0 0';h.append(el('b',c.name+'  '),el('span',bandName[bandIndex(c.score)]+' · '+Math.round(c.score),'band b'+bandIndex(c.score)));d.append(h);
+    d.append(el('p',Object.entries(c.levelNames||{}).map(([k,t])=>(c.levels&&c.levels[k]?'✓ ':'○ ')+t).join('     '),'lv'));
+    const ul=el('ul',null,'ev');for(const e of c.evidence||[])ul.append(el('li',(e.points>0?'+':'')+e.points+'   '+e.label+'   ·   at '+clock(e.at||0)));
+    if(!ul.children.length)ul.append(el('li','No evidence yet.'));d.append(ul)
+  }
+  if(s.reflection)d.append(el('blockquote','“'+s.reflection+'”'));
+  d.scrollIntoView({behavior:'smooth',block:'nearest'})
+}
+function board(list,comps){
+  const b=$('board');b.replaceChildren();
+  if(!list.length){b.append(el('p','Only team test sessions are open.','note'));return}
+  // one card per idea: how many students in each band
+  let weakest=null;
+  for(const c of comps){
+    const n=[0,0,0];for(const s of list){const m=s.competencies.find(k=>k.id===c.id);n[bandIndex(m?m.score:0)]++}
+    if(c.id!=='inquiry'&&(!weakest||n[0]>weakest.n))weakest={name:c.name,n:n[0]};
+    const card=el('div',null,'card');card.append(el('h3',c.name));
+    const stack=el('div',null,'stack');stack.setAttribute('role','img');stack.setAttribute('aria-label',n.map((k,i)=>k+' '+bandName[i]).join(', '));
+    n.forEach((k,i)=>{if(!k)return;const sp=el('span',String(k),'b'+i);sp.style.flex=k;stack.append(sp)});
+    card.append(stack,el('p',n.map((k,i)=>k+' '+bandName[i].toLowerCase()).join('  ·  '),'legend'));b.append(card)
+  }
+  const count=(pick)=>{const m=new Map();for(const s of list)for(const k of pick(s))m.set(k,(m.get(k)||0)+1);return [...m].sort((a,b)=>b[1]-a[1])};
+  const listCard=(title,rows,empty)=>{const card=el('div',null,'card');card.append(el('h3',title));if(rows.length){const ul=el('ul');rows.forEach(([k,n])=>ul.append(el('li',k+'  ·  '+n+' of '+list.length)));card.append(ul)}else card.append(el('p',empty,'note'));b.append(card)};
+  listCard('Places we explored',count(s=>Object.entries(s.findings||{}).filter(([k,v])=>v&&findingNames[k]).map(([k])=>findingNames[k])),'No valley findings yet.');
+  listCard('Objects we tested',count(s=>Object.keys(s.tested||{}).map(k=>(s.objectNames&&s.objectNames[k])||k)),'Nobody has used the light stand yet.');
+  const lit=list.filter(s=>s.challenge&&s.challenge.won!=null).length;
+  const sum=el('div',null,'card');sum.append(el('h3','Our square'),el('p',lit+' of '+list.length+' lit the square with the mirrors.'));
+  if(weakest&&weakest.n)sum.append(el('p','Worth talking about together: '+weakest.name.toLowerCase()+' ('+weakest.n+' not yet).'));
+  b.append(sum);
+  const quotes=list.filter(s=>s.reflection);
+  const q=el('div',null,'card');q.style.gridColumn='1 / -1';q.append(el('h3','What we noticed'));
+  if(quotes.length)for(const s of quotes){const bq=el('blockquote','“'+s.reflection+'”  ');bq.append(el('small','— '+s.label));q.append(bq)}else q.append(el('p','Reflections appear here when students finish the game.','note'));
+  b.append(q)
+}
+function sample(){
+  const comp=(id,name,score,lv,ev)=>({id,name,score,band:bandName[bandIndex(score)],levels:lv,levelNames:id==='inquiry'?{predicted:'Guessed before testing',tested:'Tested more than was asked',revised:'Improved a guess after a test'}:{stated:'Explained it to Thor',used:'Predicted correctly at a station',transferred:'Got it right on a new object'},evidence:ev});
+  const mk=(student,sc,won,reflection,tested,findings)=>({version:2,session:'student',student:student+' (sample)',competencies:[
+    comp('source','Sources and reflectors',sc[0],{stated:sc[0]>30,transferred:sc[0]>60},[{points:12,label:'Tested the generator',at:95},{points:sc[0]>40?35:25,label:'Explained to Thor',at:160}]),
+    comp('straight','Light travels straight',sc[1],{stated:sc[1]>30,used:sc[1]>50},[{points:10,label:'Tested a beam in the pipe',at:260},{points:12,label:'Predicted correctly before testing',at:250}]),
+    comp('material','Clear, cloudy, solid',sc[2],{stated:sc[2]>30},[{points:5,label:'Tested a lantern shell',at:420},{points:-8,label:'Chose a different explanation first',at:470}]),
+    comp('inquiry','Predicts, tests, then revises',sc[3],{predicted:true,revised:sc[3]>40},[{points:6,label:'Guessed before testing',at:240}])],
+    challenge:{won:won?80:null,hints:won?2:5},findings,tested,objectNames:{jar:'Glass jar',reflector:'Red bike reflector',tile:'Polished mirror tile',paper:'Baking paper'},reflection,activeSeconds:won?780:640});
+  [mk('Student A',[82,74,71,60],true,'The mountain casts a shadow on the town like Solveig’s stone.',{jar:1,reflector:1,tile:1},{ride:true,solveig:true,lookout:true}),
+    mk('Student B',[47,58,29,35],true,'The mirrors have to follow the sun.',{jar:1},{ride:true,lars:true}),
+    mk('Student C',[24,41,18,12],false,'',{},{power:true})].forEach(r=>add(r,''));
+  render('Sample data, not real students.')
+}
+$('pick').onclick=()=>$('files').click();
+$('files').onchange=e=>{load([...e.target.files]);e.target.value=''};
+$('sample').onclick=sample;
+$('clear').onclick=()=>{students.length=0;render()};
+$('print').onclick=()=>print();
+const drop=$('drop');
+addEventListener('dragover',e=>{e.preventDefault();drop.classList.add('over')});
+addEventListener('dragleave',()=>drop.classList.remove('over'));
+addEventListener('drop',e=>{e.preventDefault();drop.classList.remove('over');load([...e.dataTransfer.files])});
+</script>
+</body>
+</html>

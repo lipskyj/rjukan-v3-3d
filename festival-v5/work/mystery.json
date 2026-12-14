@@ -1,0 +1,36 @@
+[
+  {
+    "who": 0,
+    "ask": "What’s that tucked under your coffee cup?",
+    "line": "An old photograph I found behind the bakery clock. See the girl with the accordion? Nobody can tell me her name. There’s a stamp on the back, but my eyes aren’t up to it.",
+    "yes": "I’ll ask Liv to read the stamp.",
+    "reply": "Take it, then. Hold it by the edges. I’ve done enough damage with the coffee.",
+    "task": "Show Astrid’s photograph to Liv"
+  },
+  {
+    "who": 2,
+    "ask": "Can you make out the stamp on this photograph?",
+    "line": "Let me use my lens. “Måna dance club, 1964.” Wait, I know that woolly hat in the corner. Eirik has the very same one in his workshop.",
+    "yes": "I’ll see if he recognises her.",
+    "reply": "Ask him about the hat first. He’ll tell you he knitted it himself. He didn’t.",
+    "task": "Ask Eirik about the woolly hat"
+  },
+  {
+    "who": 1,
+    "ask": "Did you knit this hat, by any chance?",
+    "line": "Of course I… oh, Liv sent you. My mother knitted it. That’s her with the accordion! Signe. She played every Saturday until the floorboards gave out.",
+    "yes": "Can I tell Astrid it’s Signe?",
+    "reply": "Please do. And tell her Mum only knew two tunes. She played them so fast nobody noticed.",
+    "task": "Tell Astrid the accordion player’s name"
+  },
+  {
+    "who": 0,
+    "ask": "It’s Signe, Eirik’s mother. She only knew two tunes.",
+    "line": "Signe! I remember now. She’d play for a bag of rolls and a lift home. I’ve got a spare frame. Where should we hang it?",
+    "yes": "By the bakery clock, where you found it.",
+    "other": "Offer it to Liv for the exhibition.",
+    "reply": "Right by the clock, then. Everyone waiting for their bread will see her.",
+    "alternative": "Liv can give it a wall of its own. I’ll write Signe’s name on the back before I forget again.",
+    "task": "The accordion player · Complete"
+  }
+]

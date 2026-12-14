@@ -1,0 +1,83 @@
+[
+  {
+    "hello": "Ingrid! Here, warm your hands on this. I made coffee for the whole square and you’re the only one who’s turned up.",
+    "again": "Back for a refill, Ingrid? I’ve kept the pot on.",
+    "sun": "Look at that. The sun’s on the bakery steps and I can finally see how badly I’ve swept them.",
+    "question": "Where’s everybody gone?",
+    "answer": "Waiting for a bit of daylight. The storm knocked our mirrors off course. Eirik’s on the far side of the Måna checking the motors. We’ve got till the festival to get everyone into Liv’s picture.",
+    "follow": "Which way did he go?",
+    "detail": "See the two lamps at the bridge? Keep them on either side of you. If he’s left the far bank, follow the lamps uphill.",
+    "note": "Find Eirik across the Måna, on the bank or the lamp trail.",
+    "personal": "How early do you start baking?",
+    "story": "Half past three. I put the radio on low so I can hear the crusts crackle when the loaves come out. What gets you out of bed that early?",
+    "answers": [
+      [
+        "The smell from your kitchen, honestly.",
+        "Ha! That’s the cardamom. Come round the back next time. The first bun always breaks in two.",
+        "There you are. I’ve saved you the broken half of a cardamom bun."
+      ],
+      [
+        "I like having the streets to myself.",
+        "Then I won’t spoil it by waving. When the little window steams up, you’ll know I’m there.",
+        "I saw your tracks in the snow this morning. Kept my promise and didn’t wave."
+      ]
+    ],
+    "offer": "The hotel’s out of bread. Could you take a basket over and bring the empties back? I’ll pay you.",
+    "thanks": "The hotel called. Everyone got breakfast, and you even brought my baskets back. Thank you.",
+    "job": "bread"
+  },
+  {
+    "hello": "Mind the ice there, Ingrid. I’ve already gone over once today. Tell me you’ve got better boots than mine.",
+    "again": "How’s the grip on that trail? I’ve been meaning to put some grit down.",
+    "sun": "All three lights are gold. I knew the motors were sound. It was the angles after all.",
+    "question": "How do I get the mirrors working?",
+    "answer": "Go up past the lamps. Stand close to each post and tilt the panel until the little blue light turns gold. Start with the west one down low.",
+    "follow": "What about the other two?",
+    "detail": "I used to have the angles written on my glove. Put it through the wash. Liv has a picture from last winter that shows them both.",
+    "note": "Tilt the west mirror low. Gold means aligned. Ask Liv about the other two.",
+    "personal": "Do you ever get scared up there?",
+    "story": "On a clear day I can look straight down into my own kitchen. Makes my knees go soft. Promise you won’t tell Astrid?",
+    "answers": [
+      [
+        "Your secret’s safe. I hate heights too.",
+        "Good. Pick a tree up ahead and walk to it. Then pick another. That’s how I get up there.",
+        "One tree at a time, Ingrid. Still works."
+      ],
+      [
+        "She’d probably bring you a chair.",
+        "A chair? She’d haul up a whole sofa and make me carry it back. Thanks, I needed that laugh.",
+        "You’ll be glad to hear I’ve kept the summit free of furniture."
+      ]
+    ],
+    "offer": "The crew’s been outside all morning. Could you collect coffee at the café and leave a flask here before you go up? You’ll have to be quick.",
+    "thanks": "Nobody’s complained about the cold since you brought that coffee. That’s a first.",
+    "job": "express"
+  },
+  {
+    "hello": "Oh, Ingrid, stay there a second. The snow’s caught on your eyelashes. There. That’s the shot.",
+    "again": "Come and look at this one. The river looks like a strip of silver.",
+    "sun": "See your shadow stretching across the square? I’ve waited all winter for that picture.",
+    "question": "Can I see your photo of the mirrors?",
+    "answer": "Here, I’ll zoom in. The centre panel’s tipped high. The east one’s in the middle. The west edge is cut off. I was trying to fit a raven in the frame.",
+    "follow": "Where do I find the west setting?",
+    "detail": "Ask Eirik on the far bank. He knows that one by heart. And if he asks, yes, I got the raven.",
+    "note": "Centre high, east in the middle. Eirik knows the west setting.",
+    "personal": "What do you take pictures of for yourself?",
+    "story": "Windows, mostly. A glove drying on a sill. Someone’s birthday candles. You can tell a whole story without showing a face. What would you frame here?",
+    "answers": [
+      [
+        "The steam rising off Astrid’s coffee.",
+        "Against the red wall of the bakery? Beautiful. You’ve got an eye for colour.",
+        "I tried your coffee shot. The steam looks like a little ghost."
+      ],
+      [
+        "The empty bridge before anyone crosses.",
+        "Oh, yes. One set of footprints leading out of frame. Now I want to know where they went.",
+        "I got up early for that empty bridge. A fox beat me to it."
+      ]
+    ],
+    "offer": "I need three views for the winter exhibition. The west bridge, the far bank and the lookout. You choose the framing. Interested?",
+    "thanks": "I’ve put your three photographs by the entrance. People keep asking who took them.",
+    "job": "film"
+  }
+]

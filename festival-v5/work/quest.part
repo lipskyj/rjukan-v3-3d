@@ -1,0 +1,74 @@
+const story=state.winter??={phase:'invite',trials:[],choice:-1}
+let testing=false,trialTime=0,heat=0,seconds=0,seenLight=0,peak=0,stage='',initial=null
+const iceGroup=new T.Group();bench.add(iceGroup);iceGroup.position.set(px(370),.955,pz(387))
+const chest=flat(iceGroup,lit(0xf1ddbb,{map:scans[1]}),0,.048,0,.43,.095,.21)
+for(let a of [-1,1])flat(iceGroup,brass,.16*a,.05,0,.028,.106,.225)
+const lid=new T.Group();iceGroup.add(lid);lid.position.set(0,.101,.105)
+flat(lid,oak,0,.022,-.105,.435,.044,.216)
+flat(lid,brass,0,.045,-.105,.18,.008,.105)
+flat(lid,castIron,0,.052,-.105,.094,.009,.073)
+let ice=flat(iceGroup,new T.MeshPhongMaterial({color:0xb9eaff,transparent:true,opacity:.8,specular:0xffffff,shininess:52}),0,.177,0,.25,.15,.19,new T.DodecahedronGeometry(.5,1))
+const strip=flat(iceGroup,basic(0xffcf71),0,.15,-.04,.01,.012,.035)
+function iceView(){
+ let h=['photo','shown'].includes(story.phase)?1:heat/100
+ ice.visible=h<1;ice.scale.set(.235*(1-h*.7),.134*(1-h),.2*(1-h*.75))
+ ice.position.y=.155+.052*(1-h)
+ lid.rotation.x=h>=1?1.2:0
+ strip.visible=h>0&&h<1;strip.scale.x=.23*h
+}
+const hypotheses=['More power will get light around the bend.','A mirror at the bend will redirect the beam.','A hand mirror will work even in shade.']
+function question(){
+ if(reading||modal!=='work')return
+ let el=$('caseStory');el.hidden=false;el.replaceChildren()
+ const html=t=>el.insertAdjacentHTML('beforeend',t)
+ const add=(name,fn)=>btn(el,name,fn)
+ if(story.phase==='invite'){
+ html('<small>Liv　 /　 Before the exhibition</small><h2>The frozen photograph</h2><p>“My only print of the first winter sun is locked in that case. The brass catch has iced over. Can you warm it with light, without moving the case?”</p><p class="past">In 1913, Rjukan considered bringing sunlight down the mountainside. A century later, three tracking mirrors finally lit the square.</p>')
+ add('Make a prediction',()=>{story.phase='predict';question();save()})
+ add('Explore freely',()=>{story.phase='free';question();save()})
+ }else if(story.phase==='predict'){
+ html('<small>Hypothesis　 /　 Choose a test</small><h2>What could warm the catch?</h2><p>Choose a starting idea. Watch where the light goes, then change your setup.</p>')
+ hypotheses.forEach((line,i)=>add(line,()=>{story.choice=i;story.phase='ready';heat=0;Object.assign(s,{...init,source:i===2?1:0,power:i===0?100:70,angle:25,mirror:i!==0,hour:i===2?680:700,x:363,y:190});choose(i===0?0:i===1?2:5);draw();question();save()}))
+ }else if(story.phase==='free'){
+ add('Liv’s frozen photograph',()=>{story.phase='invite';question()})
+ }else if(story.phase==='photo'||story.phase==='shown'){
+ html('<small>Case open　 /　 '+(story.phase==='shown'?'Exhibited':'Photograph recovered')+'</small><p>'+(story.phase==='photo'?'The catch released. Take the print to Liv. Look for the gold marker in town.':'Liv’s photograph is on display by the café.')+'</p>')
+ add('Continue exploring',leave)
+ }else if(testing){
+ html('<small>Time left　 '+(18-seconds)+' s　 /　 Catch '+Math.floor(heat)+'%</small><div class="therm"><div style="width:'+heat+'%"></div></div><p>'+stage+'</p>')
+ add('Stop trial',()=>endTrial(false))
+ }else{
+ html('<small>Liv’s case　 /　 '+(story.trials.length?'Attempt '+(story.trials.length+1):'First attempt')+'</small><p>'+hypotheses[story.choice]+'</p><div class="past">'+(stage||'Aim light at the frozen catch for 18 seconds. Adjust the setup as you go. The model clock advances during a trial.')+'</div>')
+ add('Test my idea',beginTrial);add('Revise idea',()=>{story.phase='predict';stage='';question()})
+ }
+}
+function beginTrial(){
+ running=false;testing=true;seconds=trialTime=heat=peak=seenLight=0;initial={...s};stage='Watch the catch at the end of the pipe.';question()
+}
+function endTrial(won){
+ testing=false
+ const outcome={idea:hypotheses[story.choice],start:initial,end:{...s},seconds,litSeconds:seenLight,peak,thaw:Math.floor(heat),won}
+ story.trials.unshift(outcome);story.trials.length=Math.min(20,story.trials.length)
+ notes.unshift({state:{...s},reading:result.meter,input:result.input,sign:result.east,path:result.south,prediction:outcome.idea+' · '+seenLight+' s lit, '+outcome.thaw+'% thawed.'})
+ notes.length=Math.min(60,notes.length)
+ if(won){story.phase='photo';heat=100;chime(880);state.kit.guide=null;stage=''}
+ else {stage='Last test · '+seenLight+' s lit, '+Math.floor(heat)+'% thawed. '+(!seenLight?(!result.input?'Check whether the source has light.':!result.energy?'What is blocking the source?':!s.mirror?'Where did the beam stop? Can power alone turn it?':'Rotate the junction mirror. Watch the end marked CATCH.'):s.source===1&&!result.fed?'The sun moved. Can the mountain mirror follow it?':'Keep a concentrated spot on the catch longer.');chime(265)}
+ iceView();save();question()
+}
+function trialStep(dt){
+ iceView()
+ if(!testing||reading)return
+ trialTime+=dt
+ if(trialTime<1)return
+ trialTime-=1;seconds++
+ const light=result.south
+ if(light>0)seenLight++
+ peak=max(peak,light)
+ heat=min(100,max(0,heat+(light*.18-1.9)))
+ stage=!result.input?'No light at the source. Check for shade.':!result.energy?'No light past the cover.':!light?'The beam misses the catch. Follow the ray.':'Catch · '+light+' units. '+(light>11?'The ice is thinning.':'The ice is still cold.')
+ if(heat>=100||seconds>=18)return endTrial(heat>=100)
+ s.hour=min(740,s.hour+1);draw()
+ if(active===5&&document.activeElement?.type!=='range')controls()
+ question()
+}
+iceView()

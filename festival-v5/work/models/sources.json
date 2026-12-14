@@ -1,0 +1,72 @@
+{
+  "torch": {
+    "id": "3d/lighting/vintage_flashlight_01",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/vintage_flashlight",
+    "licence": "CC0",
+    "sha1": "cfebd99f850bddd84793cfd9e5abeb4ddd2fbef3"
+  },
+  "mirror": {
+    "id": "3d/decor/ornate_mirror_01",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/ornate_mirror_01",
+    "licence": "CC0",
+    "sha1": "173a5c168ef130edf13bddc7317f80ebfa03bc4e"
+  },
+  "clamp": {
+    "id": "3d/tools/bench_vice_01",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/bench_vice_01",
+    "licence": "CC0",
+    "sha1": "4151c87c762aa3c92d39214d5ecb105e6e64a165"
+  },
+  "frame": {
+    "id": "3d/decor/standing_picture_frame_01",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/standing_picture_frame_01",
+    "licence": "CC0",
+    "sha1": "64cbbf00fd8e66589f042721f446779eab95fabf"
+  },
+  "generator": {
+    "id": "3d/tools/portable_generator_01",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/portable_generator",
+    "licence": "CC0",
+    "sha1": "0aa7e67fc55ee2fde29bebd16099f1fe458e0733"
+  },
+  "bench": {
+    "id": "3d/furniture/painted_wooden_bench_01",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/painted_wooden_bench",
+    "licence": "CC0",
+    "sha1": "cb21db80e7bd494dafdc88b4a73e4bd6f7ac2ef8"
+  },
+  "table": {
+    "id": "3d/furniture/wooden_table_03",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/WoodenTable_03",
+    "licence": "CC0",
+    "sha1": "d2b4959072f04c05ccf7bfe811cdd5f64ea1f9f5"
+  },
+  "lantern": {
+    "id": "3d/lighting/lantern_01",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/Lantern_01",
+    "licence": "CC0",
+    "sha1": "6520859f75ea0f718ff6d40099ab4330db07217c"
+  },
+  "crate": {
+    "id": "3d/containers/wooden_crate_01",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/wooden_crate_01",
+    "licence": "CC0",
+    "sha1": "d770c13e004d2665cafc32cf053b0e0ec5e1297f"
+  },
+  "bucket": {
+    "id": "3d/containers/wooden_bucket_01",
+    "source": "Poly Haven",
+    "url": "https://polyhaven.com/a/wooden_bucket_01",
+    "licence": "CC0",
+    "sha1": "3996ea09ce3b4e5592a1194c972acac28ddd5e49"
+  }
+}

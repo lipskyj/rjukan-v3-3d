@@ -7,6 +7,7 @@
 !/tools/
 !/studio/
 !/raw/
+!/festival-v5/
 /raw/*
 !/raw/astra-in/
 !/*.mjs

@@ -1,0 +1,174 @@
+{
+  "start": 480,
+  "end": 960,
+  "wallet": 100,
+  "storyPay": 350,
+  "townLimit": 18,
+  "fine": 45,
+  "maxSpeed": 10,
+  "upgradePrice": 260,
+  "weather": [
+    {
+      "name": "Light snow",
+      "fog": 0.015,
+      "light": 1,
+      "wind": 0.42,
+      "grip": 1
+    },
+    {
+      "name": "Whiteout",
+      "fog": 0.048,
+      "light": 0.75,
+      "wind": 3.6,
+      "grip": 0.65
+    },
+    {
+      "name": "Clear",
+      "fog": 0.011,
+      "light": 1.07,
+      "wind": 0.05,
+      "grip": 1
+    },
+    {
+      "name": "Heavy snow",
+      "fog": 0.027,
+      "light": 0.89,
+      "wind": 1.6,
+      "grip": 0.82
+    }
+  ],
+  "weatherMinutes": 90,
+  "traffic": [
+    {
+      "direction": 1,
+      "speed": 4.5,
+      "offset": 10,
+      "color": "#923f32"
+    },
+    {
+      "direction": -1,
+      "speed": 5,
+      "offset": 38,
+      "color": "#306482"
+    }
+  ],
+  "routines": [
+    [
+      [480, -2.35, 3],
+      [535, -2.35, 3],
+      [542, -5.8, 3],
+      [620, -5.8, 3],
+      [633, -2.35, 3],
+      [740, -2.35, 3],
+      [748, -3, 6.6],
+      [840, -3, 6.6],
+      [852, -2.35, 3]
+    ],
+    [
+      [480, 3.2, -20.4],
+      [575, 3.2, -20.4],
+      [602, 3.2, -34],
+      [675, 3.2, -34],
+      [702, 3.2, -20.4],
+      [820, 3.2, -20.4],
+      [856, 3.2, -39],
+      [920, 3.2, -39],
+      [955, 3.2, -20.4]
+    ],
+    [
+      [480, -8.9, -7],
+      [530, -8.9, -7],
+      [543, -3.5, -7],
+      [554, 2.5, -5],
+      [645, 2.5, -5],
+      [656, 3, 2],
+      [747, 3, 2],
+      [765, 2.5, -5],
+      [777, -3.5, -7],
+      [790, -8.9, -7]
+    ]
+  ],
+  "places": {
+    "bakery": [-6, 0],
+    "cafe": [7, 0],
+    "hotel": [8, 10],
+    "west": [-10, -7.35],
+    "bridge": [0, -7],
+    "bank": [0, -19],
+    "lookout": [0, -43],
+    "summit": [0, -64],
+    "square": [0, 5]
+  },
+  "jobs": [
+    {
+      "id": "bread",
+      "title": "Morning bread",
+      "client": "Astrid",
+      "brief": "Take the first batch from the bakery to the hotel, then bring the empty baskets back.",
+      "rep": 0,
+      "pay": 125,
+      "steps": [
+        ["bakery", "Collect bread"],
+        ["hotel", "Deliver to the hotel"],
+        ["bakery", "Return baskets"]
+      ]
+    },
+    {
+      "id": "film",
+      "title": "Valley in focus",
+      "client": "Liv",
+      "brief": "Frame three winter views for Liv. Walk to each camera mark and take the shot.",
+      "rep": 0,
+      "pay": 150,
+      "steps": [
+        ["west", "Photograph the west bridge"],
+        ["bank", "Photograph the river"],
+        ["lookout", "Photograph the valley"]
+      ],
+      "photo": true
+    },
+    {
+      "id": "express",
+      "title": "Hot coffee run",
+      "client": "Eirik",
+      "brief": "Pick up coffee at the café and get it uphill before it cools. The timer starts at pickup.",
+      "rep": 1,
+      "pay": 205,
+      "seconds": 45,
+      "steps": [
+        ["cafe", "Collect coffee"],
+        ["bank", "Leave a flask at the bridge"],
+        ["summit", "Deliver hot coffee"]
+      ]
+    },
+    {
+      "id": "trial",
+      "title": "Ridge rally",
+      "client": "Ski club",
+      "brief": "Ride through the checkpoints on the snowmobile. Watch the town speed limit. The clock starts at the bridge.",
+      "rep": 2,
+      "pay": 280,
+      "seconds": 32,
+      "ride": true,
+      "steps": [
+        ["bridge", "Cross the start line"],
+        ["lookout", "Pass the lookout"],
+        ["summit", "Turn at the summit"],
+        ["bank", "Finish on the riverbank"]
+      ]
+    },
+    {
+      "id": "sun",
+      "title": "The first postcard",
+      "client": "Liv",
+      "brief": "After the mirrors are aligned, capture the sunlight and bring the print to the café.",
+      "rep": 0,
+      "story": true,
+      "pay": 220,
+      "steps": [
+        ["square", "Photograph the sunlight", "photo"],
+        ["cafe", "Drop off the print"]
+      ]
+    }
+  ]
+}

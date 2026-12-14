@@ -1,0 +1,192 @@
+<!doctype html><html><head><meta charset=utf-8><title>Rjukan · The Winter Sun</title><style>
+*{box-sizing:border-box}body{margin:0;background:#233449;color:white;font:15px Segoe UI,sans-serif;overflow:hidden;user-select:none}canvas{display:block}#hud{position:absolute;inset:0;pointer-events:none;background:linear-gradient(#08162999,transparent 23%,transparent 68%,#09152688),radial-gradient(ellipse,transparent 54%,#13213544);text-shadow:0 2px 6px #071526b0}
+header,footer,#buttons,#quest,.row{display:flex;align-items:center;gap:18px}header,footer,#buttons{position:absolute;left:3%;top:4%}small{display:block;text-transform:uppercase;letter-spacing:3px;font:bold 10px Segoe UI;color:#ffe0a5;margin-bottom:5px}h1{font:32px Georgia;margin:0}#buttons{left:auto;right:3%;gap:10px}button{pointer-events:auto;cursor:pointer;color:inherit;background:#12223688;border:1px solid #ffffff70;border-radius:50%;height:42px;width:42px;display:grid;place-items:center}button:hover{background:#435367}svg{fill:none;stroke:currentColor;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}footer{top:auto;bottom:5%;right:3%;justify-content:space-between}kbd{font:12px Segoe UI;padding:4px 7px;border:1px solid #ffffff80;border-radius:5px;margin-right:6px;background:#11203950}.row{font-size:13px}#quest{font:21px Georgia}i{display:inline-block;width:13px;height:13px;border:2px solid #ffda97;transform:rotate(45deg);outline:1px solid #ffda9777;outline-offset:4px}
+#compass,#prompt,#panel,#dot,#toast{position:absolute;left:50%;transform:translateX(-50%)}#compass{top:4%;width:330px;height:53px;overflow:hidden;mask-image:linear-gradient(90deg,transparent,black 20% 80%,transparent);font:13px Georgia}#compass span{position:absolute;transform:translateX(-50%);white-space:nowrap}#dot{top:50%;height:4px;width:4px;background:white;border-radius:100%;box-shadow:0 0 3px #333}#prompt,#toast{bottom:22%;background:#101f30d9;padding:14px 23px;border-radius:5px}#toast{bottom:auto;top:14%}#panel{bottom:6%;width:min(580px,90%);background:#0d1d2ff5;border:1px solid #efce9177;box-shadow:0 10px 60px #08172955;padding:26px 34px;border-radius:8px;font:19px/1.5 Georgia}p{margin:12px 0 20px}#panel .row{font:14px Segoe UI;color:#ffdda1}#marker{position:absolute;transform:translate(-50%,-50%);text-align:center;font-size:12px;color:#fff;filter:drop-shadow(0 1px 4px #112033)}#marker i{background:#ffda97;width:10px;height:10px;margin-bottom:9px}
+@media(max-width:900px){footer .row{display:none}#compass{width:200px}h1{font-size:22px}header svg{display:none}}
+
+#road{position:absolute;bottom:13%;left:50%;transform:translateX(-50%);background:#0c1c2ce8;border:1px solid #ffcf87a1;color:#ffdfac;padding:10px 18px;border-radius:24px;font:600 14px Segoe UI;pointer-events:auto;height:auto;width:max-content;max-width:76vw;cursor:pointer}#road:hover{background:#314661}#panel.conversation h2{margin-top:8px}#panel.conversation{z-index:20}#prompt{pointer-events:none}
+
+#storyVoice{position:absolute;top:13.5%;left:50%;transform:translateX(-50%);pointer-events:auto;cursor:pointer;white-space:normal;max-width:min(610px,54vw);height:auto;width:max-content;background:linear-gradient(100deg,#0e2033ed,#132739dd);border:1px solid #e3c49877;border-radius:10px;color:#ffedcb;padding:12px 21px;font:17px/1.4 Georgia;box-shadow:0 6px 24px #18223032}
+#storyVoice:hover{background:#193249}
+#hud:has(#toast:not([hidden])) #storyVoice{top:24%}
+@media(max-height:650px){#storyVoice{font-size:14px;padding:6px 12px}}
+#how{position:absolute;right:3%;top:calc(4% + 182px);background:#12263be8;border:1px solid #f4d19677;border-radius:7px;padding:10px 14px;font:14px Segoe UI;pointer-events:auto;color:#fff;height:auto;width:auto}
+body.clearview:not(.inModal) #how,body.readingKit #hud>:not(#panel){visibility:hidden!important}
+body.readingKit #hud{background:#07152299;backdrop-filter:blur(5px)}
+#panel.board.handbook{width:min(1050px,95%);max-height:92vh;padding:24px 28px;background:linear-gradient(128deg,#152d41fa,#0c1d2dfd);border:1px solid #aec6d83d;border-radius:18px;font:14px/1.4 Segoe UI,sans-serif}
+.kitHead,.kitHead>div:last-child,.kitBottom,.kitMeta,#keyGrid section>div{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.kitHead{border-bottom:1px solid #ffffff24;padding-bottom:12px;flex-wrap:wrap}
+#panel.handbook h2{font:34px Georgia;margin:4px 0}
+#panel.handbook button{width:auto;justify-content:center;font:600 14px Segoe UI;margin:0;white-space:normal}
+#panel.handbook button.selected,#panel.handbook .packed button{background:#f9d79a;color:#172839}
+.kitMeta,.kitBottom,#panel.handbook p{color:#c6d9e5;margin:14px 0}
+#toolGrid,#keyGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+#keyGrid{grid-template-columns:repeat(3,1fr)}
+#toolGrid section,#keyGrid section{background:#243d5066;border:1px solid #abc9ea29;padding:14px;border-radius:12px;min-width:0}
+#toolGrid section{display:flex;flex-direction:column}
+#toolGrid section.packed{border-color:#dcb57288;background:#344b5644}
+#toolGrid small{letter-spacing:1.4px;color:#aec5d8}
+#toolGrid .packed small{color:#ffdf9c}
+#toolGrid canvas{cursor:grab;width:100%;height:auto;touch-action:none;background:radial-gradient(ellipse,#97b1c663,transparent 73%);margin:6px 0}
+#panel.handbook h3{font:20px Georgia;color:#fff6dd;margin:0 0 8px}
+#panel.handbook #toolGrid p{margin:0 0 16px;font:14px/1.45 Segoe UI;flex:1}
+#panel.handbook #toolGrid button{width:100%}
+#keyGrid section>div{font-size:13px;padding:4px 0;min-height:30px;border-radius:5px}
+#keyGrid section>div.pressed{background:#f8ce87;color:#162438}
+#keyGrid kbd{display:inline-block;padding:2px 5px;margin:0 0 0 3px;font:600 12px Segoe UI;background:#0a1d30;color:white}
+#keyGrid span:last-child{white-space:nowrap}
+#panel .answerNav{display:flex;gap:9px;align-items:center;justify-content:flex-end;color:#c4deef;font:13px Segoe UI;margin-bottom:10px}
+#panel .answerNav a{display:block;padding:4px 12px;border-radius:6px;background:#ffffff0d;color:#ffe4ae;text-decoration:none;font-size:16px}
+#panel.conversation .reply kbd{flex-shrink:0}
+@media(max-width:920px){#toolGrid,#keyGrid{grid-template-columns:repeat(2,1fr)}#toolGrid canvas{max-width:200px;align-self:center}}
+@media(max-width:600px){#keyGrid{grid-template-columns:1fr}#panel.board.handbook{padding:14px}#panel.handbook button{padding:8px;font-size:12px}#how{top:calc(4% + 178px)}}
+#how,#bag{display:flex;align-items:center;justify-content:center;gap:9px;width:132px!important;min-height:43px}#hud:has(#panel.conversation:not([hidden])) #toast{visibility:hidden}
+</style><style>
+body.speaking #hud{background:linear-gradient(90deg,#07132511,#07132566 50%,#071325bb)}
+body.speaking #hud>:not(#panel):not(header){visibility:hidden!important}
+#panel.conversation{left:auto;right:4%;bottom:auto;top:50%;transform:translateY(-50%);pointer-events:auto;width:min(520px,92%);max-height:94%;overflow:auto;padding:26px 30px;background:linear-gradient(145deg,#11283afa,#0a192bf7);border-radius:16px;border-color:#cfdeeb44;box-shadow:0 14px 80px #04152e88;scrollbar-width:thin}
+.speaker{display:flex;align-items:center;gap:18px}
+.speaker canvas{width:78px;height:78px;object-fit:cover;border-radius:50%;border:1px solid #eac88e;background:radial-gradient(#8096aa,#324960)}
+#panel.conversation h2{margin:0;font:32px Georgia}
+#panel.conversation p{font:20px/1.45 Georgia;margin:19px 0 23px}
+#panel.conversation .reply{font:15px/1.35 Segoe UI;justify-content:flex-start;gap:12px;margin:7px 0;padding:10px 13px;color:#e9f2fd}
+#panel.conversation .reply:focus,#panel.conversation .reply:hover{background:#d5b16c23;border-color:#f3ce8a;color:#ffe0a6;outline:none}
+.reply kbd{margin:0;flex:none;padding:2px 6px}
+.tips{font:12px Segoe UI;color:#a2b9cf;margin-top:16px}
+@media(max-height:680px){#panel.conversation{padding:15px 22px}.speaker canvas{width:55px;height:55px}#panel.conversation p{font-size:17px;margin:10px 0}#panel.conversation .reply{padding:6px 9px}}
+</style>
+<style>
+#fuel{position:absolute;bottom:20%;right:3%;border-left:2px solid #f4c588;padding:8px 14px;background:#0b1a2cce;font-size:14px;color:#ffe6ba;pointer-events:none}
+#caseStory{position:absolute;right:3%;top:13%;width:min(345px,32%);background:linear-gradient(125deg,#102237f7,#0e2131e6);padding:17px 21px;border:1px solid #e7ce9f52;border-radius:11px;pointer-events:auto;box-shadow:0 9px 38px #08152750;max-height:60%;overflow:auto}
+#caseStory h2{font:25px Georgia;margin:6px 0}
+#caseStory p{font:17px/1.35 Georgia;margin:9px 0}
+#caseStory .past{font:14px/1.45 Segoe UI;color:#c5d5e6;margin-bottom:8px}
+#work #caseStory button{white-space:normal;min-height:34px;height:auto;padding:7px 11px;text-align:left;margin:4px 6px 0 0}
+#work #caseStory button:first-of-type{background:#ffda9b;color:#1a2e3f}
+#caseStory .therm{height:5px;background:#647082;margin:12px 0}#caseStory .therm div{height:100%;background:#ffcd81;transition:width .4s}
+#work #caseStory.compact{left:3%;right:auto;width:auto;top:14%;padding:0}
+#work #caseStory.compact button{margin:0}
+#work .toolpin{opacity:.78}#work .toolpin:hover{opacity:1}
+#work #annotation{bottom:calc(4% + 90px)}
+@media(max-height:700px),(max-width:940px){#caseStory{padding:10px 13px;top:16%;width:34%}#caseStory h2{font-size:19px}#caseStory p,#caseStory .past{font-size:13px}#work #caseStory button{font-size:12px;padding:4px 6px}}
+</style>
+<style>
+body.clearview:not(.inModal) #hud,body.clearview:not(.inModal) #fuel,body.clearview:not(.inModal) #bag,body.clearview:not(.inModal) #access,body.clearview:not(.inModal) #pickup{display:none!important}
+@media(max-width:1110px){footer .row{display:none}}
+#fuel{bottom:22%}#work #caseStory{backdrop-filter:blur(8px)}
+</style></head><body><div id=hud>
+<header><svg width="56" height="56" viewBox="0 0 56 56" style="color:#ffdb99"><path d="M2 41L21 20 32 33 40 24 54 41Z M14 28L20 26 24 30 26 26M9 46H47M19 51H37"/><path d="M25 20A8 8 0 1 1 38 22M31 3v4M19 7l3 4M43 7l-3 4M48 17h-4"/></svg><div><small>Rjukan · Norway</small><h1 id=place>Town Square</h1></div></header>
+<div id=compass></div><div id=buttons><button id=sound title="Toggle sound (M)"><svg width=22 height=22 viewBox="0 0 24 24"><path d="M3 9H7L13 4V20L7 15H3Z"/><path id=wave d="M17 9L22 15M22 9L17 15"/></svg></button><button id=book title="Ingrid’s journal (J)"><svg width=22 height=22 viewBox="0 0 24 24"><path d="M5 3H20V21H5Q2 21 3 18V5Q3 3 5 3M4 17H20M8 3V17M12 8H16"/></svg></button></div>
+<style>
+#status,#ride,#dispatch{position:absolute;right:3%;font:600 13px Segoe UI;letter-spacing:.3px}
+#status{top:calc(4% + 55px);text-align:right;line-height:1.7}#status b{font:22px Georgia;color:#ffe0a5}#dispatch{top:4%;right:calc(3% + 105px);border-radius:24px;width:auto;padding:0 17px;gap:8px;display:flex}#dispatch kbd{margin:0}
+#radar{position:absolute;left:3%;bottom:calc(5% + 78px);width:145px;border-radius:50%;box-shadow:0 3px 18px #1120316b;border:2px solid #ffffff99}
+#ride{bottom:14%;text-align:right;color:#ffe0a5;font-size:16px}
+#panel.board{pointer-events:auto;max-height:88%;overflow:auto;top:50%;bottom:auto;transform:translate(-50%,-50%);width:min(670px,94%);font:14px/1.5 Segoe UI;padding:24px 28px}
+#panel button{border-radius:6px;display:flex;align-items:center;justify-content:space-between;text-align:left;height:auto;width:100%;padding:11px 13px;margin:7px 0;font:inherit;background:#25384b;border:1px solid #95bde335;gap:14px}
+#panel button:hover{background:#385065;border-color:#ffda97}#panel button:disabled{opacity:.55;cursor:default}#panel button strong{color:#ffda97;white-space:nowrap}#panel button b{font:19px Georgia}#panel h2{font:29px Georgia;margin:6px 0 10px}#panel p{margin:8px 0 14px}
+#panel .meta{color:#c2d7eb;font-size:12px}#panel .head{display:flex;justify-content:space-between;align-items:center}#panel .head button{width:auto;padding:6px 12px}#panel .foot{border-top:1px solid #ffffff35;margin-top:14px;padding-top:12px}#status em{color:#ffaf8c;font-style:normal}#toast{z-index:3;text-align:center}
+@media(max-width:1000px){#compass{display:none}#radar{width:112px}#dispatch kbd{display:none}}
+@media(max-height:550px){#radar{width:90px}#panel{max-height:80%;overflow:auto;pointer-events:auto}}
+</style>
+<div id=status></div><canvas id=radar width=320 height=320></canvas><div id=ride></div><button id=dispatch><kbd>B</kbd> Dispatch</button>
+<div id=dot></div><div id=marker></div><footer><div id=quest><i></i><div><small>The winter sun</small><span id=goal></span></div></div><div class=row><span><kbd>WASD</kbd> Walk</span><span><kbd>Shift</kbd> Run</span><span><kbd>Space</kbd> Jump</span><span><kbd>F</kbd> Ride</span><span><kbd>E</kbd> Interact</span><span><kbd>Drag</kbd> Look</span></div></footer>
+<div id=prompt hidden></div><div id=toast hidden></div><div id=panel hidden></div><div id=rideNote hidden></div></div><style>
+#lighthouse{position:absolute;top:58px;left:50%;transform:translateX(-50%);width:max-content;display:flex;align-items:center;gap:8px;max-width:min(720px,96vw);padding:6px 10px;background:linear-gradient(100deg,#0e2033f2,#132739e6);border:1px solid #e3c49888;border-radius:12px;box-shadow:0 6px 24px #18223040;pointer-events:auto;z-index:5;white-space:nowrap}
+#lighthouse button{width:auto;height:auto;display:inline-flex;align-items:center;font:600 13px Segoe UI,sans-serif;color:#eef6ff;background:#1c3851;border:1px solid #aec6d84d;border-radius:7px;padding:6px 10px;cursor:pointer}
+#lighthouse #lhGoal{background:none;border:0;text-align:left;padding:2px 6px;display:flex;flex-direction:column;align-items:flex-start;gap:1px}
+#lhGoal b{font:700 16px Georgia,serif;color:#ffe2a8}
+#lhGoal small{font:500 12px Segoe UI,sans-serif;color:#cfe3f3;letter-spacing:0;text-transform:none}
+#lhIdeas{display:flex;gap:5px}
+#lighthouse .lhIdea.todo{opacity:.75}
+#lighthouse .lhIdea.locked{opacity:.45}
+#lighthouse .lhIdea.ready{background:#ffd48a;color:#14263a;border-color:#fff;animation:lhPulse 1.6s ease-in-out infinite}
+#lighthouse .lhIdea.passed{background:#1f6b57;border-color:#8fe0c4;color:#eafff7}
+#lhClock{font:700 20px Segoe UI,sans-serif;color:#ffedcb;min-width:74px;text-align:center;font-variant-numeric:tabular-nums}
+#lhClock.warn{color:#ff9d7a;animation:lhPulse 1s ease-in-out infinite}
+#lhClock.won{color:#8fe0c4}
+#lhGain{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:6px;background:#1f6b57;color:#eafff7;border-radius:8px;padding:5px 12px;font:700 14px Segoe UI,sans-serif;box-shadow:0 4px 14px #0006}
+#lighthouse #lhHint{background:#ffd48a;color:#14263a;border:0}
+#lhVoice{position:absolute;right:3%;top:calc(4% + 236px);width:132px;height:auto;min-height:38px;border-radius:7px;background:#12263be8;border:1px solid #f4d19677;color:#fff;font:14px Segoe UI,sans-serif;display:flex;align-items:center;justify-content:center}
+#lhVoice[hidden]{display:none}
+#dusk{position:absolute;inset:0;background:linear-gradient(#0a1440,#1b1038);opacity:0;pointer-events:none;transition:opacity 1.5s}
+#panel p.rule{margin-top:10px;padding:10px 14px;border-left:4px solid #8fe0c4;background:#12303c;font:600 17px/1.4 Segoe UI,sans-serif;color:#eafff7;border-radius:0 8px 8px 0}
+#storyVoice{top:calc(58px + 64px)!important}
+@keyframes lhPulse{50%{transform:scale(1.06)}}
+@media(prefers-reduced-motion:reduce){#lighthouse .lhIdea.ready,#lhClock.warn{animation:none}}
+@media(max-width:1180px){#lighthouse{top:96px}#storyVoice{top:calc(96px + 64px)!important}}
+@media(max-width:1000px){#lighthouse{top:8px;flex-wrap:wrap;justify-content:center;white-space:normal}#lhGoal small{display:none}#lighthouse .lhIdea{padding:5px 7px;font-size:12px}#storyVoice{top:calc(8px + 92px)!important}}
+body.inModal #lighthouse{opacity:.92}
+</style><style>
+#expandMap{width:auto;height:auto;display:block;position:absolute;left:3%;bottom:calc(5% + 236px);white-space:nowrap;pointer-events:auto;background:#0e2033e6;border:1px solid #e3c49877;color:#ffedcb;border-radius:7px;padding:6px 11px;font:600 13px Segoe UI;cursor:pointer}
+#expandMap:hover{background:#193249}
+#panel.atlas{top:50%;bottom:auto;transform:translate(-50%,-50%);width:min(1100px,96%);max-height:94vh;overflow:auto;padding:18px 22px;font:14px/1.45 Segoe UI,sans-serif;background:linear-gradient(128deg,#152d41fa,#0c1d2dfd);border-radius:16px;pointer-events:auto;z-index:30}
+.atlasTop{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.atlasTop h2{font:32px Georgia;margin:2px 0}
+.atlasTop small{color:#ffd48a;letter-spacing:2px;text-transform:uppercase;font-size:11px}
+#atlasTabs{display:flex;gap:6px}
+#atlasTabs button,#atlasClose,#mapCard button,#stationList button{background:#1c3851;color:#eef6ff;border:1px solid #aec6d84d;border-radius:7px;padding:8px 13px;font:600 14px Segoe UI;cursor:pointer}
+#atlasTabs button.chosen,#stationList button.chosen{background:#ffd48a;color:#14263a}
+.atlasBody{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(260px,1fr);gap:18px;margin-top:12px}
+#valleyMap{display:block;width:auto;max-width:100%;height:auto;max-height:70vh;margin:0 auto;background:#203f52;border-radius:12px;cursor:crosshair}
+#valleyMap .mapPoint{cursor:pointer}
+#valleyMap .mapPoint text{font:600 12px Segoe UI;stroke:none}
+#panel.atlas #atlasTabs button{width:auto;margin:0}#panel.atlas #mapCard button{margin:0}#panel.atlas #stationList button{margin:0}
+#valleyMap .riverWord{font:700 13px Segoe UI;fill:#cfe9f7;letter-spacing:6px}
+#mapCard{background:#0b1a28;border:1px solid #aec6d83d;border-radius:10px;padding:12px 14px}
+#mapCard h3{font:24px Georgia;margin:4px 0}
+#mapCard small{color:#a1e0cf}
+#mapCard p{font-size:16px;margin:6px 0 10px}
+#mapCard div{display:flex;gap:8px}
+#mapCard #walkTo{background:#ffd48a;color:#14263a}
+#mapCard button:disabled{opacity:.5;cursor:default}
+#clearPin{margin-top:8px}
+#stationList{display:flex;flex-direction:column;gap:5px;margin-top:10px;max-height:44vh;overflow:auto}
+#stationList button{display:flex;justify-content:space-between;font-weight:500;text-align:left}
+body.mapOpen #radar,body.mapOpen #expandMap{visibility:hidden}
+@media(max-width:1000px){#expandMap{bottom:calc(5% + 200px)}}@media(max-height:650px){#expandMap{bottom:calc(5% + 184px);left:calc(3% + 110px)}}
+#rideNote{position:absolute;top:12%;left:50%;transform:translateX(-50%);background:#0e2033ee;border:1px solid #e3c49877;border-radius:10px;color:#ffedcb;padding:10px 18px;font:600 16px Segoe UI;white-space:nowrap}
+#panel.fieldTrial{width:min(560px,92%);top:auto;bottom:4%;transform:translateX(-50%)}
+.fieldTrial .head{display:flex;justify-content:space-between;align-items:center}
+.fieldTrial .head small{color:#ffd48a;letter-spacing:2px;text-transform:uppercase;font-size:11px}
+.fieldTrial p{font-size:17px}
+.fieldTrial label{display:block;font-weight:600;margin:6px 0}
+.fieldTrial input[type=range]{width:100%;accent-color:#ffd48a;height:28px}
+#measure{font:700 20px Segoe UI;color:#a1e0cf;margin:6px 0}
+#panel #atlasClose,#panel #fieldClose{width:auto;margin:0}
+#panel #checkField{width:100%;margin-top:6px}
+#panel #checkField,#panel #fieldClose{background:#ffd48a;color:#14263a;border:0;border-radius:7px;padding:10px 16px;font:700 15px Segoe UI;cursor:pointer}
+#panel #fieldClose{background:#1c3851;color:#eef6ff}
+#fieldReply{margin-top:10px;font:17px/1.45 Georgia;color:#ffedcb;min-height:1em}
+</style><style>
+#work{display:none}body.working #work{display:block;position:absolute;inset:0;pointer-events:none;color:white;text-shadow:0 2px 6px #122230;background:linear-gradient(180deg,#09192752,transparent 21%,transparent 67%,#051527dd)}
+body.working #hud>:not(header):not(#toast){display:none!important}body.working header,body.working #toast{z-index:3}
+#work button,#work input,#work select,#access{pointer-events:auto;font:14px Segoe UI;color:#fff;display:inline-flex;align-items:center;justify-content:center;width:auto;height:36px;border-radius:6px;padding:0 13px;cursor:pointer;border:1px solid #ffe3bb55;background:#0e2134ce}
+#work button:hover,#work button.chosen,#access:hover{background:#324455;color:#ffe1a5;border-color:#ffdb99}
+#work nav,#actions,#kitbar,#reading,#notebook,#access{position:absolute}
+#work nav{right:3%;top:4%;display:flex;gap:10px}
+#reading{left:3%;bottom:5%;font:27px Georgia}#reading span{font:14px Segoe UI}
+#kitbar,#actions{display:flex;align-items:center;justify-content:center;gap:7px;left:50%;transform:translateX(-50%);white-space:nowrap}
+#kitbar{bottom:4%}#actions{bottom:calc(4% + 48px)}
+#actions input{padding:0;width:128px;accent-color:#ffdc9e}
+#actions strong{font:20px Georgia;color:#ffdfac;padding:0 8px}
+#work #capture{position:absolute;bottom:4%;right:3%;background:#f6d192;color:#1d2e37;font-weight:600}
+#work #notebook{width:min(600px,94%);max-height:82%;overflow:auto;pointer-events:auto;left:50%;top:50%;transform:translate(-50%,-50%);padding:23px 28px;background:#0a1c2df7;border-radius:12px;border:1px solid #ebca9255;box-shadow:0 12px 90px #08182588}
+#notebook h2{margin:0 0 12px;font:28px Georgia}#notebook section{border-top:1px solid #ffffff35;padding:12px 0}#notebook input{width:70%;cursor:text}#work .toolpin{border-radius:50%;width:22px;height:22px;position:absolute;padding:0;transform:translate(-50%,-50%);background:#172b4280;border:1px solid #fff0c0;color:#ffde9a;box-shadow:0 1px 7px #0007;font-size:12px}
+#work .toolpin.chosen{background:#ffdf9e;color:#132939}#access{bottom:14%;left:3%;z-index:1}#access[hidden]{display:none}
+#work #annotation{position:absolute;left:50%;bottom:calc(4% + 94px);transform:translateX(-50%);text-align:center;font-size:14px;background:#0d2033cc;padding:6px 14px;border-radius:6px;width:max-content;max-width:80%}
+@media(max-width:990px){#work button{font-size:12px;padding:0 7px}#reading{font-size:20px;bottom:calc(4% + 42px)}#work #capture{bottom:calc(4% + 42px)}#work header{font-size:20px}#kitbar{gap:3px}#access{bottom:12%}}
+</style>
+<style>
+#pickup,#bag{position:absolute;color:white;background:#12263be8;font:14px Segoe UI;border:1px solid #f4d19677;border-radius:7px;padding:11px 15px;box-shadow:0 3px 18px #14263b30}#pickup{bottom:30%;left:50%;transform:translateX(-50%);pointer-events:none}#bag{top:calc(4% + 130px);right:3%;height:auto;width:auto}#access{bottom:calc(5% + 236px);left:3%}#work #annotation{bottom:calc(4% + 86px)}
+@media(max-height:650px){#access{bottom:calc(5% + 182px)}#radar{width:97px}}
+</style><button id=how hidden><kbd>?</kbd> Controls</button><button id=bag hidden></button><div id=pickup hidden></div><div id=fuel hidden></div><div id=work><div id=caseStory hidden></div><style>
+[hidden]{display:none!important}body:has(.repair) #hud>:not(header):not(#panel):not(#toast){visibility:hidden!important}
+#panel.repair{pointer-events:auto;bottom:4%;font:17px Georgia;width:min(620px,95%);padding:20px 24px}
+.tune{display:flex;gap:14px;align-items:center;font:14px Segoe UI;margin-top:13px}.tune input{flex:1;accent-color:#ffc875}.tune span{white-space:nowrap}
+#panel .tune button{width:auto;color:#ffda97;margin:0}
+#work #take[hidden]{display:none}
+</style><nav><button id=take type=button>G　Pack spare torch</button><button id=fieldnotes>J　Journal</button><button id=leave>Esc　Step away</button></nav><div id=pins></div><div id=reading></div><div id=annotation hidden></div><div id=actions></div><div id=kitbar></div><button id=capture>Save reading</button><div id=notebook hidden></div></div><button id=access hidden>L　Light bench</button>
+<script>
+GAME
+</script></body></html>
