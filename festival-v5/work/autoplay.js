@@ -37,12 +37,14 @@ export const autoplay = {
     control.id = demo ? 'demoBar' : 'demoLaunch';
     const style = document.createElement('style');
     style.textContent = `
-      #demoBar,#demoLaunch{position:absolute;z-index:20;top:calc(4% + 285px);right:3%;pointer-events:auto}
-      #demoBar{top:35%;right:auto;left:3%;width:min(275px,70vw);display:grid;gap:8px;padding:12px 15px;background:#102235f5;color:#ffedcb;border:1px solid #ffd48a;border-radius:9px;font:14px/1.35 Segoe UI,sans-serif}
-      #demoBar b{color:#ffd48a} #demoBar p{margin:0} #demoBar div{display:flex;gap:9px;flex-wrap:wrap}
-      #demoBar button,#demoBar a,#demoLaunch a{display:inline-block;width:auto;height:auto;padding:8px 14px;border:1px solid #f4d19677;border-radius:7px;background:#12263bf5;color:#fff;text-decoration:none;font:600 14px Segoe UI,sans-serif;cursor:pointer}
-      #demoBar a{padding:5px 9px} #demoBar button{padding:5px 9px;background:#ffd48a;color:#16283b}
-      #demoLaunch[hidden],#demoBar [hidden]{display:none}
+      #demoBar,#demoLaunch{position:absolute;z-index:6;right:3%;bottom:17px;pointer-events:auto}
+      #demoBar{width:min(218px,44vw);display:grid;gap:5px;padding:9px 11px;background:#102333f5;color:#f6f8f9;border:1px solid #b1c8da55;border-radius:14px;font:13px/1.4 Segoe UI,sans-serif}
+      #demoBar b{color:#ffdfa3;font-size:12px} #demoBar p{margin:0} #demoBar div{display:flex;gap:3px 6px;flex-wrap:wrap;align-items:center}
+      #demoBar button,#demoBar a,#demoLaunch a{display:inline-block;width:auto;height:auto;padding:4px 8px;border:1px solid transparent;border-radius:999px;background:#253c4f;color:#fff;text-decoration:none;font:600 12px Segoe UI,sans-serif;cursor:pointer}
+      #demoBar button{background:#ffdfa3;color:#16283b} #demoBar a{background:none;text-decoration:underline;text-underline-offset:3px}
+      #demoBar button:hover,#demoBar a:hover,#demoLaunch a:hover{border-color:#ffdfa3}
+      #demoLaunch[hidden],#demoBar [hidden],body.clearview #demoBar{display:none}
+      @media(max-width:600px){#demoBar,#demoLaunch{bottom:54px}}
     `;
     document.head.append(style);
     document.body.append(control);

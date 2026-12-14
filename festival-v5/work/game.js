@@ -36,7 +36,9 @@ import {collection} from "./props.js";
 import { autoplay } from "./autoplay.js";
 import { practiceBonus } from './practice.mjs';
 import { lanternBody, dressStand } from './fixtures.js';
-import { villagers } from './villagers.js';
+import { dressSled, marketStall, roadCar, worktable } from './scenery.js';
+import { simplifyHud } from './hud.js';
+simplifyHud();
 let manager = new T.LoadingManager(),prop=collection(manager),
   managerLoader = new T.TextureLoader(manager);
 function photo(src) {
@@ -1679,23 +1681,15 @@ let paint = new T.MeshPhongMaterial({
 flat(sled, rubber, 0, 0.24, 0.42, 0.49, 0.38, 1.53);
 for (let i = 0; i < 13; i++)
   flat(sled, dark, 0, 0.075, -0.28 + i * 0.12, 0.59, 0.09, 0.06);
-flat(sled, paint, 0, 0.49, 0, 0.83, 0.24, 2.14);
-flat(sled, rubber, 0, 0.7, 0.45, 0.6, 0.27, 1.15);
 flat(sled, rear, 0, 0.62, 1.075, 0.42, 0.08, 0.04);
-flat(sled, paint, 0, 0.76, -0.59, 0.98, 0.55, 1.06).rotation.x = -0.24;
-flat(sled, amber, 0, 0.79, -1.148, 0.58, 0.135, 0.046).rotation.x = -0.24;
-flat(sled, 0x304556, 0, 1.056, -0.59, 0.73, 0.43, 0.055).rotation.x = 0.52;
 flat(sled, rubber, 0, 1.04, -0.21, 0.89, 0.055, 0.061);
 flat(sled, steel, 0, 0.97, -0.22, 0.08, 0.22, 0.08);
 for (let a of [-1, 1]) {
-  flat(sled, rubber, 0.5 * a, 0.08, -0.77, 0.14, 0.105, 1.39);
-  flat(sled, rubber, 0.5 * a, 0.168, -1.56, 0.14, 0.09, 0.31).rotation.x = 0.63;
   flat(sled, steel, 0.43 * a, 0.32, -0.7, 0.074, 0.53, 0.085).rotation.z =
     0.33 * a;
   flat(sled, rubber, 0.4 * a, 1.04, -0.21, 0.22, 0.085, 0.09);
-  flat(sled, snow, 0.493 * a, 0.73, -0.59, 0.012, 0.066, 0.86).rotation.x =
-    -0.24;
 }
+dressSled(sled, paint);
 flat(sled, shade, 0, 0.042, 0, 2.8, 3.9, 1, plane).rotation.x = -pi / 2;
 flat(sled, steel, 0, 0.935, -0.235, 0.58, 0.04, 0.18);
 flat(sled, dark, 0, 1.09, -0.38, 0.34, 0.176, 0.15).rotation.x = -0.55;
@@ -1717,11 +1711,8 @@ for (let a of [-1, 1]) {
     -0.24;
   flat(sled, steel, a * 0.245, 0.991, -0.73, 0.024, 0.027, 0.42).rotation.x =
     -0.24;
-  flat(sled, steel, a * 0.25, 0.885, 0.74, 0.038, 0.042, 0.75);
-  flat(sled, steel, a * 0.25, 0.81, 0.99, 0.038, 0.2, 0.04);
   flat(sled, dark, a * 0.32, 1.06, -0.18, 0.06, 0.12, 0.11);
 }
-flat(sled, steel, 0, 0.884, 1.102, 0.53, 0.042, 0.05);
 for (let i of [-1, 1]) {
   for (let j = 0; j < 7; j++)
     flat(
@@ -1788,41 +1779,8 @@ for (let child of sled.children)
     child.scale.set(1, 1, 1);
   }
 let cars = cfg.traffic.map((def) => {
-  let g = new T.Group();
+  const g = roadCar(def.color);
   S.add(g);
-  flat(g, def.color, 0, 0.59, 0, 3.52, 0.64, 1.5);
-  flat(g, 0x26384c, 0, 1.17, 0, 2.28, 0.65, 1.39);
-  flat(g, def.color, 0, 1.49, 0, 2.4, 0.12, 1.5);
-  flat(g, snow, 0, 1.58, 0, 2.31, 0.08, 1.42);
-  for (let a of [-1, 1]) {
-    flat(g, def.color, 0, 1.15, a * 0.7, 0.13, 0.61, 0.05);
-    flat(g, amber, 1.78, 0.67, a * 0.49, 0.03, 0.18, 0.37);
-    flat(g, rear, -1.78, 0.67, a * 0.49, 0.03, 0.18, 0.37);
-    for (let b of [-1, 1]) {
-      flat(
-        g,
-        rubber,
-        b * 1.12,
-        0.34,
-        a * 0.72,
-        0.65,
-        0.2,
-        0.65,
-        pole,
-      ).rotation.x = pi / 2;
-      flat(
-        g,
-        steel,
-        b * 1.12,
-        0.34,
-        a * 0.83,
-        0.36,
-        0.04,
-        0.36,
-        pole,
-      ).rotation.x = pi / 2;
-    }
-  }
   flat(g, shade, 0, 0.035, 0, 5, 3.1, 1, plane).rotation.x = -pi / 2;
   g.rotation.y = def.direction === 1 ? 0 : pi;
   return { g, def, offset: def.offset };
@@ -4596,9 +4554,14 @@ const festival=(()=>{
  const nearPlace=id=>hypot(x-places[id][0],z-places[id][1])<3.05;
  const has=id=>state.kit.bag.includes(id);
  const log=(kind,data={})=>{patrol.event('festival.'+kind,data);save()};
- const banner=document.createElement('button');banner.id='storyVoice';$('hud').append(banner);
- let until=0,voice='',clock=0,context='',intro=0,watch=0,said=null,shown=0;
- function speak(who,line,seconds=8){talk(who,line);voice=who+'   ·   '+line;until=clock+max(seconds,600);said=[x,z];shown=clock}
+ const banner=document.createElement('div');banner.id='storyVoice';$('hud').append(banner);
+ const caption=document.createElement('p'),speaker=document.createElement('strong'),lineText=document.createTextNode('');
+ caption.className='captionLine';caption.append(speaker,lineText);
+ const actions=document.createElement('div'),cueButton=document.createElement('button'),dismiss=document.createElement('button');
+ actions.className='captionActions';dismiss.className='gotIt';dismiss.textContent='Got it';
+ dismiss.onclick=()=>{hush();cueButton.focus()};actions.append(cueButton,dismiss);banner.append(caption,actions);
+ let until=0,clock=0,context='',intro=0,watch=0,said=null,shown=0;
+ function speak(who,line,seconds=8){talk(who,line);speaker.textContent=who+' ·';lineText.textContent=line;caption.scrollTop=0;until=clock+max(seconds,600);said=[x,z];shown=clock}
  function hush(){until=0;said=null}
  function page(who,line){
    if(modal)close();keys={};speed=0;drag=false;modal='festival';
@@ -4721,7 +4684,7 @@ const festival=(()=>{
  const collar=flat(pipe,paint,0,.77,0,.44,.32,.44,cylinder);collar.rotation.z=pi/2;
  block(...places.pipe.slice(0,2),1.85,.42,.99);
  
- prop('table',table,0,0,0,[2.35,.86,.87]);
+ worktable(table,texture,2.35,.86,.87);
  prop('bucket',pipe,-1,.01,.65,.59);
  block(...places.table.slice(0,2),2.35,.87,.86);
  function lantern(parent,u,v,w){
@@ -4744,7 +4707,7 @@ const festival=(()=>{
  }
  covers.forEach((c,i)=>{
    const t=texture(384,96,ctx=>{ctx.fillStyle='#202829';ctx.fillRect(0,0,384,96);ctx.fillStyle='#ffe4ae';ctx.textAlign='center';ctx.font='bold 44px Georgia';ctx.fillText(c.maker,192,62)});
-   flat(table,basic(0xffffff,{map:t}),(i-1)*.73,.795,.442,.5,.124,1,plane)
+   flat(table,basic(0xffffff,{map:t}),(i-1)*.73,.795,.439,.46,.1,1,plane).rotation.x=-.18
  });
  const lamps=covers.map((_,i)=>lantern(table,(i-1)*.73,.86,0));
  const footlights=[[-5.6,2],[-5.6,3.6],[5.55,1.9],[5.55,2.85]].map(([a,b])=>lantern(S,a,.02,b));
@@ -4881,8 +4844,9 @@ const festival=(()=>{
    if(said&&hypot(x-said[0],z-said[1])>14)hush();
    const speaking=clock<until,late=speaking&&clock-shown>3;
    banner.hidden=!!modal||driving||(!speaking&&!at&&clock>18);
-   if(banner.dataset.last!==voice+cue+speaking+late){banner.dataset.last=voice+cue+speaking+late;banner.replaceChildren();if(speaking){banner.append(document.createTextNode(voice));if(late){const ok=document.createElement('span');ok.className='gotIt';ok.textContent='Got it  ✓';ok.style.cssText='display:inline-block;margin-left:14px;padding:2px 10px;border:1px solid #ffd48a;border-radius:5px;font:600 13px Segoe UI;color:#ffd48a';ok.onclick=e=>{e.stopPropagation();hush()};banner.append(ok)}}
-   let cueText=document.createElement('span');cueText.style.cssText="display:block;font:600 13px Segoe UI;color:#ffd48a;letter-spacing:.4px";cueText.textContent=cue;banner.append(cueText);banner.onclick=at?act:menu;}
+   caption.hidden=!speaking;dismiss.hidden=!late;
+   if(cueButton.textContent!==cue)cueButton.textContent=cue;
+   cueButton.onclick=at?act:menu;
    split.visible=stain.visible=!f.ice&&f.pipe===2&&state.kit.torch&&at==='pipe';
    end.visible=!f.ice&&f.pipe>0&&state.kit.torch&&at==='pipe';collar.visible=f.ice;leak.visible=!f.ice;
    lamps.forEach((l,i)=>l(i,i===f.cover&&world.has('candle'),i===2||world.has(i?'cloudy':'stone')));footlights.forEach((l,i)=>l(i<2?2:1,i<2?f.steps:f.faces));
@@ -5297,13 +5261,13 @@ const challenge=(()=>{
   const clock=s=>Math.floor(max(0,s)/60)+':'+String(Math.floor(max(0,s)%60)).padStart(2,'0');
   // HUD: the lighthouse bar
   const bar=document.createElement('div');bar.id='lighthouse';
-  bar.innerHTML='<button id="lhGoal" title="What should I do next?"><b></b><small></small></button><span id="lhIdeas"></span><span id="lhClock" title="Time until dusk"></span><span id="lhGain" hidden></span><button id="lhHint">Hint</button>';
+  bar.innerHTML='<button id="lhGoal" title="What should I do next?"><b></b><small></small></button><span id="lhClock" title="Time until dusk"></span><button id="lhHint">Hint</button><details><summary>Steps</summary><div id="lhIdeas"></div></details><span id="lhGain" hidden></span>';
   $('hud').append(bar);
   const voiceButton=document.createElement('button');voiceButton.id='lhVoice';voiceButton.title='Spoken dialogue on or off';$('hud').append(voiceButton);
   const dusk=document.createElement('div');dusk.id='dusk';$('hud').prepend(dusk);
   bar.querySelector('b').textContent='☀  '+plan.lighthouse;
   const badges=[...plan.ideas,plan.finale].map((idea,n)=>{
-    const b=document.createElement('button');b.className='lhIdea';b.onclick=()=>card(idea);$('lhIdeas').append(b);return b
+    const b=document.createElement('button');b.className='lhIdea';b.onclick=()=>{bar.querySelector('details').open=false;card(idea)};$('lhIdeas').append(b);return b
   });
   $('lhGoal').onclick=()=>card(next());$('lhHint').onclick=()=>hint(false);
   $('lhVoice').onclick=()=>{state.voiceOff=!state.voiceOff;if(state.voiceOff)hushVoice();save()};
@@ -5565,7 +5529,7 @@ const world=(()=>{
   }
   // The light stand beside the lantern bench
   const [su,sv]=worldData.standAt,stand=new T.Group();S.add(stand);stand.position.set(su,0,sv);
-  prop('crate',stand,0,0,0,[1.5,.7,.62]);block(su,sv,1.5,.62);
+  worktable(stand,texture,1.5,.7,.62);block(su,sv,1.5,.62);
   const flame=flat(stand,basic(0xffc35a),-.6,.86,0,.07,.16,.07,sphere),flameGlow=new T.Sprite(new T.SpriteMaterial({map:glow,depthWrite:false,blending:T.AdditiveBlending}));flameGlow.position.set(-.6,.88,0);flameGlow.scale.setScalar(.7);stand.add(flameGlow);
   flat(stand,lit(0xffecbe),-.6,.75,0,.08,.1,.08,pole);
   const hood=flat(stand,lit(0x2a323c),-.6,.84,0,.2,.3,.2,pole);
@@ -5575,7 +5539,7 @@ const world=(()=>{
   const own=new T.Sprite(new T.SpriteMaterial({map:glow,color:0xfff0c0,depthWrite:false,blending:T.AdditiveBlending}));stand.add(own);
   const onStand=Object.fromEntries(objs.map(o=>{const m=shape(o);m.visible=false;stand.add(m);return [o.id,m]}));
   const sign=texture(256,64,ctx=>{ctx.fillStyle='#202829';ctx.fillRect(0,0,256,64);ctx.fillStyle='#ffe4ae';ctx.textAlign='center';ctx.font='bold 30px Georgia';ctx.fillText('LIGHT TEST',128,42)});
-  flat(stand,basic(0xffffff,{map:sign}),0,.5,.315,.62,.16,1,plane);
+  flat(stand,basic(0xffffff,{map:sign}),0,.665,.315,.44,.073,1,plane);
   // Everything you bring to the square waits on the delivery crate beside the stand.
   const bin=new T.Group();S.add(bin);bin.position.set(su+1.35,0,sv+.15);
   prop('crate',bin,0,0,0,[.95,.58,.72]);block(su+1.35,sv+.15,.95,.72);
@@ -5767,19 +5731,19 @@ const world=(()=>{
   const shadowMat=basic(0xffffff,{map:radial("6,12,22"),transparent:true,depthWrite:false,opacity:.4});
   const stalls=worldData.stalls.map(s=>{
     const g=new T.Group();S.add(g);g.position.set(s.pos[0],0,s.pos[1]);block(s.pos[0],s.pos[1],1.5,.8);
-    flat(g,lit(0x6b4a2e),0,.45,0,1.5,.9,.8);for(const a of [-.7,.7])flat(g,lit(0x4a3423),a,1.2,-.35,.07,2.4,.07);
-    const awning=flat(g,lit(s.color),0,2.05,.1,1.7,.06,1.2);awning.rotation.x=.25;
+    marketStall(g,texture,s.color);
     const shutter=flat(g,lit(0x3a2c22),0,1.35,.38,1.5,.95,.05);
     const lantern=new T.Sprite(new T.SpriteMaterial({map:glow,color:0xffc070,depthWrite:false,blending:T.AdditiveBlending}));lantern.position.set(0,1.75,.45);lantern.scale.setScalar(1.3);g.add(lantern);
     const goods=[-.45,0,.45].map((a,i)=>flat(g,lit([0xd9a441,0xc9553a,0xf1e3c0][i]),a,.98,.1,.22,.16,.22,sphere));
     return {s,shutter,lantern,goods,open:0}
   });
-  const resident=villagers(manager);
+  // Use the existing winter portrait art; the imported 3D crowd is not used.
   const folk=worldData.neighbours.map((n,i)=>{
-    const actor=resident(i,n.coat),g=actor.group;
+    const g=new T.Group(),h=1.66+i%3*.055;
+    const figure=flat(g,faces[i%faces.length].material,0,h/2,0,h*.5,h,1,plane);
     S.add(g);g.position.set(n.pos[0],height(n.pos[1]),n.pos[1]);g.visible=false;
     const sh=flat(S,shadowMat,n.pos[0],height(n.pos[1])+.03,n.pos[1],.6,1.4,1,plane);sh.rotation.x=-pi/2;sh.visible=false;
-    return {n,g,actor,sh}
+    return {n,g,figure,sh}
   });
   const slope=flat(S,basic(0xffc98a,{transparent:true,opacity:.2,depthWrite:false,blending:T.AdditiveBlending,side:T.DoubleSide}),0,0,0,60,1,1,plane);
   let shown=-1,minute=99,sinceTown=0,lastScreen=-1,react=0;
@@ -5790,11 +5754,11 @@ const world=(()=>{
     if(g!==shown){if(shown>=0&&g>shown&&!muted){chime(523);setTimeout(()=>chime(784),180)}shown=g}
     for(const t of stalls){const want=g>=t.s.opensAt||(t.s.beam&&screen>=70)?1:0;t.open+=(want-t.open)*min(1,dt*1.5);t.shutter.position.y=1.35+t.open*.62;t.shutter.scale.y=.95*(1-t.open*.85);t.lantern.material.opacity=(.05+.8*t.open)*(.55+bright*.45);t.goods.forEach(m=>m.visible=t.open>.5)}
     // Townspeople come out with the light, turn to the stand when it changes, and their shadows swing with it.
-    folk.forEach(({n,g:fg,actor,sh},i)=>{
+    folk.forEach(({n,g:fg,figure,sh},i)=>{
       fg.visible=g>=n.opensAt||(n.beam&&screen>=70);
       if(fg.visible){
         fg.rotation.y=react>0?Math.atan2(su-fg.position.x,sv-fg.position.z):Math.atan2(x-fg.position.x,z-fg.position.z);
-        actor.update(dt,react);
+        figure.rotation.z=.018*sin(sinceTown*1.3+i);
         const dx=n.pos[0]-su,dz=n.pos[1]-sv,d=hypot(dx,dz)||1,len=.35+bright*1.35,sway=sin(sinceTown*.05+i*1.7)*.45;
         sh.visible=bright>.07;
         sh.position.set(n.pos[0]+dx/d*len*.45+cos(sway)*.18,height(n.pos[1])+.03,n.pos[1]+dz/d*len*.45+sin(sway)*.18);
