@@ -37,6 +37,8 @@ import { autoplay } from "./autoplay.js";
 import { practiceBonus } from './practice.mjs';
 import { lanternBody, dressStand } from './fixtures.js';
 import { dressSled, marketStall, roadCar, worktable } from './scenery.js';
+import { learningGuide } from './learning.js';
+let guideDialog;
 import { simplifyHud } from './hud.js';
 simplifyHud();
 let manager = new T.LoadingManager(),prop=collection(manager),
@@ -1377,7 +1379,8 @@ function goalText() {
           : "Meet Astrid at the bakery";
 }
 onkeydown = (e) => {
-  autoplay.key(e);
+  if(guideDialog?.open)return; // Native film controls and Escape belong to the dialog.
+  if(autoplay.watching&&!e.demo){autoplay.key(e);return}
   if (!modal && e.code === "KeyU" && !e.repeat) {
     document.body.classList.toggle("clearview");
     return;
@@ -5360,7 +5363,7 @@ const challenge=(()=>{
     bar.hidden=dusk.hidden=!!modal&&modal!=='festival'||document.body.classList.contains('clearview');
     $('lhClock').textContent=c.won!=null?'✓ Lit':'◔ '+clock(c.left);
     $('lhClock').className=c.won!=null?'won':c.left<plan.warnSeconds?'warn':'';
-    bar.querySelector('small').textContent=c.won!=null?'The square is lit. Well done!':passed()<3?'Next: idea '+(passed()+1)+' of 3  ·  '+next().title:'Next: '+plan.finale.title;
+    bar.querySelector('small').textContent=c.won!=null?'You won · The square is lit.':passed()+' of 3 explained · Next: '+next().title;
     badges.forEach((b,n)=>{
       const idea=plan.ideas[n],st=idea&&c.ideas[idea.id];
       const state=idea?st.passed?'passed':st.ready?'ready':'todo':c.won!=null?'passed':passed()===3?'ready':'locked';
@@ -5846,6 +5849,7 @@ const world=(()=>{
 function tick(now) {
   let dt = max(0, min(0.08, (now - last) / 1000));
   const wall=document.hidden?0:min(1,max(0,(now-last)/1000));last = now;
+  if(guideDialog?.open||(autoplay.watching&&autoplay.paused)){requestAnimationFrame(tick);return}
   let k = (s) => +!!keys[s];
   const steps=Math.max(1,Math.ceil(wall/.05));
   for(let frame=0;frame<steps;frame++){
@@ -5916,7 +5920,7 @@ window.RJ_API = {
   get litUp() { return litUp }, get done() { return done }, get modal() { return modal },
   get pos() { return [x, z] },
   go(a, b, turn, tilt) { if (driving) toggleRide(); x = a; z = b; if (turn != null) yaw = turn; if (tilt != null) pitch = tilt; keys = {}; ui(0) },
-  press(code) { onkeydown({ code, key: code.slice(-1), target: document.body, preventDefault() {} }); onkeyup({ code }) },
+  press(code, demo = false) { onkeydown({ code, demo, key: code.slice(-1), target: document.body, preventDefault() {} }); onkeyup({ code }) },
   close() { if (modal) close() }, save() { save() },
   valid(a, b) { return valid(a, b) },
   snap(px, py, pz, tx, ty, tz) { C.position.set(px, py, pz); C.lookAt(tx, ty, tz); C.updateMatrixWorld(); R.render(S, C); return R.domElement.toDataURL("image/jpeg", 0.7) }, get world() { return world }, get mastery() { return mastery }, get challenge() { return challenge },
@@ -5928,13 +5932,24 @@ autoplay.wire({
   valid,
   world,
   panel,
-  press(code) { window.RJ_API.press(code) },
+  press(code) { window.RJ_API.press(code,true) },
+  chapter(a,b,turn,tilt) { if(autoplay.demo)window.RJ_API.go(a,b,turn,tilt) },
+  get won() { return litUp&&challenge.data.won!=null },
+  get ideas() { return challenge.passed() },
+  get aligned() { return levels.filter((level,i)=>level===correct[i]).length },
   hold(code, down) { keys[code] = down },
   get modal() { return modal },
   get x() { return x },
   get z() { return z },
   get yaw() { return yaw }, set yaw(v) { yaw = v },
   get pitch() { return pitch }, set pitch(v) { pitch = v },
+});
+if(!autoplay.demo)guideDialog=learningGuide({
+  pause(){keys={};drag=false;hushVoice()},
+  guide:place=>festival.guide(place),
+  demoUrl:document.querySelector('#demoLaunch a').href,
+  progress:()=>({count:challenge.passed(),won:litUp,ideas:challenge.data.ideas,events:state.patrol.events,
+    weak:plan.ideas.find(idea=>!mastery.shown(idea.id))}),
 });
 document.addEventListener("amit:team", () => { state.team = true; save() });
 if (window.DEV && DEV.on && DEV.on()) state.team = true;

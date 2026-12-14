@@ -4,7 +4,9 @@ Open Rjukan.html in desktop Chrome or Edge with WebGL enabled. The game runs off
 
 ## Play
 
-Choose **Watch a demo** to see Ingrid collect Gran’s candle, carry it to the light stand, and test a prediction. **Stop demo** lets you explore the demo session, and **Return to my game** loads your separate saved progress. Demo sessions do not save. To check the walkthrough from source, run `node demotest.cjs` with Chrome installed.
+Open **Start here · Guide** for the original introduction film, the objective, and your next options. **Traditional lessons** pairs the original Hebrew concept films with English explanations and optional field activities. Watching pauses the game and does not award progress; the same predictions, explanations and mirror controls apply.
+
+Choose **Watch a demo** to see Ingrid test light, explain all three ideas to Thor, and switch on the tracking mirrors. The walkthrough skips the long routes between some scenes; Pause/Resume lets you read the commentary. **Stop demo** lets you explore the demo session, and **Return to my game** loads your separate saved progress. Demo sessions do not save. Run `node demotest.cjs` with Chrome installed to test the guide and walkthrough.
 
 Move with WASD, hold Shift to run, and drag or use the arrow keys to look. E interacts. J opens the story journal. M toggles sound. R recalls Ingrid and her snowmobile to town.
 
@@ -21,7 +23,7 @@ Keep these source files together in their own folder. From that folder run the f
     npm ci
     node build.cjs
 
-The builder writes ../outputs/Rjukan.html relative to that folder. The HTML embeds Three.js, game data and all six image assets. No web server is required. The first npm install needs access to the package registry.
+The builder writes ../outputs/Rjukan.html relative to that folder. The HTML embeds Three.js, game data and the image assets. Keep the generated `films/` folder next to the HTML for offline video playback; the guide text and game still work if that folder is missing. No web server is required. The first npm install needs access to the package registry.
 
 ## Change the simulation
 

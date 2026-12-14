@@ -1,5 +1,6 @@
 const fs=require('fs'),read=f=>fs.readFileSync(f,'utf8')
 fs.mkdirSync('../outputs',{recursive:true})
+fs.cpSync('films','../outputs/films',{recursive:true})
 let js=require('esbuild').buildSync({entryPoints:['game.js'],bundle:true,loader:{".glb":"binary"},minify:!process.env.NOMIN,write:false}).outputFiles[0].text
 fs.writeFileSync('../outputs/Rjukan.html',read('template').replace('<html><head>','<html lang=en><head>').replace('GAME',()=>js.replace('LIV_EXHIBITION_IMAGE',()=>fs.readFileSync('print.png').toString('base64')).replace('RJUKAN_DOME_PANORAMA',()=>fs.readFileSync('horizon.png').toString('base64')).replace('SURFACES',()=>fs.readFileSync('surface.png').toString('base64')).replace('PEOPLE',()=>fs.readFileSync('people.png').toString('base64')).replace('TREEDATA',()=>fs.readFileSync('tree.png').toString('base64')).replace('SKYDATA',()=>fs.readFileSync('sky.png').toString('base64')).replace('FESTIVAL_KIDS_ATLAS',()=>fs.readFileSync('kids.png').toString('base64'))+'\n/*'+read('node_modules/three/LICENSE')+'*/'))
 
