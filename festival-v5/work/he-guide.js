@@ -1,6 +1,6 @@
 // Player guide, diary, and the narrated walkthrough.
 export default {
-  'Dispatch':'לוח משימות','{0} of 3 covered · Next: {1}':'חקרנו {0} מתוך 3 · עכשיו: {1}',
+  'Dispatch':'לוח משימות','{0} of 3 explained · Next: {1}':'הסברנו {0} מתוך 3 · עכשיו: {1}',
   'Hands {0} of {1}':'בידיים: {0} מתוך {1}','sled':'מזחלת','Last test':'בדיקה אחרונה','Logged':'נרשם','on':'פועל','off':'כבוי',
   'Idea {0} of 3':'רעיון {0} מתוך 3','Idea {0}':'רעיון {0}',
   'Idea {0} of 3 · {1}':'רעיון {0} מתוך 3 · {1}', 'Pick up':'איסוף','E to pick it up':'לאיסוף לחצו על E',
@@ -15,7 +15,7 @@ export default {
   'Start here · Guide':'מתחילים כאן · מדריך','Diary':'יומן','Lesson nearby':'שיעור בקרבת מקום','What we learned':'מה למדנו',
   'Bring sunlight back':'מחזירים את אור השמש','Explore and experiment':'חוקרים ומנסים','Traditional lessons':'שיעורים','My festival diary':'יומן הפסטיבל שלי',
   'Guide sections':'חלקי המדריך','Introduction':'מבוא','What can I do?':'מה אפשר לעשות?','Close':'סגירה',
-  '{0} of 3 ideas covered':'חקרנו {0} מתוך 3 רעיונות','Square lit!':'הכיכר מוארת!','The game clock is paused here.':'שעון המשחק עצור כאן.',
+  '{0} of 3 ideas explained':'הסברנו {0} מתוך 3 רעיונות','Square lit!':'הכיכר מוארת!','The game clock is paused here.':'שעון המשחק עצור כאן.',
   'Mark this on my map':'סימון במפה שלי','It’s winter in Rjukan. The mountain blocks direct sunlight from reaching the square. Learn three ideas about light from what you test in the valley, then see if you can bring daylight down here.':'חורף בריוקאן. ההר חוסם את אור השמש והכיכר נשארת בצל. נלמד שלושה רעיונות על אור מתוך הניסויים שתערכו בעמק, ואז נראה אם אפשר להביא אלינו את אור היום.',
   'The town in shadow':'העיירה שבצל','Learn by exploring':'ללמוד דרך חקר','Test things by the bakery generator, the grocer’s pipe or the café bench. After a test, its lesson film opens here, so you can compare the film with what you saw.':'בדקו דברים ליד הגנרטור של המאפייה, הצינור של בעל המכולת או שולחן בית הקפה. אחרי בדיקה, סרט השיעור שלה נפתח כאן, כדי שתוכלו להשוות בין הסרט למה שראיתם.',
   'This lesson opens after you test it yourself.':'השיעור הזה נפתח אחרי שתבדקו אותו בעצמכם.',

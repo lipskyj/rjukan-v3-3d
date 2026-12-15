@@ -1,5 +1,6 @@
 import plan from './challenge.json';
 import { renderDiary } from './diary.js';
+import { briefingCopy, briefingLanguage } from './briefing.js';
 
 export const lessons = {
   source: {film:'c3-mirror.mp4', title:'Sources and reflectors', explain:'A candle makes light. A mirror sends light back, but it cannot make light of its own.', try:'Switch off the generator by the bakery, or cover the lamp while testing a candle at the café. What stays lit? Then explain it to Thor.'},
@@ -38,6 +39,9 @@ export function learningGuide(game) {
     #learningGuide video{display:block;background:#0b1925;width:100%;max-height:38dvh;border-radius:10px}
     #learningGuide .guideMediaNote{color:#c9dce8;font-size:12px} #learningGuide .guideStatus{color:#ffdfa3;font-size:13px}
     #learningGuide .guideActions{display:flex;gap:7px;flex-wrap:wrap} #learningGuide :focus-visible{outline:2px solid #ffdfa3;outline-offset:3px}
+    #learningGuide .guideRules{margin:0 0 12px;padding:0;list-style:none;display:grid;gap:7px}
+    #learningGuide .guideRules li{position:relative;padding-inline-start:20px;color:#dbe9f4}
+    #learningGuide .guideRules li::before{content:'✱';position:absolute;inset-inline-start:0;color:#ffdfa3}
   `;
   document.head.append(style);
   document.body.append(dialog);
@@ -78,13 +82,20 @@ export function learningGuide(game) {
       const b=button(text,nav,()=>{render(key);dialog.querySelector('[aria-current=page]').focus()});
       if(tab===key)b.setAttribute('aria-current','page');
     }
-    make('p',`${progress.count} of 3 ideas covered${progress.won?' · Square lit!':' · The game clock is paused here.'}`,dialog).className='guideStatus';
+    make('p',`${progress.count} of 3 ideas explained${progress.won?' · Square lit!':' · The game clock is paused here.'}`,dialog).className='guideStatus';
     const actions=()=>{const row=make('div','',dialog);row.className='guideActions';return row};
     const mark=(place,row)=>button('Mark this on my map',row,()=>{game.guide(place);dialog.close()}).className='guidePrimary';
     if(tab==='intro'){
       // The opening states the problem and the goal, not the solution: the
       // mirrors and their controls stay to be discovered on the ridge.
       make('p','It’s winter in Rjukan. The mountain blocks direct sunlight from reaching the square. Learn three ideas about light from what you test in the valley, then see if you can bring daylight down here.',dialog);
+      // The same goal and rules the player met in the opening briefing, so the
+      // guide and the briefing can never tell two different stories.
+      const brief=briefingCopy[briefingLanguage()];
+      make('h3',brief.steps[1].title,dialog);
+      make('p',brief.steps[1].lead,dialog);
+      const rules=make('ul','',dialog);rules.className='guideRules';
+      for(const line of brief.steps[1].rules)make('li',line,rules);
       film('prologue.mp4','The town in shadow');
       const row=actions();button('Learn by exploring',row,()=>{render('play');dialog.querySelector('[aria-current=page]').focus()}).className='guidePrimary';
       make('p','Test things by the bakery generator, the grocer’s pipe or the café bench. After a test, its lesson film opens here, so you can compare the film with what you saw.',dialog);

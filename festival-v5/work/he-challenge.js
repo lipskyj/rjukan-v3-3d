@@ -68,7 +68,7 @@ export default {
   "Voice off": "דיבור כבוי",
   "✓ Lit": "✓ מואר",
   "You won · The square is lit.": "ניצחתם · הכיכר מוארת.",
-  " of 3 covered · Next: ": " מתוך 3 כוסו · הבא: ",
+  " of 3 explained · Next: ": " מתוך 3 הוסברו · הבא: ",
   "The mirrors follow the sun and the square is lit.": "המראות עוקבות אחרי השמש והכיכר מוארת.",
   "◆  Mirrors": "◆  מראות",
   "Sources": "מקורות",

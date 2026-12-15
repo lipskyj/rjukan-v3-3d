@@ -42,10 +42,14 @@ import { practiceBonus } from './practice.mjs';
 import { lanternBody, dressStand } from './fixtures.js';
 import { dressSled, marketStall, roadCar, worktable } from './scenery.js';
 import { learningGuide } from './learning.js';
+import { openBriefing } from './briefing.js';
 import { chargeAnswers, revealAnswer } from './assessment.mjs';
 let guideDialog;
 import { simplifyHud } from './hud.js';
 import { objectTrail, spotlight, thorHud } from './thor-guide.js';
+// The opening briefing is a native dialog, so nothing runs behind it: no keys
+// reach the player and the daylight clock waits while it is open.
+const briefingOpen = () => !!document.getElementById('briefing')?.open;
 simplifyHud();
 let manager = new T.LoadingManager(),prop=collection(manager),
   managerLoader = new T.TextureLoader(manager);
@@ -1381,6 +1385,7 @@ function goalText() {
 }
 onkeydown = (e) => {
   if(guideDialog?.open)return; // Native film controls and Escape belong to the dialog.
+  if(briefingOpen())return; // The opening briefing owns the keyboard until it closes.
   if(autoplay.watching&&!e.demo){autoplay.key(e);return}
   if(e.target?.closest?.('#storyVoice button')&&['Enter','Space'].includes(e.code))return;
   if (!modal && e.code === "KeyU" && !e.repeat) {
@@ -4870,7 +4875,7 @@ const festival=(()=>{
  }
  function frame(dt){
    if(!modal)clock+=dt;
-   if(!intro&&!modal&&!driving&&clock>.4&&!context&&!location()){intro=1;if(!f.started&&!litUp&&!f.ice&&!f.pipe)speak('Thor',tale.opening,17)}
+   if(!intro&&!modal&&!briefingOpen()&&!driving&&clock>.4&&!context&&!location()){intro=1;if(!f.started&&!litUp&&!f.ice&&!f.pipe)speak('Thor',tale.opening,17)}
    const at=location();
    trailGate.visible=!ridgeUnlocked();
    if(at)$('road').hidden=true;
@@ -5528,7 +5533,7 @@ const challenge=(()=>{
   function frame(dt){
     since+=dt;
     if(!c.started&&hypot(x-start[0],z-start[1])>1.5)c.started=true;
-    const running=c.started&&c.won==null&&!modal&&!valley.riding;
+    const running=c.started&&c.won==null&&!modal&&!valley.riding&&!briefingOpen();
     if(running){
       c.left-=dt;c.idle+=dt;
       const n=next(),[u,v]=places[n.place];
@@ -5549,7 +5554,7 @@ const challenge=(()=>{
     bar.hidden=dusk.hidden=!!modal&&modal!=='festival'||document.body.classList.contains('clearview');
     $('lhClock').textContent=c.won!=null?'✓ Lit':'◔ '+clock(c.left);
     $('lhClock').className=c.won!=null?'won':c.left<plan.warnSeconds?'warn':'';
-    bar.querySelector('small').textContent=c.won!=null?'You won · The square is lit.':passed()+' of 3 covered · Next: '+next().title;
+    bar.querySelector('small').textContent=c.won!=null?'You won · The square is lit.':passed()+' of 3 explained · Next: '+next().title;
     badges.forEach((b,n)=>{
       const idea=plan.ideas[n],st=idea&&c.ideas[idea.id];
       const state=idea?st.insight?'passed':st.ready?'ready':'todo':c.won!=null?'passed':ridgeUnlocked()?'ready':'locked';
@@ -6170,3 +6175,8 @@ document.addEventListener("amit:team", () => { state.team = true; save() });
 if (window.DEV && DEV.on && DEV.on()) state.team = true;
 localizeView();
 manager.onLoad = () => requestAnimationFrame(tick);
+// A new player meets the story, the goal and the rules before the square asks
+// anything of them. The flag is part of the save, so the briefing appears once
+// per playthrough and never interrupts a demo or the other entry points.
+if(!autoplay.demo&&!state.festival.briefed&&(window.RJ_ENTRY==='festival'||/Rjukan-Festival/i.test(location.pathname)))
+  openBriefing(()=>{state.festival.briefed=true;save()});

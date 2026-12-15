@@ -10,9 +10,9 @@ test('English remains unchanged, Hebrew resolves captions and hotkeys',()=>{
   assert.equal(localize('Start here · Guide'),'Start here · Guide');
   assert.match(he('Start here · Guide'),/מדריך/);
   assert.match(he('I   Talk to Thor'),/^I .*תור/);
-  assert.equal(he('2 of 3 ideas covered · The game clock is paused here.'),'חקרנו 2 מתוך 3 רעיונות · שעון המשחק עצור כאן.');
+  assert.equal(he('2 of 3 ideas explained · The game clock is paused here.'),'הסברנו 2 מתוך 3 רעיונות · שעון המשחק עצור כאן.');
   assert.equal(he('12:34'),'12:34');
-  for(const row of ['Dispatch','Hands  1 of 3  ·  candle','0 of 3 covered · Next: Sources and reflectors','Idea 1 of 3 · Light travels in straight lines','E   Pick up Gran’s candle','○ Cable car · base','East · Middle · Off target','Screen 100 · Sent back 0 · Own light 100']){
+  for(const row of ['Dispatch','Hands  1 of 3  ·  candle','0 of 3 explained · Next: Sources and reflectors','Idea 1 of 3 · Light travels in straight lines','E   Pick up Gran’s candle','○ Cable car · base','East · Middle · Off target','Screen 100 · Sent back 0 · Own light 100']){
     assert.doesNotMatch(he(row),/[a-z]{2,}/i,row);
   }
 });

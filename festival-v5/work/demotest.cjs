@@ -30,7 +30,20 @@ const { chromium } = require('playwright-core');
     });
     await page.goto(pathToFileURL(path.join(temp, 'outputs', 'Rjukan-Festival.html')).href);
     await page.getByRole('button', { name: 'English' }).click();
+    // A new game opens on the briefing: the story, then the goal and rules,
+    // then the first move. Nothing behind it runs until it is closed.
+    await page.locator('#briefing').waitFor();
+    assert.match(await page.locator('#briefing').innerText(), /The town that loses the sun/);
+    await page.getByRole('button', { name: 'Next', exact: true }).click();
+    assert.match(await page.locator('#briefing').innerText(), /Light the square before dusk/);
+    await page.getByRole('button', { name: 'Next', exact: true }).click();
+    assert.match(await page.locator('#briefing').innerText(), /Start at the café bench/);
+    await page.getByRole('button', { name: 'Start exploring' }).click();
+    assert.equal(await page.evaluate(() => document.getElementById('briefing').open), false);
     await page.waitForFunction(() => window.tickDemo);
+    // Thor's opening whisper waits for the briefing, so a new player hears it.
+    await page.evaluate(() => { for (let i = 0; i < 24; i++) window.tickDemo(); });
+    assert.match(await page.locator('#storyVoice').innerText(), /Up here in the rocks/);
     await page.keyboard.press('i');
     assert.equal(await page.getByRole('button', { name: /I can explain idea/ }).count(),0);
     assert.equal(await page.evaluate(()=>window.RJ_API.valid(0,-53)),false);
@@ -104,7 +117,7 @@ const { chromium } = require('playwright-core');
         turned: a.state.patrol.events.some(e=>e.action==='festival.tilt'&&e.yaw===0),
         tested: a.world.data.tested, square: a.world.data.square, cash: a.state.cash, keys: Object.keys(localStorage),
         save: localStorage.getItem('rjukan.festival.1'),
-        finishedFixture: JSON.stringify({...a.state, pos:a.pos, litUp:a.litUp, levels:a.levels}) };
+        finishedFixture: JSON.stringify({...a.state, festival:{...a.state.festival,briefed:true}, pos:a.pos, litUp:a.litUp, levels:a.levels}) };
     });
     assert(result.done, JSON.stringify(result));
     assert.deepEqual(result.square, ['candle','jar']);
