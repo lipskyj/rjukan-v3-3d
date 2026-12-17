@@ -136,10 +136,10 @@ function build(copy) {
     #briefing li::before{content:'✱';position:absolute;inset-inline-start:0;color:#ffdfa3}
     #briefing .briefNote{margin:18px 0 0;padding-top:13px;border-top:1px solid #f8dcab33;font:14px/1.5 Arial,sans-serif;color:#c9dfec}
     #briefing nav{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:20px}
-    #briefing nav button{height:46px;padding:0 22px;border-radius:12px;border:1px solid #a7c4d4;background:#243e53;color:#fff;font:700 16px Arial,sans-serif;cursor:pointer}
+    #briefing nav button{width:auto;height:46px;padding:0 22px;border-radius:12px;border:1px solid #a7c4d4;background:#243e53;color:#fff;font:700 16px Arial,sans-serif;cursor:pointer}
     #briefing #briefNext{background:#ffdfa3;border-color:#ffdfa3;color:#102338}
     #briefing #briefBack[hidden]{display:none}
-    #briefing .briefSkip{height:auto;padding:0;border:0;background:none;color:#c9dfec;font:600 13px Arial,sans-serif;text-decoration:underline}
+    #briefing .briefSkip{width:auto;height:auto;padding:0;border:0;background:none;color:#c9dfec;font:600 13px Arial,sans-serif;text-decoration:underline;white-space:nowrap}
     #briefing .briefStep{margin-inline-start:auto;font:600 12px Arial,sans-serif;color:#c9dfec}
     #briefing button:is(:hover,:focus-visible){outline:3px solid #fff;outline-offset:3px}
     @media(max-width:600px){#briefing section{padding:22px 20px}#briefing .briefLead{font-size:17px}#briefing li{font-size:14px}#briefing nav button{height:42px;padding:0 16px}}
