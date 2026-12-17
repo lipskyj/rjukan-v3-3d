@@ -36,6 +36,8 @@
   {"when": {"action": "challenge.idea", "grade": "first"}, "idea": "$id", "points": 35, "level": "stated", "label": "Explained to Thor at the first try"},
   {"when": {"action": "challenge.idea", "grade": "second"}, "idea": "$id", "points": 25, "level": "stated", "label": "Explained to Thor at the second try"},
   {"when": {"action": "challenge.idea", "grade": "later"}, "idea": "$id", "points": 15, "level": "stated", "label": "Explained to Thor after several tries"},
+  {"when": {"action": "challenge.insight"}, "idea": "$id", "points": 0, "level": "stated", "label": "Connected an explanation to an observation in the diary"},
+  {"when": {"action": "challenge.transfer", "right": true}, "idea": "$idea", "points": 15, "level": "transferred", "label": "Applied the idea in a new setup"},
   {"when": {"action": "challenge.miss"}, "idea": "$id", "points": -8, "max": 3, "label": "Chose a different explanation first"},
   {"when": {"action": "challenge.hint", "level": 2, "auto": false}, "per": "for", "idea": "$for", "points": -5, "label": "Asked for the full explanation hint"},
 

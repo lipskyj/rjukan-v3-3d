@@ -4,6 +4,10 @@ Open Rjukan.html in desktop Chrome or Edge with WebGL enabled. The game runs off
 
 ## Play
 
+Open **Start here · Guide** for the original introduction film, the objective, and your next options. **Traditional lessons** pairs the original Hebrew concept films with English explanations and optional field activities. Watching pauses the game and does not award progress; the same predictions, explanations and mirror controls apply.
+
+Choose **Watch a demo** to see Ingrid test light, explain all three ideas to Thor, and switch on the tracking mirrors. The walkthrough skips the long routes between some scenes; Pause/Resume lets you read the commentary. **Stop demo** lets you explore the demo session, and **Return to my game** loads your separate saved progress. Demo sessions do not save. Run `node demotest.cjs` with Chrome installed to test the guide and walkthrough.
+
 Move with WASD, hold Shift to run, and drag or use the arrow keys to look. E interacts. J opens the story journal. M toggles sound. R recalls Ingrid and her snowmobile to town.
 
 B opens Dispatch. Select a job with the mouse. Gold marks the active destination, orange marks the snowmobile and mint dots show the locals. The radar stays north up. Follow the lamps to the central bridge. The west crossing lies behind the bakery. Use E at a camera mark to capture your current view. Scroll down in Dispatch to see the latest six shots and select one to download it.
@@ -19,7 +23,7 @@ Keep these source files together in their own folder. From that folder run the f
     npm ci
     node build.cjs
 
-The builder writes ../outputs/Rjukan.html relative to that folder. The HTML embeds Three.js, game data and all six image assets. No web server is required. The first npm install needs access to the package registry.
+The builder writes ../outputs/Rjukan.html relative to that folder. The HTML embeds Three.js, game data and the image assets. Keep the generated `films/` folder next to the HTML for offline video playback; the guide text and game still work if that folder is missing. No web server is required. The first npm install needs access to the package registry.
 
 ## Change the simulation
 
@@ -31,7 +35,7 @@ Edit world.json, rebuild and reload the HTML. The map uses metres with +x east a
 - weather sets visibility, lighting, wind and traction. Traffic uses two straight lanes on the south road. Vehicle speed is in metres per second. The town limit is in kilometres per hour.
 - Wallet and start apply to a fresh game. Change saveKey in game.js for a new save slot after incompatible changes to jobs or places.
 
-game.js contains rendering, input, simulation and story logic. template contains the HUD. The graphics use generated image backdrops and camera-facing cutouts with procedural 3D scenery. The layout is condensed and fictionalized.
+game.js contains rendering, input, simulation and story logic. template contains the HUD. The graphics use generated image backdrops and procedural 3D scenery. The reactive residents in the festival square use rigged Quaternius GLB characters with idle animation, loaded through Three.js in `villagers.js`. The GLBs are embedded in the offline build; see `models/sources.json` for credits and licenses. The layout is condensed and fictionalized.
 
 The optional smoke test uses installed Chrome and Playwright. Run node simtest.cjs from the source folder. It builds a separate instrumented check.html and writes test screenshots locally. It moves between checkpoints programmatically and exercises rewards, driving, penalties, expiry, reload and the next morning.
 
@@ -167,18 +171,21 @@ Backups of the version 4 sources sit beside the changed files (`game.v4.js`, `ch
 - **Competency model**: three light ideas (sources and reflectors, light travels straight, clear / cloudy / solid) and one inquiry skill (predicts, tests, then revises). Each has three observable levels.
 - **Task model**: every station and every found object logs actions tagged with the idea they give evidence for (`idea`, and `right` on predictions).
 - **Evidence model**: `rules` in `evidence.json` turn a logged action into points on one competency. The estimate is the clamped sum, 0 to 100. Bands: below 35 not yet, 35 to 69 emerging, 70 and up secure. Change a weight or add a rule in the JSON; no code change is needed.
-- The estimate drives the game: time earned per useful action (`timeFactor`), the hint level Thor starts from, and the mirror unlock (each idea must be explained and reach `unlock`, or be shown on a new object).
+- `bkt.js` separately estimates knowledge from checked predictions, explanations and inquiry outcomes, with an observation count. Its assumptions are not calibrated student grades. A low estimate after observed answers gives an earlier hint. Older saves start with no observations.
+- The point score drives the game: time earned per useful action (`timeFactor`), the hint level Thor starts from, and the mirror unlock (each idea must be explained and reach `unlock`, or be shown on a new object).
 - The student sees "What have I shown so far?" (Thor's menu, the goal bar cards). The same page saves `Rjukan-evidence-<name>.json`.
 - `outputs/Rjukan-Teacher-View.html` opens those files: one row per student, evidence behind each estimate, and a class board ("What our class found"). Source: `teacher-view.html`.
 
 ### Light rules and found objects (`light.json`)
 - Every object has one tag: source, reflective, clear, cloudy or solid. `rules` says what light does at each tag. The light stand beside the lantern bench reads only the tags, so any object added to `objects` works without new code.
 - Nine objects are spread around the valley. Three are needed by the lantern bench (candle, stone pot, cloudy ice). Farther objects pay more daylight; two are rare.
-- Hands hold three things (`slots`). The pack button puts things down or sends them to the square by sled.
+- Hands hold three things (`slots`). The pack shows the three slots and what the lantern bench still needs, so the trip is planned before the walk back. It also puts things down or sends them to the square by sled (offered anywhere outside the square). Whatever reaches the square waits on the delivery crate beside the light stand.
 - At the stand: guess first, then test. Slide an object out of the line (straight lines), cover the lamp (source or reflector), or put a second object behind the first (what passes the first must pass the second).
-- `finds` are small surprises; which five exist and what each is worth is drawn once per save.
-- `stalls`, `neighbours` and `moods` make the square react to progress: stalls open, neighbours come out, the locals greet you differently. The countdown shows in the world: the sky cools, the sunlit band on the north slope climbs away, a bell counts the last three minutes.
+- `finds` are small surprises, and they carry light tags too: which five exist and what each is worth is drawn once per save, and each one can be picked up and tested at the stand like any scripted object.
+- `stalls`, `neighbours` and `moods` make the square react to progress: stalls open, neighbours come out, the locals greet you differently. The stand also lights the square directly, so an open beam brightens it and a blocked one dims it; the folk turn to the stand, their shadows swing, and one stall and one neighbour only come out while the beam is open (`beam`). The countdown shows in the world: the sky cools, the sunlit band on the north slope climbs away, a bell counts the last three minutes.
 - `pair` holds the two-player prompts (Thor's menu, "We are two players").
+- `practice.mjs` gives a 1-in-4 chance of extra daylight on a distinct experiment (up to three awards per game). Repeating an identical setting doesn't draw again. This is separate from both learning evidence and the surprise finds.
+- Narration uses the browser’s English voices, preferring natural voices when installed or available online. Device support varies; dialogue stays visible as text.
 
 ### Checks
 - `V5=1 node storytest.cjs` runs the new flows (objects, stand, gate).
