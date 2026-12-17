@@ -33,17 +33,17 @@ const { chromium } = require('playwright-core');
     // A new game opens on the briefing: the story, then the goal and rules,
     // then the first move. Nothing behind it runs until it is closed.
     await page.locator('#briefing').waitFor();
-    assert.match(await page.locator('#briefing').innerText(), /The town that loses the sun/);
+    assert.match(await page.locator('#briefing').textContent(), /The town that loses the sun/);
     await page.getByRole('button', { name: 'Next', exact: true }).click();
-    assert.match(await page.locator('#briefing').innerText(), /Light the square before dusk/);
+    assert.match(await page.locator('#briefing').textContent(), /Light the square before dusk/);
     await page.getByRole('button', { name: 'Next', exact: true }).click();
-    assert.match(await page.locator('#briefing').innerText(), /Start at the café bench/);
+    assert.match(await page.locator('#briefing').textContent(), /Start at the café bench/);
     await page.getByRole('button', { name: 'Start exploring' }).click();
     assert.equal(await page.evaluate(() => document.getElementById('briefing').open), false);
     await page.waitForFunction(() => window.tickDemo);
     // Thor's opening whisper waits for the briefing, so a new player hears it.
     await page.evaluate(() => { for (let i = 0; i < 24; i++) window.tickDemo(); });
-    assert.match(await page.locator('#storyVoice').innerText(), /Up here in the rocks/);
+    assert.match(await page.locator('#storyVoice').textContent(), /Up here in the rocks/);
     await page.keyboard.press('i');
     assert.equal(await page.getByRole('button', { name: /I can explain idea/ }).count(),0);
     assert.equal(await page.evaluate(()=>window.RJ_API.valid(0,-53)),false);

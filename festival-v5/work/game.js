@@ -50,6 +50,9 @@ import { objectTrail, spotlight, thorHud } from './thor-guide.js';
 // The opening briefing is a native dialog, so nothing runs behind it: no keys
 // reach the player and the daylight clock waits while it is open.
 const briefingOpen = () => !!document.getElementById('briefing')?.open;
+// Bumping the version replays the opening for saves that met an older one, so
+// a change to the story, the goal or the rules is never lost behind a flag.
+const BRIEFING_VERSION = 2;
 simplifyHud();
 let manager = new T.LoadingManager(),prop=collection(manager),
   managerLoader = new T.TextureLoader(manager);
@@ -6166,6 +6169,7 @@ if(!autoplay.demo)guideDialog=learningGuide({
   addNote(text){const diary=state.diary??={notes:[]};diary.notes.push(text);save()},
   reflect(reflection){const diary=state.diary??={notes:[]};diary.reflection=reflection;save()},
   guide:place=>festival.guide(place),
+  story:()=>openBriefing(()=>{state.festival.briefed=BRIEFING_VERSION;save()}),
   demoUrl:document.querySelector('#demoLaunch a').href,
   rememberLesson(id){const lessons=state.lessons??={};if(!lessons[id]){lessons[id]=true;save()}},
   progress:()=>({count:challenge.passed(),won:litUp,ideas:challenge.data.ideas,events:state.patrol.events,lessons:state.lessons||{},
@@ -6178,5 +6182,5 @@ manager.onLoad = () => requestAnimationFrame(tick);
 // A new player meets the story, the goal and the rules before the square asks
 // anything of them. The flag is part of the save, so the briefing appears once
 // per playthrough and never interrupts a demo or the other entry points.
-if(!autoplay.demo&&!state.festival.briefed&&(window.RJ_ENTRY==='festival'||/Rjukan-Festival/i.test(location.pathname)))
-  openBriefing(()=>{state.festival.briefed=true;save()});
+if(!autoplay.demo&&state.festival.briefed!==BRIEFING_VERSION&&(window.RJ_ENTRY==='festival'||/Rjukan-Festival/i.test(location.pathname)))
+  openBriefing(()=>{state.festival.briefed=BRIEFING_VERSION;save()});

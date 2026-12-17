@@ -98,6 +98,9 @@ export function learningGuide(game) {
       for(const line of brief.steps[1].rules)make('li',line,rules);
       film('prologue.mp4','The town in shadow');
       const row=actions();button('Learn by exploring',row,()=>{render('play');dialog.querySelector('[aria-current=page]').focus()}).className='guidePrimary';
+      // The opening can be replayed at any time: the story, the goal and the
+      // rules stay one click away after the first visit.
+      button('Play the opening briefing',row,()=>{dialog.close();game.story()});
       make('p','Test things by the bakery generator, the grocer’s pipe or the café bench. After a test, its lesson film opens here, so you can compare the film with what you saw.',dialog);
       const demo=make('a','Watch a winning demo',row);demo.href=game.demoUrl;
     } else if(tab==='play'){
