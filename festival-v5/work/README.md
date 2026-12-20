@@ -183,3 +183,11 @@ Backups of the version 4 sources sit beside the changed files (`game.v4.js`, `ch
 ### Checks
 - `V5=1 node storytest.cjs` runs the new flows (objects, stand, gate).
 - `node build.cjs && node team.cjs && python3 release.py ../outputs/Rjukan-Festival-team.html ../outputs/Rjukan-Festival-class.html` builds the team and class copies.
+
+## Render quality and movement feel
+
+The renderer draws at the screen's real pixel density (up to 2x), uses ACES tone mapping and casts soft sun shadows in a 48 m box that follows Ingrid. Photos, cutouts, labels and glows skip tone mapping so their colours stay as authored. Each cutout resident has a soft contact shadow at their feet. Look for `[LOOK]` in game.js.
+
+The game starts in high quality and switches itself to the original 1x look without shadows if the median frame takes longer than 28 ms during the first seconds. Add `?look=low` or `?look=high` to the file's URL to force one.
+
+On foot, speed eases up to a walk or run in about 0.3 s and glides to a stop instead of halting. The head bob follows actual speed, the camera leans slightly into turns, and the view widens a little while running. Look for `[MOVE]` in game.js.

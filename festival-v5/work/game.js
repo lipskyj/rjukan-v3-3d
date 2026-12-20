@@ -3,13 +3,27 @@ import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeom
 const $ = (id) => document.getElementById(id),
   S = new T.Scene(),
   C = new T.PerspectiveCamera(63, 1, 0.045, 650),
-  R = new T.WebGLRenderer({ antialias: true }),
+  R = new T.WebGLRenderer({ antialias: true, powerPreference: "high-performance" }),
   pi = Math.PI,
   { sin, cos, abs, min, max, hypot } = Math;
 let seed = 347,
   rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+// [LOOK] Render quality. "high": sharp on high-density screens, tone mapping, soft sun shadows.
+// "low": the original 1x look without shadows. Force one with ?look=low or ?look=high in the URL.
+// With no setting, the game starts high and drops to low by itself if frames are slow.
+const LOOK = (() => {
+  const q = new URLSearchParams(location.search).get("look");
+  return { hi: q !== "low", forced: q === "low" || q === "high", samples: [], decided: false };
+})();
+const lookRatio = () => (LOOK.hi ? min(devicePixelRatio || 1, 2) : 1);
+R.setPixelRatio(lookRatio());
+R.toneMapping = T.ACESFilmicToneMapping;
+R.toneMappingExposure = 1.22;
+R.shadowMap.enabled = true;
+R.shadowMap.type = T.PCFSoftShadowMap;
 document.body.prepend(R.domElement);
 onresize = () => {
+  R.setPixelRatio(lookRatio());
   R.setSize(innerWidth, innerHeight);
   C.aspect = innerWidth / innerHeight;
   C.updateProjectionMatrix();
@@ -21,6 +35,53 @@ S.add(new T.HemisphereLight(0xd4e3ff, 0x858caf, 1.85));
 let sun = new T.DirectionalLight(0xffece0, 1.18);
 sun.position.set(-6, 8, 4);
 S.add(sun);
+// [LOOK] The sun casts soft shadows in a 48 m box that follows the player (see followSun in tick).
+const SUN_DIR = new T.Vector3(-6, 8, 4).normalize();
+sun.castShadow = LOOK.hi;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -24, right: 24, top: 24, bottom: -24, near: 1, far: 120 });
+sun.shadow.bias = -0.0004;
+sun.shadow.normalBias = 0.035;
+sun.shadow.radius = 3;
+S.add(sun.target);
+function followSun(px, py, pz) {
+  // Snap to the shadow-map texel grid so shadow edges don't shimmer while walking.
+  const step = 48 / 2048;
+  px = Math.round(px / step) * step;
+  pz = Math.round(pz / step) * step;
+  sun.target.position.set(px, py, pz);
+  sun.position.set(px + SUN_DIR.x * 50, py + SUN_DIR.y * 50, pz + SUN_DIR.z * 50);
+}
+// [LOOK] Once the scene is built: lit 3D surfaces cast and receive shadows; photos, cutouts,
+// labels and glows keep their original colours by skipping tone mapping.
+function prepareLook() {
+  S.traverse((o) => {
+    const mats = o.material ? [].concat(o.material) : [];
+    for (const m of mats) {
+      if (m.isMeshBasicMaterial || m.isSpriteMaterial || m.isPointsMaterial) {
+        if (m.toneMapped !== false) { m.toneMapped = false; m.needsUpdate = true; }
+      }
+    }
+    if (!o.isMesh || o.isInstancedMesh && o.count > 4000) return;
+    const lit = mats.some((m) => m.isMeshLambertMaterial || m.isMeshStandardMaterial || m.isMeshPhongMaterial);
+    const solid = mats.every((m) => !m.transparent || m.alphaTest > 0);
+    if (lit && solid) { o.castShadow = true; o.receiveShadow = true; }
+    else if (lit) o.receiveShadow = true;
+  });
+}
+// [LOOK] Watch frame times for a few seconds after load. If the machine struggles, fall back to low.
+function judgeLook(wall) {
+  if (LOOK.decided || LOOK.forced || !wall || document.hidden) return;
+  LOOK.samples.push(wall);
+  if (LOOK.samples.length < 150) return;
+  LOOK.decided = true;
+  const sorted = LOOK.samples.slice(60).sort((a, b) => a - b);
+  if (sorted[sorted.length >> 1] > 0.028) {
+    LOOK.hi = false;
+    sun.castShadow = false;
+    onresize();
+  }
+}
 function texture(w, h, f) {
   let e = document.createElement("canvas");
   e.width = w;
@@ -617,6 +678,14 @@ for (let i = 0; i < 98; i++) {
     -pi / 2 + 0.3805,
   );
 }
+const footShade = texture(128, 128, (c, w, h) => {
+  const g = c.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2);
+  g.addColorStop(0, "rgba(255,255,255,1)");
+  g.addColorStop(0.45, "rgba(255,255,255,.55)");
+  g.addColorStop(1, "rgba(255,255,255,0)");
+  c.fillStyle = g;
+  c.fillRect(0, 0, w, h);
+}); // [LOOK]
 let people = photo("PEOPLE"),
   locals = [
     [
@@ -655,6 +724,14 @@ let faces = locals.map(([x, z], i) => {
     z,
   );
   a.scale.set(h * 0.5, h, 1);
+  // [LOOK] Soft contact shadow at the feet so the cutout stands on the snow instead of floating.
+  // It is a child of the cutout, so it follows the daily routes; the scale undoes the parent's.
+  let blob = new T.Mesh(plane, basic(0x1b2638, { map: footShade, transparent: true, depthWrite: false, opacity: 0.5 }));
+  blob.rotation.x = -pi / 2;
+  blob.position.y = -0.5 + 0.016 / h;
+  blob.scale.set(0.95 / (h * 0.5), 0.6, 1);
+  blob.renderOrder = -1;
+  a.add(blob);
   return a;
 });
 let mirrors = [],
@@ -788,6 +865,7 @@ let flurry = new T.Points(
   }),
 );
 S.add(flurry);
+let footSpeed = 0, moveF = 0, moveR = 0, lastYaw = 0, camRoll = 0; // [MOVE]
 let x = 0,
   z = 11,
   yaw = 0,
@@ -5742,29 +5820,47 @@ function tick(now) {
   for(let frame=0;frame<steps;frame++){
     const dt=wall/steps;
     updateWorld(modal ? 0 : dt);
-    if(modal) break;
+    if(modal) { footSpeed = 0; break; }
     yaw += (k("ArrowRight") - k("ArrowLeft")) * dt * 1.75;
     pitch += (k("ArrowUp") - k("ArrowDown")) * dt;
     pitch = min(1.48, max(-1.5, pitch));
     let f = k("KeyW") - k("KeyS"),
-      r = k("KeyD") - k("KeyA"),
-      s =
-        (dt * (keys.ShiftLeft || keys.ShiftRight ? 7.4 : 3.3)) /
-        max(1, hypot(f, r)),
-      a = x + (sin(yaw) * f + cos(yaw) * r) * s,
-      b = z + (sin(yaw) * r - cos(yaw) * f) * s;
-    if (driving) drive(dt,k,f,r);
-    else if (!(f || r) && valley.step(dt));
+      r = k("KeyD") - k("KeyA");
+    // [MOVE] Speed eases toward its target: about 0.3 s to reach a run, a short glide to stop.
+    // The last direction is kept while gliding so a released key doesn't stop Ingrid dead.
+    const sprinting = keys.ShiftLeft || keys.ShiftRight,
+      want = f || r ? (sprinting ? 7.4 : 3.3) : 0;
+    footSpeed += (want - footSpeed) * (1 - Math.exp(-(want > footSpeed ? 7 : 12) * dt));
+    if (footSpeed < 0.04 && !want) footSpeed = 0;
+    if (f || r) { moveF = f; moveR = r; }
+    let s = (dt * footSpeed) / max(1, hypot(moveF, moveR)),
+      a = x + (sin(yaw) * moveF + cos(yaw) * moveR) * s,
+      b = z + (sin(yaw) * moveR - cos(yaw) * moveF) * s;
+    if (driving) { footSpeed = 0; drive(dt,k,f,r); }
+    else if (!(f || r) && valley.step(dt)) footSpeed = 0;
     else {
       if (valid(a, z)) x = a;
       if (valid(x, b)) z = b;
-      if (f || r) time += s * 2.35;
-      mobility.step(dt, f, r, keys.ShiftLeft || keys.ShiftRight);
+      if (s) time += s * 2.35;
+      // [MOVE] Head bob follows actual speed, so it fades out with the glide.
+      mobility.step(dt, footSpeed > 0.3 ? 1 : 0, 0, footSpeed > 5);
     }
     patrol.advance(dt);
   }
   C.position.set(x, height(z) + 1.62 + mobility.eye, z);
   C.rotation.set(pitch, -yaw, 0, "YXZ");
+  // [MOVE] Lean slightly into turns and widen the view a little when running.
+  {
+    const turn = wall ? Math.atan2(sin(yaw - lastYaw), cos(yaw - lastYaw)) / wall : 0,
+      pace = driving || modal ? 0 : footSpeed / 7.4;
+    lastYaw = yaw;
+    camRoll += (max(-0.035, min(0.035, -turn * 0.02 * pace)) - camRoll) * min(1, wall * 6);
+    C.rotation.z = camRoll;
+    const fov = 63 + 4 * max(0, (footSpeed - 3.3) / 4.1);
+    if (abs(C.fov - fov) > 0.01) { C.fov += (fov - C.fov) * min(1, wall * 4); C.updateProjectionMatrix(); }
+  }
+  followSun(x, height(z), z);
+  judgeLook(wall);
   headlamp.visible = driving && state.tank > 0 && patrol.lamp();
   imprints();
   positionRide();
@@ -5812,4 +5908,4 @@ window.RJ_API = {
 };
 document.addEventListener("amit:team", () => { state.team = true; save() });
 if (window.DEV && DEV.on && DEV.on()) state.team = true;
-manager.onLoad = () => requestAnimationFrame(tick);
+manager.onLoad = () => { prepareLook(); requestAnimationFrame(tick); };
