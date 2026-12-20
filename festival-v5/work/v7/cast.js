@@ -114,23 +114,27 @@ export function citizen(scene,id){
  }
  let clock=id*1.52,phase=id,variant=0,prev=null;
  function paint(i){if(variant===i)return;variant=i;const col=new T.Color(['#b82c35','#086a78','#ca6816'][i]);for(const [c,ranges] of coatParts){for(const [a,b]of ranges)for(let k=a;k<b;k++)c.setXYZ(k,col.r,col.g,col.b);c.needsUpdate=true}}
- function step(dt,clip,look=0,talking=false){
+ function step(dt,clip,look=0,talking=false,speed=-1,lean=0){
    const run=clip==='Running_A',walk=run||clip==='Walking_A',riding=clip==='Sit_Chair_Idle',air=clip==='Jump_Idle',blend=1-Math.exp(-Math.min(dt,.15)*15);
    const ease=(n,a,t)=>n.rotation[a]+=(t-n.rotation[a])*blend;
-   clock+=dt;if(walk)phase+=dt*(run?13.8:9.2);
-   const stride=walk?Math.sin(phase):0,breathe=Math.sin(clock*2.2);
+   // [MOVE] With a speed given, the step rate follows it so feet don't slide while speeding up or
+   // gliding to a stop, and walk blends into run instead of switching (k: 0 walk, 1 run).
+   const paced=speed>=0&&walk,k=paced?Math.min(1,Math.max(0,(speed-3.3)/4.1)):run?1:0,
+     gait=paced?Math.max(.35,Math.min(1,speed/1.2)):1;
+   clock+=dt;if(walk)phase+=dt*(paced?(speed<3.3?9.2*Math.max(.45,speed/3.3):9.2+4.6*k):run?13.8:9.2);
+   const stride=walk?Math.sin(phase)*gait:0,swing=.52+.36*k,lift=.65+.63*k,breathe=Math.sin(clock*2.2);
    lips.scale.y=talking?1.23+Math.sin(clock*18)*.7:1;body.position.y=83+.32*breathe+(walk?1.3*Math.cos(phase*2):0);
-   ease(body,'x',riding?.26:run?.17:walk?.06:.01*breathe);
+   ease(body,'x',riding?.26:walk?.06+.11*k:.01*breathe);ease(body,'z',lean);
    ease(body,'y',stride*.105);ease(head,'y',look+.09*Math.sin(clock*1.45)-stride*.08);
    ease(head,'x',talking?.09*Math.sin(clock*5):-.035*breathe-(riding?.23:0));
    for(const s of [-1,1]){
      const arm=joints['arm'+s].n,hand=joints['hand'+s].n,leg=joints['leg'+s].n,foot=joints['foot'+s].n;
      const gesture=talking&&s===1,reach=air&&s===1;
-     ease(arm,'x',riding?-.93:reach?-2.55:gesture?-.38+.19*breathe:-s*stride*(run?.88:.52)+.06);
-     ease(arm,'z',s*(air?.48:gesture?.32:riding?.20:.018+.022*breathe));ease(hand,'x',riding?-.48:reach?-.2:gesture?-1.11+.24*Math.sin(clock*3):run?-.99:-.27);
-     ease(leg,'x',riding?-1.34:air?-.49+s*.36:s*stride*(run?.88:.53));
+     ease(arm,'x',riding?-.93:reach?-2.55:gesture?-.38+.19*breathe:-s*stride*swing+.06);
+     ease(arm,'z',s*(air?.48:gesture?.32:riding?.20:.018+.022*breathe));ease(hand,'x',riding?-.48:reach?-.2:gesture?-1.11+.24*Math.sin(clock*3):-.27-.72*k);
+     ease(leg,'x',riding?-1.34:air?-.49+s*.36:s*stride*(.53+.35*k));
      ease(leg,'z',s*(riding?.39:air?.2:.024));
-     ease(foot,'x',riding?1.23:air?.84:walk?.06+Math.max(0,s*Math.cos(phase))*(run?1.28:.65):.02);
+     ease(foot,'x',riding?1.23:air?.84:walk?.06+Math.max(0,s*Math.cos(phase))*lift*gait:.02);
    }
  }
  function follow(dt,x,z,talking=false){

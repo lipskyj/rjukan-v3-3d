@@ -3,13 +3,27 @@ import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeom
 const $ = (id) => document.getElementById(id),
   S = new T.Scene(),
   C = new T.PerspectiveCamera(63, 1, 0.045, 650),
-  R = new T.WebGLRenderer({ antialias: true }),
+  R = new T.WebGLRenderer({ antialias: true, powerPreference: "high-performance" }),
   pi = Math.PI,
   { sin, cos, abs, min, max, hypot } = Math;
 let seed = 347,
   rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+// [LOOK] Render quality. "high": sharp on high-density screens, tone mapping, soft sun shadows.
+// "low": the original 1x look without shadows. Force one with ?look=low or ?look=high in the URL.
+// With no setting, the game starts high and drops to low by itself if frames are slow.
+const LOOK = (() => {
+  const q = new URLSearchParams(location.search).get("look");
+  return { hi: q !== "low", forced: q === "low" || q === "high", samples: [], decided: false };
+})();
+const lookRatio = () => (LOOK.hi ? min(devicePixelRatio || 1, 2) : 1);
+R.setPixelRatio(lookRatio());
+R.toneMapping = T.ACESFilmicToneMapping;
+R.toneMappingExposure = 1.22;
+R.shadowMap.enabled = true;
+R.shadowMap.type = T.PCFSoftShadowMap;
 document.body.prepend(R.domElement);
 onresize = () => {
+  R.setPixelRatio(lookRatio());
   R.setSize(innerWidth, innerHeight);
   C.aspect = innerWidth / innerHeight;
   C.updateProjectionMatrix();
@@ -21,6 +35,53 @@ S.add(new T.HemisphereLight(0xd4e3ff, 0x858caf, 1.85));
 let sun = new T.DirectionalLight(0xffece0, 1.18);
 sun.position.set(-6, 8, 4);
 S.add(sun);
+// [LOOK] The sun casts soft shadows in a 48 m box that follows the player (see followSun in tick).
+const SUN_DIR = new T.Vector3(-6, 8, 4).normalize();
+sun.castShadow = LOOK.hi;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -24, right: 24, top: 24, bottom: -24, near: 1, far: 120 });
+sun.shadow.bias = -0.0004;
+sun.shadow.normalBias = 0.035;
+sun.shadow.radius = 3;
+S.add(sun.target);
+function followSun(px, py, pz) {
+  // Snap to the shadow-map texel grid so shadow edges don't shimmer while walking.
+  const step = 48 / 2048;
+  px = Math.round(px / step) * step;
+  pz = Math.round(pz / step) * step;
+  sun.target.position.set(px, py, pz);
+  sun.position.set(px + SUN_DIR.x * 50, py + SUN_DIR.y * 50, pz + SUN_DIR.z * 50);
+}
+// [LOOK] Once the scene is built: lit 3D surfaces cast and receive shadows; photos, cutouts,
+// labels and glows keep their original colours by skipping tone mapping.
+function prepareLook() {
+  S.traverse((o) => {
+    const mats = o.material ? [].concat(o.material) : [];
+    for (const m of mats) {
+      if (m.isMeshBasicMaterial || m.isSpriteMaterial || m.isPointsMaterial) {
+        if (m.toneMapped !== false) { m.toneMapped = false; m.needsUpdate = true; }
+      }
+    }
+    if (!o.isMesh || o.isInstancedMesh && o.count > 4000) return;
+    const lit = mats.some((m) => m.isMeshLambertMaterial || m.isMeshStandardMaterial || m.isMeshPhongMaterial);
+    const solid = mats.every((m) => !m.transparent || m.alphaTest > 0);
+    if (lit && solid) { o.castShadow = true; o.receiveShadow = true; }
+    else if (lit) o.receiveShadow = true;
+  });
+}
+// [LOOK] Watch frame times for a few seconds after load. If the machine struggles, fall back to low.
+function judgeLook(wall) {
+  if (LOOK.decided || LOOK.forced || !wall || document.hidden) return;
+  LOOK.samples.push(wall);
+  if (LOOK.samples.length < 150) return;
+  LOOK.decided = true;
+  const sorted = LOOK.samples.slice(60).sort((a, b) => a - b);
+  if (sorted[sorted.length >> 1] > 0.028) {
+    LOOK.hi = false;
+    sun.castShadow = false;
+    onresize();
+  }
+}
 function texture(w, h, f) {
   let e = document.createElement("canvas");
   e.width = w;
@@ -788,6 +849,7 @@ let flurry = new T.Points(
   }),
 );
 S.add(flurry);
+let footSpeed = 0, moveF = 0, moveR = 0, lastYaw = 0, camRoll = 0; // [MOVE]
 let x = 0,
   z = 11,
   yaw = 0,
@@ -5729,6 +5791,7 @@ const roam=(()=>{
  const prior=modal;modal='arrival';
  root.innerHTML='<div><small>TELEMARK　 /　 NORWAY　　 59°52′ N</small><h1>Rjukan</h1><strong>WINTER FESTIVAL</strong><p>Lars and Solveig promised the town a photograph in sunlight. The square has been in shadow for two months. Can you find a way to bring the sun down?</p><div class="prefs"><button id="viewMode"></button><button id="coat">Coat · Crimson</button></div><button id="enterTown" disabled>Preparing the valley…</button><footer>WASD　 Move　 ·　 Shift　 Run　 ·　 Hold 1　 Swing<br>Space　 Jump　 ·　 F　 Snowcar　 ·　 O　 Map<br>4　 East sprint　 ·　 Double-click　 Mouse look</footer></div>';
  const strip=document.createElement('div');strip.id='sport';document.body.append(strip);
+ let heroYaw=pi,heroSpeed=0,boom=4.4; // [MOVE]
  let intro=true,chase=state.chase??true,tint=state.tint||0,hero,air=null,record=state.swingBest||0,lastX=x,lastZ=z,angle=pi,round=0;
  const coats=['Crimson','Fjord','Amber'];
  function prefs(){
@@ -5832,15 +5895,23 @@ const roam=(()=>{
    if(modal&&document.pointerLockElement)document.exitPointerLock();contact.visible=!!third&&!air;contact.position.set(x,height(z)+.035,z);contact.rotation.x=-pi/2+(z<-19&&z>-61?.38:z>28&&z<39?-.73:0);if(hero){
      hero.g.visible=!!third||!!(driving&&chase&&!modal);
      if(driving)angle=pi-yaw;else if(v>.08)angle=Math.atan2(dx,dz);else angle=pi-yaw;
+     // [MOVE] Turn the body toward the new direction over a few frames instead of snapping,
+     // and remember how fast she turned so she can lean into it.
+     const turnBy=Math.atan2(sin(angle-heroYaw),cos(angle-heroYaw)),turnRate=driving?20:v>.08?11:7;
+     const turned=turnBy*min(1,dt*turnRate);heroYaw+=turned;
+     heroSpeed+=(min(v,9)-heroSpeed)*min(1,dt*10);
+     const lean=dt?max(-.2,min(.2,-turned/dt*.035*min(1,heroSpeed/7.4))):0;
      lastClip=driving?'Sit_Chair_Idle':air||mobility.feet>.1?'Jump_Idle':v>5?'Running_A':v>.08?'Walking_A':'Idle';
-     if(driving&&!modal&&chase){hero.g.position.set(x,y+.03,z);hero.g.rotation.y=pi-yaw;hero.step(dt,lastClip)}else if(third){hero.g.position.set(x,y,z);hero.g.rotation.y=intro?-.17:angle;hero.step(dt,intro?'Idle':lastClip)}
+     if(driving&&!modal&&chase){hero.g.position.set(x,y+.03,z);hero.g.rotation.y=pi-yaw;hero.step(dt,lastClip)}else if(third){hero.g.position.set(x,y,z);hero.g.rotation.y=intro?-.17:heroYaw;hero.step(dt,intro?'Idle':lastClip,0,false,intro?0:heroSpeed,intro?0:lean)}
    }
    if(intro){C.position.set(x+.45+sin(round*.13)*.26,y+1.24,z+3.1);C.lookAt(x-1.14,y+1.03,z)}
    else if(driving&&chase&&!modal){const target=new V(x,height(z)+1.2,z);C.position.copy(target).addScaledVector(dir(),-5);C.position.y=Math.max(C.position.y+2.25,height(C.position.z)+1.2);C.lookAt(target.addScaledVector(dir(),1.7))}else if(third){
      const focus=new V(x,y+1.24,z),back=dir().multiplyScalar(-cos(pitch-.24));back.y=-sin(pitch-.24);
      let l=.28;for(;l<4.6;l+=.12){let a=x+back.x*l,b=z+back.z*l;if(height(b)>.99+y+back.y*l||blocks.some(([u,v,w,h])=>abs(u-a)<w&&abs(v-b)<h))break}
-     if(l<1.1)hero.g.visible=false;
-     else {C.position.copy(focus).addScaledVector(back,l-.12);C.lookAt(focus.addScaledVector(dir(),1.5))}
+     // [MOVE] The camera boom pulls in fast when something blocks it and eases back out slowly.
+     boom+=(l-boom)*min(1,dt*(l<boom?18:3));
+     if(boom<1.1)hero.g.visible=false;
+     else {C.position.copy(focus).addScaledVector(back,boom-.12);C.lookAt(focus.addScaledVector(dir(),1.5))}
    }
    rope.visible=!!air?.anchor;
    if(rope.visible){let b=rope.geometry.attributes.position,a=air.anchor;b.setXYZ(0,x+cos(yaw)*.28,y+1.46,z+sin(yaw)*.28);b.setXYZ(1,a.x,a.y,a.z);b.needsUpdate=true}
@@ -5885,29 +5956,47 @@ function tick(now) {
   for(let frame=0;frame<steps;frame++){
     const dt=wall/steps;
     updateWorld(modal ? 0 : dt);
-    if(modal) break;
+    if(modal) { footSpeed = 0; break; }
     yaw += (k("ArrowRight") - k("ArrowLeft")) * dt * 1.75;
     pitch += (k("ArrowUp") - k("ArrowDown")) * dt;
     pitch = min(1.48, max(-1.5, pitch));
     let f = k("KeyW") - k("KeyS"),
-      r = k("KeyD") - k("KeyA"),
-      s =
-        (dt * (keys.ShiftLeft || keys.ShiftRight ? 7.4 : 3.3)) /
-        max(1, hypot(f, r)),
-      a = x + (sin(yaw) * f + cos(yaw) * r) * s,
-      b = z + (sin(yaw) * r - cos(yaw) * f) * s;
-    if(roam.motion(dt,f,r)){} else if (driving) drive(dt,k,f,r);
-    else if (!(f || r) && valley.step(dt));
+      r = k("KeyD") - k("KeyA");
+    // [MOVE] Speed eases toward its target: about 0.3 s to reach a run, a short glide to stop.
+    // The last direction is kept while gliding so a released key doesn't stop Ingrid dead.
+    const sprinting = keys.ShiftLeft || keys.ShiftRight,
+      want = f || r ? (sprinting ? 7.4 : 3.3) : 0;
+    footSpeed += (want - footSpeed) * (1 - Math.exp(-(want > footSpeed ? 7 : 12) * dt));
+    if (footSpeed < 0.04 && !want) footSpeed = 0;
+    if (f || r) { moveF = f; moveR = r; }
+    let s = (dt * footSpeed) / max(1, hypot(moveF, moveR)),
+      a = x + (sin(yaw) * moveF + cos(yaw) * moveR) * s,
+      b = z + (sin(yaw) * moveR - cos(yaw) * moveF) * s;
+    if(roam.motion(dt,f,r)){ footSpeed = 0; } else if (driving) { footSpeed = 0; drive(dt,k,f,r); }
+    else if (!(f || r) && valley.step(dt)) footSpeed = 0;
     else {
       if (valid(a, z)) x = a;
       if (valid(x, b)) z = b;
-      if (f || r) time += s * 2.35;
-      mobility.step(dt, f, r, keys.ShiftLeft || keys.ShiftRight);
+      if (s) time += s * 2.35;
+      // [MOVE] Head bob follows actual speed, so it fades out with the glide.
+      mobility.step(dt, footSpeed > 0.3 ? 1 : 0, 0, footSpeed > 5);
     }
     patrol.advance(dt);
   }
   C.position.set(x, height(z) + 1.62 + mobility.eye, z);
   C.rotation.set(pitch, -yaw, 0, "YXZ");
+  // [MOVE] Lean slightly into turns and widen the view a little when running.
+  {
+    const turn = wall ? Math.atan2(sin(yaw - lastYaw), cos(yaw - lastYaw)) / wall : 0,
+      pace = driving || modal ? 0 : footSpeed / 7.4;
+    lastYaw = yaw;
+    camRoll += (max(-0.035, min(0.035, -turn * 0.02 * pace)) - camRoll) * min(1, wall * 6);
+    C.rotation.z = camRoll;
+    const fov = 63 + 4 * max(0, (footSpeed - 3.3) / 4.1);
+    if (abs(C.fov - fov) > 0.01) { C.fov += (fov - C.fov) * min(1, wall * 4); C.updateProjectionMatrix(); }
+  }
+  followSun(x, height(z), z);
+  judgeLook(wall);
   headlamp.visible = driving && state.tank > 0 && patrol.lamp();
   imprints();
   positionRide();
@@ -5952,4 +6041,4 @@ window.RJ_API = {roam,
 };
 document.addEventListener("amit:team", () => { state.team = true; save() });
 if (window.DEV && DEV.on && DEV.on()) state.team = true;
-manager.onLoad = () => requestAnimationFrame(tick);
+manager.onLoad = () => { prepareLook(); requestAnimationFrame(tick); };
