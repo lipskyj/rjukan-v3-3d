@@ -1,0 +1,52 @@
+{
+ "about": "Evidence-centered design for Rjukan Festival. Competencies are what we want to see. Rules turn logged actions into points on one competency. The estimate is the clamped sum (0 to 100), so a teacher can read exactly why it moved.",
+ "competencies": [
+  {"id": "source",   "name": "Sources and reflectors",        "levels": {"stated": "Explained it to Thor", "used": "Predicted correctly at a station", "transferred": "Got it right on a new object"}},
+  {"id": "straight", "name": "Light travels straight",        "levels": {"stated": "Explained it to Thor", "used": "Predicted correctly at a station", "transferred": "Got it right on a new object"}},
+  {"id": "material", "name": "Clear, cloudy, solid",          "levels": {"stated": "Explained it to Thor", "used": "Predicted correctly at a station", "transferred": "Got it right on a new object"}},
+  {"id": "inquiry",  "name": "Predicts, tests, then revises", "levels": {"predicted": "Guessed before testing", "tested": "Tested more than was asked", "revised": "Improved a guess after a test"}}
+ ],
+ "bands": [{"min": 0, "label": "Not yet"}, {"min": 35, "label": "Emerging"}, {"min": 70, "label": "Secure"}],
+ "unlock": 35,
+ "timeFactor": [{"below": 35, "times": 1.5}, {"below": 70, "times": 1.25}, {"below": 101, "times": 1}],
+ "rules": [
+  {"when": {"action": "festival.generator"}, "idea": "source", "points": 12, "label": "Tested the generator"},
+  {"when": {"action": "compare", "site": "return"}, "idea": "source", "points": 12, "label": "Compared the sign with the beam on and off"},
+  {"when": {"action": "stand.cover"}, "idea": "source", "points": 6, "label": "Covered the stand lamp"},
+
+  {"when": {"action": "festival.pipe"}, "per": "setting", "idea": "straight", "points": 10, "label": "Tested a beam in the pipe"},
+  {"when": {"action": "festival.valley", "key": "ride", "value": true}, "idea": "straight", "points": 10, "label": "Saw the cable car leave the shadow"},
+  {"when": {"action": "festival.valley", "key": "lookout"}, "idea": "straight", "points": 6, "label": "Looked from the lookout"},
+  {"when": {"action": "compare", "site": "split"}, "idea": "straight", "points": 12, "label": "Compared beams at the corner"},
+  {"when": {"action": "stand.aside"}, "idea": "straight", "points": 8, "label": "Slid an object out of the beam"},
+
+  {"when": {"action": "festival.candle"}, "per": "cover", "idea": "material", "points": 5, "label": "Tested a lantern shell"},
+  {"when": {"action": "festival.shells"}, "idea": "material", "points": 8, "label": "Tested all three shells"},
+  {"when": {"action": "festival.valley", "key": "solveig"}, "idea": "material", "points": 12, "label": "Solved Solveig’s shadow clock"},
+  {"when": {"action": "festival.valley", "key": "lars"}, "idea": "material", "points": 10, "label": "Solved Lars’s ice lantern"},
+  {"when": {"action": "compare", "site": "cover"}, "idea": "material", "points": 12, "label": "Compared two covers"},
+
+  {"when": {"action": "festival.predict", "right": true}, "per": "site+setting", "idea": "$idea", "points": 12, "level": "used", "label": "Predicted correctly before testing"},
+  {"when": {"action": "festival.predict", "right": false}, "per": "site+setting", "idea": "$idea", "points": 3, "label": "Predicted, then saw a different result"},
+  {"when": {"action": "festival.predict"}, "per": "site+setting", "idea": "inquiry", "points": 6, "level": "predicted", "label": "Guessed before testing"},
+  {"when": {"action": "predict"}, "per": "site", "idea": "inquiry", "points": 6, "level": "predicted", "label": "Guessed before testing"},
+  {"when": {"action": "revise"}, "per": "site", "idea": "inquiry", "points": 10, "level": "revised", "label": "Changed a guess after a reading"},
+  {"when": {"action": "evidence.improved"}, "per": "idea", "idea": "inquiry", "points": 15, "level": "revised", "label": "A wrong guess, then a right one on the same idea"},
+
+  {"when": {"action": "challenge.idea", "grade": "first"}, "idea": "$id", "points": 35, "level": "stated", "label": "Explained to Thor at the first try"},
+  {"when": {"action": "challenge.idea", "grade": "second"}, "idea": "$id", "points": 25, "level": "stated", "label": "Explained to Thor at the second try"},
+  {"when": {"action": "challenge.idea", "grade": "later"}, "idea": "$id", "points": 15, "level": "stated", "label": "Explained to Thor after several tries"},
+  {"when": {"action": "challenge.miss"}, "idea": "$id", "points": -8, "max": 3, "label": "Chose a different explanation first"},
+  {"when": {"action": "challenge.hint", "level": 2, "auto": false}, "per": "for", "idea": "$for", "points": -5, "label": "Asked for the full explanation hint"},
+
+  {"when": {"action": "stand.predict", "right": true}, "per": "object+kind", "idea": "$idea", "points": 15, "level": "transferred", "label": "Right about a new object"},
+  {"when": {"action": "stand.predict", "right": false}, "per": "object+kind", "idea": "$idea", "points": 4, "label": "Guessed about a new object, then saw the result"},
+  {"when": {"action": "stand.predict"}, "per": "object+kind", "idea": "inquiry", "points": 5, "level": "predicted", "label": "Guessed before testing"},
+  {"when": {"action": "stand.test"}, "per": "object", "idea": "$idea", "points": 4, "label": "Tested a found object"},
+  {"when": {"action": "stand.test"}, "per": "object", "idea": "inquiry", "points": 3, "max": 4, "level": "tested", "label": "Tested a found object"},
+  {"when": {"action": "stand.combine"}, "per": "pair", "idea": "inquiry", "points": 8, "max": 2, "level": "tested", "label": "Combined two objects in the beam"},
+  {"when": {"action": "festival.hold"}, "idea": "inquiry", "points": 10, "level": "tested", "label": "Left the mirrors still to see what happens"},
+  {"when": {"action": "evidence.mirrors", "grade": "converged"}, "idea": "inquiry", "points": 15, "label": "Mirror tries closed in on the target"},
+  {"when": {"action": "evidence.mirrors", "grade": "wandered"}, "idea": "inquiry", "points": 5, "label": "Aimed the mirrors after many tries"}
+ ]
+}

@@ -1,0 +1,379 @@
+{
+ "slots": 3,
+ "sledSeconds": 60,
+ "standAt": [
+  3.9,
+  3.6
+ ],
+ "rules": {
+  "source": {
+   "idea": "source",
+   "through": 0,
+   "back": 0,
+   "own": 100,
+   "outcome": "It makes its own light.",
+   "says": "It glows by itself. Cover the lamp and see if it still shines."
+  },
+  "reflective": {
+   "idea": "source",
+   "through": 0,
+   "back": 80,
+   "own": 0,
+   "outcome": "It sends the light back.",
+   "says": "The light bounces back toward the lamp. The screen behind is dark."
+  },
+  "clear": {
+   "idea": "material",
+   "through": 86,
+   "back": 6,
+   "own": 0,
+   "outcome": "It lets nearly all the light through.",
+   "says": "Nearly all the light goes through. The screen is bright and sharp."
+  },
+  "cloudy": {
+   "idea": "material",
+   "through": 43,
+   "back": 12,
+   "own": 0,
+   "outcome": "It lets some of the light through.",
+   "says": "Some light gets through. The screen has a soft, dim glow."
+  },
+  "solid": {
+   "idea": "material",
+   "through": 0,
+   "back": 4,
+   "own": 0,
+   "outcome": "It blocks the light and casts a shadow.",
+   "says": "No light gets through. The screen is in shadow."
+  }
+ },
+ "outcomes": [
+  "source",
+  "reflective",
+  "clear",
+  "cloudy",
+  "solid"
+ ],
+ "objects": [
+  {
+   "id": "candle",
+   "name": "Gran’s candle",
+   "tag": "source",
+   "shape": "candle",
+   "pos": [
+    -5.2,
+    12.4
+   ],
+   "seconds": 20,
+   "bench": true,
+   "where": "Gran’s candle is in her window, on the bookshop side of town."
+  },
+  {
+   "id": "stone",
+   "name": "Solveig’s stone pot",
+   "tag": "solid",
+   "shape": "pot",
+   "pos": [
+    1.6,
+    42.6
+   ],
+   "seconds": 40,
+   "bench": true,
+   "where": "Solveig took her stone pot up the south ridge."
+  },
+  {
+   "id": "cloudy",
+   "name": "Lars’s cloudy ice",
+   "tag": "cloudy",
+   "shape": "ice",
+   "color": 15463423,
+   "pos": [
+    13.2,
+    -19.6
+   ],
+   "seconds": 40,
+   "bench": true,
+   "where": "Lars left his cloudy ice across the east bridge."
+  },
+  {
+   "id": "shutter",
+   "name": "Wooden shutter",
+   "tag": "solid",
+   "shape": "board",
+   "pos": [
+    -11.2,
+    -6.4
+   ],
+   "seconds": 25,
+   "where": "An old shutter leans by the west bridge."
+  },
+  {
+   "id": "reflector",
+   "name": "Red bike reflector",
+   "tag": "reflective",
+   "shape": "disc",
+   "color": 13382451,
+   "pos": [
+    -12.4,
+    -22.4
+   ],
+   "seconds": 35,
+   "where": "Someone left a bike reflector at the cable car base."
+  },
+  {
+   "id": "jar",
+   "name": "Glass jar",
+   "tag": "clear",
+   "shape": "jar",
+   "pos": [
+    -16.8,
+    -19.5
+   ],
+   "seconds": 40,
+   "where": "There is a glass jar by the Vemork overlook."
+  },
+  {
+   "id": "paper",
+   "name": "Baking paper",
+   "tag": "cloudy",
+   "shape": "sheet",
+   "pos": [
+    2.6,
+    -41.2
+   ],
+   "seconds": 50,
+   "rule": {
+    "through": 38
+   },
+   "where": "A picnic box at the lookout has baking paper in it."
+  },
+  {
+   "id": "tile",
+   "name": "Polished mirror tile",
+   "tag": "reflective",
+   "shape": "tile",
+   "pos": [
+    -10.4,
+    -65.6
+   ],
+   "seconds": 70,
+   "rare": true,
+   "rule": {
+    "back": 95
+   },
+   "where": "Eirik keeps a spare mirror tile at the top cable car station."
+  },
+  {
+   "id": "lamp",
+   "name": "Miner’s headlamp",
+   "tag": "source",
+   "shape": "lamp",
+   "pos": [
+    -7.8,
+    46
+   ],
+   "seconds": 70,
+   "rare": true,
+   "where": "An old miner’s headlamp hangs at the far end of the south ridge."
+  }
+ ],
+ "asidePrediction": {
+  "ask": "The {name} is in the beam. If you slide it one hand to the side, what reaches the screen?",
+  "options": [
+   "Full light again. The straight path is open.",
+   "Still nothing. The light stays blocked.",
+   "A little. Light bends round the edge."
+  ],
+  "right": 0,
+  "result": [
+   "The straight path is open, so the screen is fully lit.",
+   "Back in the line. The straight path is closed again."
+  ]
+ },
+ "coverPrediction": {
+  "ask": "If you cover the stand lamp, will the {name} still shine?",
+  "options": [
+   "Yes. It makes its own light.",
+   "No. It only sends light back."
+  ],
+  "result": {
+   "source": "Still glowing. It is a light source.",
+   "reflective": "Dark. It had no light of its own.",
+   "other": "The screen goes dark. Nothing here makes light."
+  }
+ },
+ "firstPickup": "Three things fit in your hands. Carry them to the light stand by the café. Far from town? Click your pack to send one down by sled.",
+ "finds": [
+  {
+   "id": "wax",
+   "pos": [
+    -11.5,
+    -3.5
+   ],
+   "name": "Old ski wax tin",
+   "line": "1928. The year Krossobanen opened."
+  },
+  {
+   "id": "ticket",
+   "pos": [
+    -8.6,
+    -22.6
+   ],
+   "name": "Cable car ticket",
+   "line": "A ride up to the winter sun."
+  },
+  {
+   "id": "bolt",
+   "pos": [
+    6.2,
+    -60.5
+   ],
+   "name": "Mirror bolt",
+   "line": "Left over from 2013, when the mirrors went up."
+  },
+  {
+   "id": "coin",
+   "pos": [
+    15.2,
+    -20.3
+   ],
+   "name": "Krone in the snow",
+   "line": "Someone dropped it on the east bank."
+  },
+  {
+   "id": "feather",
+   "pos": [
+    3.2,
+    45.2
+   ],
+   "name": "Ptarmigan feather",
+   "line": "White in winter, to hide on the snow."
+  },
+  {
+   "id": "plate",
+   "pos": [
+    -15.5,
+    -18.2
+   ],
+   "name": "Vemork name plate",
+   "line": "1911. The biggest power station in the world."
+  },
+  {
+   "id": "mitten",
+   "pos": [
+    -3.2,
+    -40.5
+   ],
+   "name": "Lost red mitten",
+   "line": "Lars has been looking for this."
+  },
+  {
+   "id": "glass",
+   "pos": [
+    12.5,
+    6.5
+   ],
+   "name": "Sea-green bottle glass",
+   "line": "Hold it up. What does it do to the light?"
+  }
+ ],
+ "findsActive": 5,
+ "findSeconds": [
+  10,
+  15,
+  20,
+  30,
+  45
+ ],
+ "stalls": [
+  {
+   "pos": [
+    -6.6,
+    7.4
+   ],
+   "opensAt": 1,
+   "color": 11354656
+  },
+  {
+   "pos": [
+    6.9,
+    11.3
+   ],
+   "opensAt": 2,
+   "color": 2910086
+  },
+  {
+   "pos": [
+    -3.2,
+    13.4
+   ],
+   "opensAt": 3,
+   "color": 13205580
+  }
+ ],
+ "neighbours": [
+  {
+   "pos": [
+    -5.6,
+    8.2
+   ],
+   "opensAt": 1,
+   "coat": 12011054
+  },
+  {
+   "pos": [
+    5.9,
+    12.3
+   ],
+   "opensAt": 2,
+   "coat": 3371448
+  },
+  {
+   "pos": [
+    -2,
+    14
+   ],
+   "opensAt": 3,
+   "coat": 14263361
+  },
+  {
+   "pos": [
+    -3.4,
+    5.6
+   ],
+   "opensAt": 4,
+   "coat": 5939850
+  },
+  {
+   "pos": [
+    3.6,
+    2.6
+   ],
+   "opensAt": 4,
+   "coat": 10040115
+  }
+ ],
+ "moods": [
+  [],
+  [
+   "The waffle stall just lit its lantern. People can feel something is changing, Ingrid.",
+   "Somebody opened a stall down there. I can see its lantern from the trail.",
+   "A stall is open! I got my first picture of a face today."
+  ],
+  [
+   "Two stalls open and it’s only noon-dark. You’re waking this square up.",
+   "Two lanterns in the square now. Keep going.",
+   "There are people in my pictures again. Two stalls, four neighbours."
+  ],
+  [
+   "The whole square is out. All we’re missing is the sun itself. Go to the mirrors!",
+   "Everyone’s down there waiting. The mirrors are yours.",
+   "The square is full. I’m saving my last plate for the sunlight."
+  ]
+ ],
+ "pair": {
+  "ask": "Who is at the keys first?",
+  "ask2": "And who reads the map and guesses first?",
+  "swap": "Swap seats! {b} takes the keys. {a} guesses first."
+ }
+}
